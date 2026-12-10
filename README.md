@@ -32,6 +32,10 @@ The app is built for serverless hosting: there is no WebSocket server and no in-
 
 Rough running costs for a group of friends: Vercel Hobby and Upstash's free tier (500K commands/month) cover casual play; each phone makes about one request a second while in a room, so a 6-player hour is roughly 45K Redis commands. The AI judge costs a fraction of a cent per game (see below).
 
+## Suggestions from players
+
+The **Suggest a game** button saves to Redis (newest 500). Read them with `npm run suggestions` (needs the Vercel CLI, logged in).
+
 ## Games
 
 | Game | Players | Status |

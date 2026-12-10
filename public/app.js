@@ -197,6 +197,21 @@ async function showPreview(def) {
   bg.firstChild.classList.add('preview');
 }
 
+function suggestGame() {
+  const text = h('textarea', { id: 'fb-text', rows: 4, maxlength: 500, placeholder: 'e.g. Coup, or anything you’d change' });
+  const name = h('input', { id: 'fb-name', maxlength: 30, placeholder: 'Your name (optional)', value: myName() });
+  const send = h('button', { onclick: async () => {
+    if (!text.value.trim()) { toast('Write your suggestion first'); return text.focus(); }
+    send.disabled = true;
+    try { await api({ op: 'feedback', text: text.value, name: name.value }); bg.remove(); toast('Thanks! Your suggestion was sent.'); }
+    catch (e) { send.disabled = false; toast(e.message); }
+  } }, 'Send');
+  const bg = modal(h('h3', null, 'Suggest a game'), h('p', { class: 'muted small' }, 'Which game should we add? Ideas and bug reports are welcome too.'),
+    h('div', { class: 'fb' }, text, name), h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => bg.remove() }, 'Cancel'), send));
+  text.focus();
+}
+const suggestButton = () => h('div', { class: 'suggest' }, h('button', { class: 'secondary', onclick: suggestGame }, '💡 Suggest a game'));
+
 function homeView() {
   const fromUrl = (location.pathname.match(/^\/room\/([A-Za-z]{4})/) || [])[1];
   const nameIn = h('input', { id: 'name', placeholder: 'e.g. Sam', maxlength: 16, value: myName(), autocomplete: 'nickname' });
@@ -220,7 +235,8 @@ function homeView() {
     h('section', null, h('p', { class: 'section-title' }, 'The games'),
       shelves().map(([title, games]) => [h('h3', { class: 'shelf-title' }, title),
         h('div', { class: 'catalog' }, games.map(g => h('div', { class: 'game-tile', role: 'button', tabindex: 0, onclick: () => showPreview(g), onkeydown: e => { if (e.key === 'Enter') showPreview(g); } },
-          h('div', { class: 'tile-art art-' + g.id }), h('h3', null, g.name), h('p', null, g.blurb), h('small', null, players(g)))))])));
+          h('div', { class: 'tile-art art-' + g.id }), h('h3', null, g.name), h('p', null, g.blurb), h('small', null, players(g)))))]),
+      suggestButton()));
 }
 
 function roomView(st, isHost) {
@@ -253,7 +269,8 @@ function roomView(st, isHost) {
       sel ? h('div', { class: 'start-bar' },
         h('div', null, h('b', null, sel.name), h('div', { class: 'muted small' }, need, ' · ', h('button', { class: 'link', style: { padding: 0, minHeight: 0 }, onclick: () => showRules(sel) }, 'How to play'), ' · ', h('button', { class: 'link', style: { padding: 0, minHeight: 0 }, onclick: () => showPreview(sel) }, 'Preview'))),
         isHost ? h('button', { class: 'big', disabled: !fits(sel), onclick: () => sendRaw({ type: 'start' }) }, 'Start game')
-          : h('span', { class: 'muted small' }, `${hostName} will start the game`)) : null));
+          : h('span', { class: 'muted small' }, `${hostName} will start the game`)) : null,
+      suggestButton()));
 }
 
 const players = g => g.minPlayers === g.maxPlayers ? `${g.minPlayers} players` : `${g.minPlayers}–${g.maxPlayers} players`;

@@ -486,6 +486,13 @@ async function e2e() {
     assert.equal(p.status, 200, g.id); assert.equal(p.players.length, g.minPlayers); assert.ok(p.view.phase);
   }
   assert.equal((await post({ op: 'preview', gameId: 'nope' })).status, 400);
+  // suggestion box: needs text, keeps what was sent, limits one address to 5 an hour
+  assert.equal((await post({ op: 'feedback', text: '   ' })).status, 400);
+  assert.equal((await post({ op: 'feedback', text: 'Add Coup', name: 'Ann', ip: 'spoofed-1' })).thanks, true);
+  const saved = JSON.parse((await require('../lib/store').getStore().feedback())[0]);
+  assert.deepEqual([saved.name, saved.text], ['Ann', 'Add Coup']);
+  for (let i = 0; i < 4; i++) await post({ op: 'feedback', text: 'more' });
+  assert.equal((await post({ op: 'feedback', text: 'too many', ip: 'spoofed-2' })).status, 429);
   // restart: host only, same game, fresh state
   assert.equal((await post({ op: 'restart', code, playerId: b })).status, 403);
   const again = await post({ op: 'restart', code, playerId: a });
