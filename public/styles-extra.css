@@ -1,22 +1,25 @@
 /* Player characters, the winner moment, bouncy cards, and the two optional styles. Loaded after style.css. */
 
-/* characters */
-.avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .18); }
-.avatar .char { width: 86%; height: 86%; display: block; }
-.char .body { fill: var(--me, #ff5c8a); }
-.avatar.big { width: 68px; height: 68px; }
-.avatar.huge { width: 112px; height: 112px; }
+/* characters: full-bleed drawings, ringed in the player's colour */
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: block; flex: none; overflow: hidden; background: #fff; border: 2.5px solid var(--me, #ff5c8a); box-shadow: 0 2px 6px rgb(0 0 0 / .18); }
+.avatar .char { width: 100%; height: 100%; display: block; }
+.char .av-me { fill: var(--me, #ff5c8a); }
+.avatar.big { width: 72px; height: 72px; border-width: 4px; }
+.avatar.huge { width: 118px; height: 118px; border-width: 5px; }
 button.me-face { background: none; border: 0; box-shadow: none; padding: 0; min-height: 0; border-radius: 50%; flex: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .me-row { display: flex; gap: 16px; align-items: center; }
 .me-row > div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
 .me-row input { width: 100%; }
 .me-row button.link { width: auto; margin: 2px 0 0; padding-left: 0; }
 .pick-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
-button.face { aspect-ratio: 1; min-height: 0; padding: 0; border-radius: 18px; display: grid; place-items: center; background: var(--panel2); border: 3px solid transparent; }
-button.face.on { border-color: var(--gold); transform: rotate(-5deg) scale(1.06); }
-button.face .avatar { width: 80%; height: 80%; background: none; box-shadow: none; }
-button.face .char { width: 100%; height: 100%; }
+.face-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 12px -4px 0; padding: 4px; scrollbar-width: none; }
+button.face-tab { flex: none; min-height: 34px; padding: 5px 12px; font-size: 13px; background: var(--panel2); color: var(--text); box-shadow: none; }
+button.face-tab.on { background: var(--text); color: var(--bg); }
+.faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 12px; }
+button.face { min-height: 0; padding: 8px 2px 6px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--panel2); color: var(--text); border: 3px solid transparent; box-shadow: none; }
+button.face.on { border-color: var(--gold); }
+button.face .avatar { width: 64px; height: 64px; }
+button.face small { font-size: 11px; font-weight: 600; line-height: 1.2; }
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 button.sw { width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid rgb(0 0 0 / .25); }
 button.sw.on { outline: 3px solid var(--text); outline-offset: 2px; }
@@ -24,15 +27,15 @@ button.sw.on { outline: 3px solid var(--text); outline-offset: 2px; }
 .roster .who { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
 .roster .who.me { border-color: var(--gold); }
 .roster .who.off { opacity: .45; }
-.roster .avatar { width: 28px; height: 28px; }
-.chip .avatar { width: 30px; height: 30px; }
+.roster .avatar { width: 32px; height: 32px; border-width: 2px; }
+.chip .avatar { width: 32px; height: 32px; border-width: 2px; }
 
 /* winner moment */
 .win-bg { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 20px; overflow: hidden; background: rgb(15 8 40 / .55); animation: fade .2s; }
 .win-card { position: relative; z-index: 1; width: 100%; max-width: 380px; max-height: 90vh; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 24px 20px; border-radius: 28px; background: light-dark(#fff, #201a3d); color: var(--text); border: 1px solid var(--line); box-shadow: 0 20px 60px #0006; animation: pop .45s cubic-bezier(.2, 1.6, .4, 1); }
 .win-card .crown { font-size: 46px; line-height: 1; margin-bottom: -20px; position: relative; z-index: 1; animation: bob 1.4s ease-in-out infinite; }
 .champs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.champs.many .avatar { width: 68px; height: 68px; }
+.champs.many .avatar { width: 68px; height: 68px; border-width: 3px; }
 .win-title { font-weight: 800; padding: 6px 16px; border-radius: 999px; background: var(--text); color: light-dark(#fff, #16132b); }
 .confetti { position: absolute; top: -20px; width: 9px; height: 15px; border-radius: 2px; pointer-events: none; z-index: 2; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
@@ -101,11 +104,11 @@ html[data-look=sticker] button.link { border: 0; }
 html[data-look=sticker] button.big { background: #ff5c8a; border: 2.5px solid #1b1b1b; border-radius: 14px; box-shadow: var(--shadow); }
 html[data-look=sticker] .banner.win { background: #ffe27a; color: #1b1b1b; }
 html[data-look=sticker] .banner.bad { background: #ff8b95; color: #1b1b1b; }
-html[data-look=sticker] .tile-art, html[data-look=sticker] .avatar { border: 2.5px solid #1b1b1b; box-shadow: 2px 2px 0 #1b1b1b; }
+html[data-look=sticker] .tile-art { border: 2.5px solid #1b1b1b; box-shadow: 2px 2px 0 #1b1b1b; }
+html[data-look=sticker] .avatar { box-shadow: 0 0 0 2px #1b1b1b, 3px 3px 0 2px #1b1b1b; }
 html[data-look=sticker] .tile-art { rotate: -5deg; }
 html[data-look=sticker] .game-tile:nth-child(odd), html[data-look=sticker] .pick:nth-child(odd) { rotate: -.7deg; }
 html[data-look=sticker] .game-tile:nth-child(even), html[data-look=sticker] .pick:nth-child(even) { rotate: .6deg; }
-html[data-look=sticker] button.face .avatar { border: 0; box-shadow: none; }
 html[data-look=sticker] .hero h1 { background: linear-gradient(transparent 62%, #ffe27a 62% 92%, transparent 92%); display: inline; }
 html[data-look=sticker] .win-title { background: #7ee0b8; color: #1b1b1b; border: 2.5px solid #1b1b1b; border-radius: 10px; rotate: -3deg; }
 

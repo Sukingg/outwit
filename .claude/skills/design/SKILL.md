@@ -17,7 +17,7 @@ A party-game host screen seen through frosted glass: loud colour behind, calm pa
 ## Three styles
 Players choose **Glass** (default), **Board game night** or **Sticker book** on their own device (`html[data-look]`, overrides in `public/styles-extra.css`). Build with the CSS variables so new screens follow, and check all three.
 
-Player characters are original SVG drawings in `public/avatars.js`: use `avatar(ctx.lookOf(id))`. If you add characters or colours, update the counts in `lib/hub.js`. A new game needs a rule in `lib/winners.js` (unless it sets `this.winners`) and a title in `TITLES`.
+Player characters are 48 original SVG drawings in `public/avatars.js`, eight styles of six: use `avatar(ctx.lookOf(id))`. If you add characters or colours, update the counts in `lib/hub.js`. A new game needs a rule in `lib/winners.js` (unless it sets `this.winners`) and a title in `TITLES`.
 
 ## UX rules
 - Phones first: 390px wide with no sideways scrolling; boards shrink to fit.

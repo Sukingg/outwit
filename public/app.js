@@ -85,16 +85,20 @@ function myLook() {
 }
 function pickCharacter() {
   let look = { ...myLook() };
+  let tab = Math.floor(look.c / LOOKS.PER_SET); // open on the style you're wearing
   const body = h('div');
   const draw = () => {
     body.innerHTML = '';
     body.append(h('div', { class: 'pick-hero' }, avatar(look, 'huge'), h('b', null, LOOKS.CHARACTERS[look.c][0])),
-      h('div', { class: 'faces' }, LOOKS.CHARACTERS.map(([name], c) => h('button', { class: 'face' + (c === look.c ? ' on' : ''), 'aria-label': name, 'aria-pressed': String(c === look.c), onclick: () => { look.c = c; draw(); } }, avatar({ c, k: look.k })))),
-      h('div', { class: 'swatches' }, LOOKS.COLOURS.map((colour, k) => h('button', { class: 'sw' + (k === look.k ? ' on' : ''), 'aria-label': 'Colour ' + (k + 1), 'aria-pressed': String(k === look.k), style: { background: colour }, onclick: () => { look.k = k; draw(); } }))));
+      h('div', { class: 'face-tabs', role: 'tablist' }, LOOKS.SETS.map((name, i) => h('button', { class: 'face-tab' + (i === tab ? ' on' : ''), role: 'tab', 'aria-selected': String(i === tab), onclick: () => { tab = i; draw(); show(); } }, name))),
+      h('div', { class: 'faces' }, Array.from({ length: LOOKS.PER_SET }, (_, i) => tab * LOOKS.PER_SET + i).map(c => h('button', { class: 'face' + (c === look.c ? ' on' : ''), 'aria-pressed': String(c === look.c), onclick: () => { look.c = c; draw(); show(); } }, avatar({ c, k: look.k }), h('small', null, LOOKS.CHARACTERS[c][0])))),
+      h('div', { class: 'swatches' }, LOOKS.COLOURS.map((colour, k) => h('button', { class: 'sw' + (k === look.k ? ' on' : ''), 'aria-label': 'Colour ' + (k + 1), 'aria-pressed': String(k === look.k), style: { background: colour }, onclick: () => { look.k = k; draw(); show(); } }))));
   };
+  const show = () => { const on = body.querySelector('.face-tab.on'); if (on) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 40; };
   draw();
   const bg = modal(h('h3', null, 'Pick your character'), body, h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => bg.remove() }, 'Cancel'),
     h('button', { onclick: () => { bg.remove(); LS.set('look', JSON.stringify(look)); if (S.code) sendRaw({ type: 'look', look }); else render(); } }, 'That’s me')));
+  show();
 }
 
 // ---- the page's style: your own choice, on this device only
@@ -266,7 +270,7 @@ async function showPreview(def) {
   const v = demo.view;
   if (v.deadlineIn != null) v.deadline = Date.now() + v.deadlineIn;
   const body = h('div', { class: 'game' });
-  const ctx = { me: demo.you, room: { players: demo.players }, lookOf: id => { const c = demo.players.findIndex(p => p.id === id); return { c: Math.max(0, c), k: Math.max(0, c) }; }, nameOf: id => (demo.players.find(p => p.id === id) || { name: '?' }).name,
+  const ctx = { me: demo.you, room: { players: demo.players }, lookOf: id => { const c = demo.players.findIndex(p => p.id === id); return { c: (Math.max(0, c) * 7) % LOOKS.CHARACTERS.length, k: Math.max(0, c) }; }, nameOf: id => (demo.players.find(p => p.id === id) || { name: '?' }).name,
     send: () => toast('This is only a preview'), isHost: false, local: {}, rerender: () => draw() };
   const draw = () => { body.innerHTML = ''; body.append(GameUI[def.id](v, ctx)); };
   draw();

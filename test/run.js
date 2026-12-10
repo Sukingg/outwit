@@ -553,9 +553,14 @@ async function e2e() {
   const made = await post({ op: 'create', name: 'Looks', look: { c: 7, k: 2 } });
   assert.deepEqual(made.room.players[0].look, { c: 7, k: 2 });
   const other = await post({ op: 'join', code: made.joined.code, name: 'Junk', look: { c: '<svg>', k: 999 } });
-  assert.deepEqual(other.room.players[1].look, { c: 1, k: 1 });
+  assert.deepEqual(other.room.players[1].look, { c: 7, k: 1 });
   const changed = await post({ op: 'look', code: made.joined.code, playerId: other.joined.playerId, look: { c: 11, k: 7 } });
   assert.deepEqual(changed.room.players.map(p => p.look), [{ c: 7, k: 2 }, { c: 11, k: 7 }]);
+  // the character list the server validates against matches the one the page draws
+  const drawn = require('vm').runInNewContext(require('fs').readFileSync(path.join(__dirname, '..', 'public', 'avatars.js'), 'utf8') + ';LOOKS');
+  assert.equal(drawn.CHARACTERS.length, 48); assert.equal(drawn.SETS.length * drawn.PER_SET, 48);
+  assert.equal(new Set(drawn.CHARACTERS.map(c => c[0])).size, 48);
+  assert.ok(drawn.CHARACTERS.every(([, art]) => !/undefined|NaN/.test(art)));
   // presence: frequent polls don't each write, and a quiet player still counts as here
   const st2 = require('../lib/store').getStore(), realTouch = st2.touch;
   let touches = 0; st2.touch = (...a) => { touches++; return realTouch.apply(st2, a); };
