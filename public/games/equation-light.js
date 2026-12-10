@@ -1,0 +1,63 @@
+GameUI['equation-light'] = (v, ctx) => {
+  const L = ctx.local;
+  const root = h('div', { class: 'eq' });
+  const KEYS = '0123456789+-*/^='.split('');
+  const show = ch => ch === '*' ? '×' : ch === '/' ? '÷' : ch;
+  const row = (eq, fb) => h('div', { class: 'eq-row' }, Array.from({ length: v.len }, (_, i) => h('div', { class: 'eq-cell ' + (fb ? fb[i] : '') }, eq && eq[i] ? show(eq[i]) : '')));
+
+  if (L.phaseKey !== v.phase + v.round) { L.buf = ''; L.phaseKey = v.phase + v.round; }
+  const canType = (v.phase === 'setup' && !v.mySecret) || (v.phase === 'guess' && !v.myPending);
+
+  // best known color per key, from my guesses
+  const keyState = {};
+  const rank = { g: 3, y: 2, r: 1 };
+  for (const g of v.myGuesses) for (let i = 0; i < v.len; i++) { const c = g.eq[i], s = g.fb[i]; if (!keyState[c] || rank[s] > rank[keyState[c]]) keyState[c] = s; }
+
+  const submit = () => ctx.send({ type: v.phase === 'setup' ? 'secret' : 'guess', eq: L.buf });
+  const press = k => {
+    if (!canType) return;
+    if (k === 'back') L.buf = L.buf.slice(0, -1);
+    else if (k === 'enter') return submit();
+    else if (L.buf.length < v.len) L.buf += k;
+    ctx.rerender();
+  };
+  if (!window.__eqKeys) {
+    window.__eqKeys = true;
+    window.addEventListener('keydown', e => {
+      const st = S.state; if (!st || !st.game || st.game.id !== 'equation-light' || e.target.tagName === 'INPUT') return;
+      const k = e.key === 'Backspace' ? 'back' : e.key === 'Enter' ? 'enter' : e.key === 'x' ? '*' : e.key;
+      if (k === 'back' || k === 'enter' || KEYS.includes(k)) { e.preventDefault(); window.__eqPress && window.__eqPress(k); }
+    });
+  }
+  window.__eqPress = press;
+
+  const keypad = h('div', { class: 'keypad' },
+    KEYS.map(k => h('button', { class: keyState[k] || '', disabled: !canType, onclick: () => press(k) }, show(k))),
+    h('button', { class: 'wide', disabled: !canType, onclick: () => press('back') }, '⌫ Delete'),
+    h('button', { class: 'wide', disabled: !canType || L.buf.length !== v.len, style: { background: 'var(--gold)', color: '#1a1405' }, onclick: () => press('enter') }, 'Enter'));
+
+  if (v.phase === 'setup') {
+    root.append(h('div', { class: 'status' }, 'Write your secret equation'));
+    if (v.mySecret) {
+      root.append(h('p', null, 'Your secret:'), row(v.mySecret), h('p', { class: 'muted' }, v.oppReady ? 'Starting…' : `Waiting for ${ctx.nameOf(v.opp)} to write theirs…`));
+    } else {
+      root.append(h('p', { class: 'muted' }, `Exactly ${v.len} characters, e.g. 12+35=47 or 2^0+9=10. Type or tap the keys.`), row(L.buf), keypad);
+    }
+    return root;
+  }
+
+  const mine = h('div', null, h('h3', null, `Your guesses at ${ctx.nameOf(v.opp)}'s equation`),
+    v.myGuesses.map(g => row(g.eq, g.fb)),
+    v.phase === 'guess' ? (v.myPending ? h('div', null, row(v.myPending), h('p', { class: 'muted' }, `Locked in. Waiting for ${ctx.nameOf(v.opp)}…`)) : h('div', null, row(L.buf), keypad)) : null,
+    v.oppSecret ? h('div', null, h('p', null, 'Their equation was:'), row(v.oppSecret, 'g'.repeat(v.len))) : null);
+
+  const theirs = h('div', null, h('h3', null, `${ctx.nameOf(v.opp)}'s guesses at yours`),
+    h('div', { class: 'muted small' }, 'Your secret: ', h('b', null, v.mySecret)),
+    v.oppGuesses.map(g => row(g.eq, g.fb)),
+    v.phase === 'guess' ? h('p', { class: 'muted small' }, v.oppPending ? 'They have guessed this round.' : 'They are thinking…') : null);
+
+  root.append(h('div', { class: 'status' }, v.phase === 'over' ? 'Game over' : `Round ${v.round} of ${v.maxRounds}`));
+  if (v.result) root.append(UI.banner(v.result.draw ? 'Draw!' : `${ctx.nameOf(v.result.winners[0])} cracked it first and wins!`, v.result.winners.includes(ctx.me) ? 'win' : ''));
+  root.append(h('div', { class: 'eq-cols' }, mine, theirs));
+  return root;
+};

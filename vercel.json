@@ -1,0 +1,15 @@
+{
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/room/:code",
+      "destination": "/index.html"
+    }
+  ],
+  "functions": {
+    "api/room.js": {
+      "maxDuration": 15,
+      "includeFiles": "lib/data/**"
+    }
+  }
+}

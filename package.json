@@ -1,0 +1,17 @@
+{
+  "name": "mind-games-hub",
+  "version": "1.0.0",
+  "description": "Online multiplayer mind games for friends",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/run.js",
+    "build:preview": "node tools/build-preview.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@upstash/redis": "^1.41.1",
+    "qrcode": "^1.5.4"
+  },
+  "private": true
+}
