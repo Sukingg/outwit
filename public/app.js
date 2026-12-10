@@ -163,7 +163,7 @@ function showRules(def) {
 
 const CATEGORIES = [
   ['Hidden roles', ['secret-hitler', 'avalon']],
-  ['Words', ['code-names', 'word-clue']],
+  ['Words & pictures', ['dixit', 'code-names', 'word-clue']],
   ['Cards & bluffing', ['lowest-unique', 'memory-poker', 'sniper-holdem', 'hit-stay', 'sushi-go', 'scout']],
   ['Strategy & puzzles', ['splendor', 'wall-go', 'equation-light', 'color-link']],
 ];

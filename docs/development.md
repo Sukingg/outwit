@@ -46,6 +46,7 @@ lib/judge.js         Clue Me Not scoring (word vectors in lib/data/)
 games/*.js           one module per game: rules + server-side state (hidden info never leaves the server)
 public/app.js        lobby, rooms, polling, QR join, shared UI helpers
 public/games/*.js    one renderer per game
+public/dixit/        the 84 Dixit pictures (credits in docs/dixit-art.md)
 tools/*.js           suggestions reader, rules doc builder, single-file preview
 test/run.js          bot-driven tests
 ```

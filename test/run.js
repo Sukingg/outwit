@@ -436,6 +436,46 @@ test('Scout: sets and runs, scouting, random games', () => {
   assert.equal(g.view('c').hand.length, 12); assert.equal(g.view('watcher').hand, null);
 });
 
+test('Dixit: scoring, hidden owners, random games', () => {
+  const D = G('dixit');
+  for (let t = 0; t < 150; t++) {
+    const n = 3 + (t % 6), g = D.create(players(n), fakeApi);
+    let s = 0;
+    while (g.phase !== 'over' && s++ < 2000) {
+      if (g.phase === 'clue') g.action(g.storyteller, { type: 'clue', card: pickR(g.hands[g.storyteller]), text: 'x' });
+      else if (g.phase === 'submit') { const id = g.order.find(p => !g.played[p]); g.action(id, { type: 'submit', cards: g.hands[id].slice().sort(() => Math.random() - .5).slice(0, g.each) }); }
+      else if (g.phase === 'vote') {
+        const id = g.order.find(p => p !== g.storyteller && g.votes[p] == null);
+        assert.ok(g.view(id).table.every(c => c.owner === undefined && c.voters === undefined), 'owners hidden while voting');
+        assert.throws(() => g.action(id, { type: 'vote', card: g.played[id][0] }), /own card/);
+        g.action(id, { type: 'vote', card: pickR(g.table.filter(c => !g.played[id].includes(c))) });
+      } else g.action(pickR(g.order), { type: 'next' });
+      const all = [...g.deck, ...g.discard, ...Object.values(g.hands).flat(), ...(g.phase === 'vote' || g.phase === 'reveal' || g.phase === 'over' ? g.table : Object.values(g.played).flat())];
+      assert.equal(new Set(all).size, 84); assert.equal(all.length, 84);
+    }
+    assert.equal(g.phase, 'over'); assert.ok(g.winners.length >= 1 && g.scores[g.winners[0]] >= 30);
+    assert.deepEqual(g.view('spectator').hand, []);
+  }
+  // one of three voters finds it: teller 3, finder 3, plus 1 per vote drawn
+  const round = votes => {
+    const g = D.create(players(4), fakeApi);
+    g.action('a', { type: 'clue', card: g.hands.a[0], text: 'x' });
+    for (const id of ['b', 'c', 'd']) g.action(id, { type: 'submit', cards: [g.hands[id][0]] });
+    for (const [id, owner] of Object.entries(votes)) g.action(id, { type: 'vote', card: g.played[owner][0] });
+    return g.gained;
+  };
+  assert.deepEqual(round({ b: 'a', c: 'b', d: 'b' }), { a: 3, b: 5, c: 0, d: 0 });
+  assert.deepEqual(round({ b: 'a', c: 'a', d: 'a' }), { a: 0, b: 2, c: 2, d: 2 });
+  assert.deepEqual(round({ b: 'c', c: 'd', d: 'c' }), { a: 0, b: 2, c: 4, d: 3 });
+  const g = D.create(players(3), fakeApi);
+  assert.equal(g.hands.b.length, 7);
+  assert.throws(() => g.action('b', { type: 'clue', card: g.hands.b[0], text: 'x' }), /storyteller/);
+  g.action('a', { type: 'clue', card: g.hands.a[0], text: 'x' });
+  assert.throws(() => g.action('b', { type: 'submit', cards: [g.hands.b[0]] }), /two/);
+  const fs = require('fs');
+  for (let i = 1; i <= 84; i++) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'dixit', i + '.jpg')), 'picture ' + i);
+});
+
 test('Serialization round trip keeps classes, Sets and timers working', () => {
   const { serialize, deserialize } = require('../lib/hub');
   const room = { code: 'ABCD', v: 1, players: [], game: { id: 'memory-poker', playerIds: ['a', 'b'], inst: G('memory-poker').create(players(2)) } };

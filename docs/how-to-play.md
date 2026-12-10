@@ -16,6 +16,7 @@ _Generated from the in-app rules by `npm run docs`. Edit the rules in `games/`, 
 - [Sushi Go](#sushi-go) (2–5 players)
 - [Splendor](#splendor) (2–4 players)
 - [Scout](#scout) (3–5 players)
+- [Dixit](#dixit) (3–8 players)
 
 ## Lowest Unique
 
@@ -234,3 +235,19 @@ On your turn do one:
 - **Scout & Show** (once per round): scout, then show straight away.
 
 The round ends when someone empties their hand, or everyone else scouts and it's the set owner's turn again. Lose 1 point per card left in hand (the unbeaten owner doesn't). One round per player.
+
+## Dixit
+
+*3–8 players.* Give a dreamy clue for your picture. Be understood by some of your friends, but not all of them.
+
+Everyone holds picture cards. Players take turns as the **storyteller**.
+
+- The storyteller secretly picks a card and gives a **clue**: a word, a phrase, a song line, anything.
+- Everyone else adds the card from their hand that fits the clue best (**two** cards each with 3 players).
+- The cards are shuffled and shown. Everyone but the storyteller **votes** for the storyteller's card, never their own.
+
+**Scoring:** if everyone or no one finds the storyteller's card, the storyteller gets nothing and everyone else gets 2. Otherwise the storyteller and each correct voter get 3. Each vote your own card attracts is worth 1 more (up to 3).
+
+The first to **30 points** wins.
+
+Pictures are public domain artworks from the Cleveland Museum of Art.

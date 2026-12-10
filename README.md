@@ -21,6 +21,8 @@ A free, non-commercial fan project, not affiliated with or endorsed by any game 
 
 ## Credits
 
+Dixit's pictures are public domain (CC0) artworks from the Cleveland Museum of Art, not the published game's cards; see [docs/dixit-art.md](docs/dixit-art.md).
+
 Secret Hitler is adapted from the game by Mike Boxleiter, Tommy Maranges and Max Temkin (secrethitler.com), licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The adaptation here is shared under the same licence and is for non-commercial use only.
 
 Clue Me Not's word vectors are derived from ConceptNet Numberbatch (CC BY-SA 4.0); see `lib/data/LICENSE.md`.

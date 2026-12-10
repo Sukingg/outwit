@@ -14,6 +14,7 @@ const list = [
   require('./sushi-go'),
   require('./splendor'),
   require('./scout'),
+  require('./dixit'),
 ];
 const GAMES = Object.fromEntries(list.map(g => [g.id, g]));
 module.exports = { GAMES, list: list.slice().sort((a, b) => a.order - b.order) };
