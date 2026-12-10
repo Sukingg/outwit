@@ -28,7 +28,8 @@
     "Green, yellow and red show how close each guess is."
   ],
   "color-link": [
-    "Add a pair of dots, or challenge that the links can’t all be drawn."
+    "Add a pair of dots, or challenge that the links can’t all be drawn.",
+    "When challenged, draw every link to prove it can be done."
   ],
   "secret-hitler": [
     "The President nominates a Chancellor. Tap to peek at your role.",
@@ -47,7 +48,8 @@
     "Your plate builds up as hands go round."
   ],
   "splendor": [
-    "Take gems, or tap a card to buy or reserve it."
+    "Take gems, or tap a card to buy or reserve it.",
+    "Tap a card to buy or reserve it."
   ],
   "scout": [
     "Check your hand. You may flip all of it once.",

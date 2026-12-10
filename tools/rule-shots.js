@@ -1,4 +1,4 @@
-// Takes the pictures used in docs/how-to-play.md: sets each game up mid-play and photographs the screen.
+// Takes the pictures used by the in-app guide and docs/how-to-play.md: sets each game up mid-play and photographs the screen.
 // Run with: npm run shots   (needs Google Chrome; set CHROME=/path/to/chrome if it lives elsewhere)
 const fs = require('fs');
 const os = require('os');
@@ -8,7 +8,8 @@ const { GAMES } = require('../games');
 const { server } = require('../server');
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const OUT = path.join(__dirname, '..', 'docs', 'screenshots', 'games');
+const OUT = path.join(__dirname, '..', 'public', 'guide');
+const CAPTIONS = path.join(__dirname, '..', 'docs', 'guide-captions.json');
 const NAMES = ['Ann', 'Ben', 'Cleo', 'Dev', 'Eli'];
 const IDS = ['a', 'b', 'c', 'd', 'e'];
 const LOOKS = [{ c: 2, k: 0 }, { c: 7, k: 5 }, { c: 19, k: 3 }, { c: 25, k: 1 }, { c: 32, k: 6 }];
@@ -82,7 +83,9 @@ const SCENES = {
     const g = make('color-link', 2);
     g.shape = GAMES['color-link']._boards.Square;
     for (const [a, b] of [[[0, 0], [0, 6]], [[6, 0], [6, 6]], [[2, 1], [4, 5]]]) g.action(g.turn, { type: 'place', a, b });
-    return [shot('Add a pair of dots, or challenge that the links can’t all be drawn.', g, g.turn)];
+    const first = shot('Add a pair of dots, or challenge that the links can’t all be drawn.', g, g.turn);
+    g.action(g.turn, { type: 'challenge' });
+    return [first, shot('When challenged, draw every link to prove it can be done.', g, g.challenge.target)];
   },
   'secret-hitler'() {
     const g = make('secret-hitler', 5);
@@ -122,7 +125,8 @@ const SCENES = {
       g.action(id, buy ? { type: 'buy', card: buy.id } : { type: 'take', gems: colours.slice(0, 3) });
       while (g.phase === 'discard') g.action(id, { type: 'discard', gem: Object.keys(g.p[id].tokens).find(k => g.p[id].tokens[k]) });
     }
-    return [shot('Take gems, or tap a card to buy or reserve it.', g, g.turn)];
+    return [shot('Take gems, or tap a card to buy or reserve it.', g, g.turn),
+      shot('Tap a card to buy or reserve it.', g, g.turn, { key: g.turn + ':turn', card: g.market[0][0].id, take: [] })];
   },
   scout() {
     const g = make('scout', 3);
@@ -143,6 +147,7 @@ const SCENES = {
 };
 
 async function main() {
+  fs.mkdirSync(OUT, { recursive: true });
   await new Promise(r => server.listen(0, r));
   const base = 'http://localhost:' + server.address().port;
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rule-shots-'));
@@ -160,7 +165,7 @@ async function main() {
     if (m.exceptionDetails) throw new Error(m.exceptionDetails.exception.description);
     return m.result.value;
   };
-  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: 1.5, mobile: true });
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: 1.6, mobile: true });
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
   await cdp('Page.navigate', { url: base + '/' });
   await sleep(2500);
@@ -185,13 +190,13 @@ async function main() {
         return { height: Math.ceil(b.bottom) + 12, junk: /\\[object |undefined|NaN/.test(el.innerText) };
       })()`);
       if (box.junk) throw new Error(`${id} shows junk text`);
-      const png = await cdp('Page.captureScreenshot', { captureBeyondViewport: true, clip: { x: 0, y: 0, width: 390, height: Math.min(box.height, 1000), scale: 1 } });
-      fs.writeFileSync(path.join(OUT, `${id}-${i + 1}.png`), Buffer.from(png.result.data, 'base64'));
+      const png = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82, captureBeyondViewport: true, clip: { x: 0, y: 0, width: 390, height: Math.min(box.height, 1000), scale: 1 } });
+      fs.writeFileSync(path.join(OUT, `${id}-${i + 1}.jpg`), Buffer.from(png.result.data, 'base64'));
       captions[id].push(s.caption);
     }
     console.log('✓', id, shots.length);
   }
-  fs.writeFileSync(path.join(OUT, 'captions.json'), JSON.stringify(captions, null, 2) + '\n');
+  fs.writeFileSync(CAPTIONS, JSON.stringify(captions, null, 2) + '\n');
   chrome.kill(); server.close(); process.exit(0);
 }
 main().catch(e => { console.error(e); process.exit(1); });

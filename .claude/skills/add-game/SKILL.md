@@ -33,11 +33,11 @@ Export `{ id, name, order, minPlayers, maxPlayers, blurb, rules, create(players,
 - `lib/winners.js`: set `this.winners` or add a rule; add a winner title to `TITLES` in `public/app.js`
 - `public/app.js`: add the id to `CATEGORIES`
 - `public/style.css`: add `.art-<id>` and `.art-<id>::after`
-- Add a scene to `tools/rule-shots.js`, then run `npm run shots` to update `docs/how-to-play.md` and its pictures
+- Add its step-by-step guide to `public/guides.js` and a scene to `tools/rule-shots.js`, then run `npm run shots`
 
 ## 5. Check it
 - In `test/run.js`, add hundreds of random-bot games that must finish, an invariant (cards or tokens are never lost), a hidden-information check, and a test per tricky rule. Run `npm test`.
-- `npm start`, then play a round in two windows (normal and incognito). Check at phone width (390px) and desktop, including the **Preview** popup.
+- `npm start`, then play a round in two windows (normal and incognito). Check at phone width (390px) and desktop, including the **How to play** guide.
 
 ## 6. Publish
 `vercel --prod` changes the live site. Ask before running it.

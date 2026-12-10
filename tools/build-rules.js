@@ -11,11 +11,11 @@ const markdown = html => html
   .replace(/<[^>]+>/g, '')
   .replace(/&(amp|lt|gt);/g, m => entities[m])
   .replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/\n\n(?=- )/g, '\n\n').trim();
-const shots = path.join(__dirname, '..', 'docs', 'screenshots', 'games');
-const captions = fs.existsSync(path.join(shots, 'captions.json')) ? JSON.parse(fs.readFileSync(path.join(shots, 'captions.json'), 'utf8')) : {};
+const captionFile = path.join(__dirname, '..', 'docs', 'guide-captions.json');
+const captions = fs.existsSync(captionFile) ? JSON.parse(fs.readFileSync(captionFile, 'utf8')) : {};
 // pictures side by side, each with a line saying what you're looking at
 const pictures = g => (captions[g.id] ? ['<table><tr>' + captions[g.id].map((c, i) =>
-  `<td width="320" valign="top"><img src="screenshots/games/${g.id}-${i + 1}.png" width="300" alt="${g.name}: ${c}"><br><sub>${c}</sub></td>`).join('') + '</tr></table>', ''] : []);
+  `<td width="320" valign="top"><img src="../public/guide/${g.id}-${i + 1}.jpg" width="300" alt="${g.name}: ${c}"><br><sub>${c}</sub></td>`).join('') + '</tr></table>', ''] : []);
 const players = g => (g.minPlayers === g.maxPlayers ? `${g.minPlayers} players` : `${g.minPlayers}–${g.maxPlayers} players`);
 
 const out = ['# How to play', '', '_Generated from the in-app rules by `npm run docs`. Edit the rules in `games/`, not here._', '',

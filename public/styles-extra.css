@@ -118,7 +118,23 @@ html[data-look=sticker] .win-title { background: #7ee0b8; color: #1b1b1b; border
 .swatches { gap: 8px; }
 button.sw { width: 28px; height: 28px; flex: none; }
 /* the preview popup follows the chosen style */
-html[data-look=board] .modal.preview { background: #f1e5c6; }
-html[data-look=sticker] .modal.preview { background: radial-gradient(#1b1b1b22 1.5px, transparent 2px) 0 0 / 18px 18px, #fff4d6; }
 /* the join/host card lines up with the game list below it (the invite-link card stays narrow) */
 .entry:not(.solo) { max-width: none; }
+
+/* step-by-step "How to play" */
+.modal-bg:has(.guide-modal) { padding: 10px; }
+.modal.guide-modal { max-width: 440px; padding: 18px 16px 14px; overflow: hidden; display: flex; }
+.guide { display: flex; flex-direction: column; gap: 10px; width: 100%; min-height: min(560px, 80vh); max-height: calc(88vh - 32px); }
+.guide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.guide-head h3 { margin: 0; }
+button.guide-x { min-height: 0; padding: 4px 8px; font-size: 18px; color: var(--muted); text-decoration: none; }
+.guide-bar { display: flex; gap: 4px; }
+.guide-bar button { flex: 1; min-height: 0; height: 6px; padding: 0; border: 0; border-radius: 3px; box-shadow: none; background: color-mix(in srgb, var(--text) 16%, transparent); }
+.guide-bar button.on { background: var(--gold); }
+.guide-body { flex: 1; min-height: 0; overflow-y: auto; }
+.guide-body h4 { font-size: 18px; margin: 4px 0 6px; }
+.guide-body .rules ul, .guide-body .rules ol { padding-left: 20px; }
+.guide-body .rules .tip, .guide-body .rules .eg { border-radius: 12px; padding: 10px 12px; background: color-mix(in srgb, var(--gold) 14%, transparent); }
+.guide-pic { display: block; width: 100%; max-width: 320px; height: auto; margin: 10px auto 0; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); }
+.guide-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.modal .guide-foot .row { margin-top: 0; flex-wrap: nowrap; }

@@ -536,12 +536,6 @@ async function e2e() {
   await Promise.all([[a, 1], [b, 1], [c, 4]].map(([p, card]) => post({ op: 'action', code, playerId: p, data: { type: 'play', card } })));
   s = await get({ op: 'state', code, playerId: a });
   assert.equal(s.game.view.phase, 'result'); assert.equal(s.game.view.last.winner, c);
-  // every game can be previewed without a room or enough players
-  for (const g of require('../games').list) {
-    const p = await post({ op: 'preview', gameId: g.id });
-    assert.equal(p.status, 200, g.id); assert.equal(p.players.length, g.minPlayers); assert.ok(p.view.phase);
-  }
-  assert.equal((await post({ op: 'preview', gameId: 'nope' })).status, 400);
   // suggestion box: needs text, keeps what was sent, limits one address to 5 an hour
   assert.equal((await post({ op: 'feedback', text: '   ' })).status, 400);
   assert.equal((await post({ op: 'feedback', text: 'Add Coup', name: 'Ann', ip: 'spoofed-1' })).thanks, true);
@@ -561,6 +555,16 @@ async function e2e() {
   assert.equal(drawn.CHARACTERS.length, 48); assert.equal(drawn.SETS.length * drawn.PER_SET, 48);
   assert.equal(new Set(drawn.CHARACTERS.map(c => c[0])).size, 48);
   assert.ok(drawn.CHARACTERS.every(([, art]) => !/undefined|NaN/.test(art)));
+  // every game has a step-by-step guide, and every picture it points to exists
+  const fsx = require('fs'), pub = path.join(__dirname, '..', 'public');
+  const guides = require('vm').runInNewContext(fsx.readFileSync(path.join(pub, 'guides.js'), 'utf8') + ';GUIDES');
+  for (const g of require('../games').list) {
+    assert.ok(guides[g.id] && guides[g.id].length >= 4, g.id + ' needs a guide');
+    for (const [title, text, pic] of guides[g.id]) {
+      assert.ok(title && text, g.id);
+      if (pic) assert.ok(fsx.existsSync(path.join(pub, 'guide', `${g.id}-${pic}.jpg`)), `${g.id} picture ${pic}`);
+    }
+  }
   // presence: frequent polls don't each write, and a quiet player still counts as here
   const st2 = require('../lib/store').getStore(), realTouch = st2.touch;
   let touches = 0; st2.touch = (...a) => { touches++; return realTouch.apply(st2, a); };

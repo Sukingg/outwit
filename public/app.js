@@ -241,8 +241,50 @@ function confirmDialog(title, text, okLabel, onOk) {
   const bg = modal(h('h3', null, title), h('p', { class: 'muted' }, text),
     h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => bg.remove() }, 'Cancel'), h('button', { onclick: () => { bg.remove(); onOk(); } }, okLabel)));
 }
+// "How to play": one step at a time, with pictures. The full rules are a tap away.
 function showRules(def) {
-  const bg = modal(h('h3', null, def.name), h('div', { class: 'rules', html: def.rules || '' }), h('div', { class: 'row' }, h('button', { onclick: () => bg.remove() }, 'Got it')));
+  const steps = GUIDES[def.id] || [[def.name, def.rules || '']];
+  let i = 0, all = false, from = null;
+  const box = h('div', { class: 'guide' });
+  const go = n => { i = Math.min(steps.length - 1, Math.max(0, n)); draw(); };
+  const draw = () => {
+    const [title, text, pic] = steps[i];
+    const last = i === steps.length - 1;
+    box.innerHTML = '';
+    const body = h('div', { class: 'guide-body', tabindex: 0 },
+      all ? h('div', { class: 'rules', html: def.rules || '' })
+        : [h('h4', null, title), h('div', { class: 'rules', html: text }),
+          pic ? h('img', { class: 'guide-pic', src: `/guide/${def.id}-${pic}.jpg`, alt: `${def.name} screen: ${title}`, onerror: e => e.target.remove() }) : null]);
+    box.append(...[
+      h('div', { class: 'guide-head' },
+        h('div', null, h('h3', null, def.name), h('small', { class: 'muted' }, all ? 'All the rules' : `Step ${i + 1} of ${steps.length} · ${players(def)}`)),
+        h('button', { class: 'link guide-x', 'aria-label': 'Close', onclick: () => bg.remove() }, '✕')),
+      all ? null : h('div', { class: 'guide-bar' }, steps.map((s, n) => h('button', { class: n <= i ? 'on' : '', 'aria-label': `Step ${n + 1}: ${s[0]}`, onclick: () => go(n) }))),
+      body,
+      h('div', { class: 'guide-foot' },
+        h('button', { class: 'link', onclick: () => { all = !all; draw(); } }, all ? 'Back to steps' : 'All rules'),
+        all ? h('button', { onclick: () => bg.remove() }, 'Got it')
+          : h('div', { class: 'row' }, h('button', { class: 'ghost', disabled: i === 0, onclick: () => go(i - 1) }, 'Back'),
+            h('button', { onclick: () => (last ? bg.remove() : go(i + 1)) }, last ? 'Got it' : 'Next')))
+    ].filter(Boolean));
+  };
+  const bg = modal(box);
+  bg.firstChild.classList.add('guide-modal');
+  bg.firstChild.setAttribute('aria-label', `How to play ${def.name}`);
+  // swipe or arrow keys move between steps
+  box.addEventListener('touchstart', e => { from = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+  box.addEventListener('touchend', e => {
+    if (!from || all) return;
+    const dx = e.changedTouches[0].clientX - from[0], dy = e.changedTouches[0].clientY - from[1];
+    from = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(i + (dx < 0 ? 1 : -1));
+  });
+  const keys = e => {
+    if (!bg.isConnected) return removeEventListener('keydown', keys);
+    if (!all && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) go(i + (e.key === 'ArrowRight' ? 1 : -1));
+  };
+  addEventListener('keydown', keys);
+  draw();
 }
 
 const CATEGORIES = [
@@ -262,23 +304,6 @@ function shelves(fits) {
   const first = (x, y) => Number(y) - Number(x);
   return out.map(([title, games]) => [title, games.slice().sort((x, y) => first(fits(x), fits(y)))])
     .sort((x, y) => first(x[1].some(fits), y[1].some(fits)));
-}
-
-async function showPreview(def) {
-  let demo;
-  try { demo = await api({ op: 'preview', gameId: def.id }); } catch (e) { return toast(e.message); }
-  const v = demo.view;
-  if (v.deadlineIn != null) v.deadline = Date.now() + v.deadlineIn;
-  const body = h('div', { class: 'game' });
-  const ctx = { me: demo.you, room: { players: demo.players }, lookOf: id => { const c = demo.players.findIndex(p => p.id === id); return { c: (Math.max(0, c) * 7) % LOOKS.CHARACTERS.length, k: Math.max(0, c) }; }, nameOf: id => (demo.players.find(p => p.id === id) || { name: '?' }).name,
-    send: () => toast('This is only a preview'), isHost: false, local: {}, rerender: () => draw() };
-  const draw = () => { body.innerHTML = ''; body.append(GameUI[def.id](v, ctx)); };
-  draw();
-  const bg = modal(h('h3', null, def.name + ' preview'),
-    h('p', { class: 'muted small' }, `A sample opening screen with stand-in players. The real game needs ${players(def)}.`),
-    body,
-    h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => showRules(def) }, 'How to play'), h('button', { onclick: () => bg.remove() }, 'Close')));
-  bg.firstChild.classList.add('preview');
 }
 
 function suggestGame() {
@@ -318,8 +343,8 @@ function homeView() {
       h('div', null, h('h3', null, 'Host a room'), h('p', null, 'Put this screen where everyone can see it. Friends join on their phones.'), h('button', { class: 'big', onclick: () => saveName() && sendRaw({ type: 'create', name: myName() }) }, 'Create room'))),
     h('section', null, h('p', { class: 'section-title' }, 'The games'),
       shelves().map(([title, games]) => [h('h3', { class: 'shelf-title' }, title),
-        h('div', { class: 'catalog' }, games.map(g => h('div', { class: 'game-tile', role: 'button', tabindex: 0, onclick: () => showPreview(g), onkeydown: e => { if (e.key === 'Enter') showPreview(g); } },
-          h('div', { class: 'tile-art art-' + g.id }), h('h3', null, g.name), h('p', null, g.blurb), h('small', null, players(g)))))]),
+        h('div', { class: 'catalog' }, games.map(g => h('div', { class: 'game-tile', role: 'button', tabindex: 0, onclick: () => showRules(g), onkeydown: e => { if (e.key === 'Enter') showRules(g); } },
+          h('div', { class: 'tile-art art-' + g.id }), h('h3', null, g.name), h('p', null, g.blurb), h('small', null, players(g), ' · How to play'))))]),
       suggestButton()));
 }
 
@@ -350,10 +375,10 @@ function roomView(st, isHost) {
       h('p', { class: 'section-title' }, isHost ? 'Choose a game' : `${hostName} is choosing a game`),
       shelves(fits).map(([title, games]) => [h('h3', { class: 'shelf-title' }, title), h('div', { class: 'picker' }, games.map(g => h('button', {
         class: 'pick' + (g.id === r.selected ? ' on' : '') + (g.id === r.selected && S.wiggled !== g.id ? ' wiggle' : '') + (fits(g) ? '' : ' unfit'), 'aria-pressed': g.id === r.selected,
-        onclick: () => (isHost ? sendRaw({ type: 'select', gameId: g.id }) : showPreview(g)) },
+        onclick: () => (isHost ? sendRaw({ type: 'select', gameId: g.id }) : showRules(g)) },
         h('span', { class: 'tile-art art-' + g.id }), h('span', null, h('b', null, g.name), h('small', null, g.blurb)), h('span', { class: 'players-n' }, players(g)))))]),
       sel ? h('div', { class: 'start-bar' },
-        h('div', null, h('b', null, sel.name), h('div', { class: 'muted small' }, need, ' · ', h('button', { class: 'link', style: { padding: 0, minHeight: 0 }, onclick: () => showRules(sel) }, 'How to play'), ' · ', h('button', { class: 'link', style: { padding: 0, minHeight: 0 }, onclick: () => showPreview(sel) }, 'Preview'))),
+        h('div', null, h('b', null, sel.name), h('div', { class: 'muted small' }, need, ' · ', h('button', { class: 'link', style: { padding: 0, minHeight: 0 }, onclick: () => showRules(sel) }, 'How to play'))),
         isHost ? h('button', { class: 'big', disabled: !fits(sel), onclick: () => sendRaw({ type: 'start' }) }, 'Start game')
           : h('span', { class: 'muted small' }, `${hostName} will start the game`)) : null,
       suggestButton()));
