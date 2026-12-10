@@ -1,4 +1,4 @@
-GameUI['circus-lineup'] = (v, ctx) => {
+GameUI['scout'] = (v, ctx) => {
   const L = ctx.local;
   const root = h('div');
   const mine = v.players.find(p => p.id === ctx.me);
@@ -13,7 +13,7 @@ GameUI['circus-lineup'] = (v, ctx) => {
   if (v.phase === 'roundEnd') root.append(h('button', { class: 'big', onclick: () => ctx.send({ type: 'next' }) }, 'Next round'));
 
   root.append(UI.scoreboard(v.players.map(p => ({ name: ctx.nameOf(p.id) + (p.id === ctx.me ? ' (you)' : ''), value: p.total,
-    highlight: v.phase === 'play' && p.id === v.turn, note: `${p.cards} cards · +${p.taken + p.tokens} this round${p.usedBoth ? ' · used Recruit & Perform' : ''}` }))));
+    highlight: v.phase === 'play' && p.id === v.turn, note: `${p.cards} cards · +${p.taken + p.tokens} this round${p.usedBoth ? ' · used Scout & Show' : ''}` }))));
 
   if (v.phase === 'play') {
     root.append(h('h3', null, v.active && v.active.length ? `On the table (${ctx.nameOf(v.owner)})` : 'The table is empty'));
@@ -46,7 +46,7 @@ GameUI['circus-lineup'] = (v, ctx) => {
     else L.sel = [Math.min(s[0], i), Math.max(s[0], i)];
     ctx.rerender();
   };
-  root.append(h('h3', null, !myTurn ? 'Your hand' : placing ? 'Tap where the card goes' : L.both ? 'Now perform: tap the first and last card' : 'Your hand: tap the first and last card to perform'));
+  root.append(h('h3', null, !myTurn ? 'Your hand' : placing ? 'Tap where the card goes' : L.both ? 'Now show: tap the first and last card' : 'Your hand: tap the first and last card to show'));
   const row = h('div', { class: 'sc-row' });
   const slot = i => h('button', { class: 'sc-slot', 'aria-label': 'Insert here', onclick: () => { L.scout.at = i; ctx.rerender(); } }, '+');
   hand.forEach((c, i) => {
@@ -63,19 +63,19 @@ GameUI['circus-lineup'] = (v, ctx) => {
   const showing = L.sel ? { from: L.sel[0], count: L.sel[1] - L.sel[0] + 1 } : null;
   const cancel = h('button', { class: 'ghost', onclick: () => { L.scout = null; L.both = false; L.sel = null; ctx.rerender(); } }, 'Cancel');
   if (!L.scout) {
-    act.append(h('button', { class: 'big', disabled: !showing, onclick: () => ctx.send({ type: 'show', ...showing }) }, 'Perform'));
+    act.append(h('button', { class: 'big', disabled: !showing, onclick: () => ctx.send({ type: 'show', ...showing }) }, 'Show'));
     if (v.active && v.active.length) {
       const take = end => { const c = end === 'left' ? v.active[0] : v.active[v.active.length - 1];
-        return [false, true].map(f => h('button', { class: 'secondary', onclick: () => { L.scout = { end, flip: f, at: null }; L.sel = null; ctx.rerender(); } }, `Recruit ${end} as ${f ? c[1] : c[0]}`)); };
+        return [false, true].map(f => h('button', { class: 'secondary', onclick: () => { L.scout = { end, flip: f, at: null }; L.sel = null; ctx.rerender(); } }, `Scout ${end} as ${f ? c[1] : c[0]}`)); };
       act.append(...take('left'), ...(v.active.length > 1 ? take('right') : []));
     }
   } else if (placing) act.append(cancel);
   else if (!L.both) {
-    act.append(h('button', { class: 'big', onclick: () => ctx.send({ type: 'scout', ...L.scout }) }, 'Just recruit'));
-    if (!mine.usedBoth) act.append(h('button', { class: 'big', onclick: () => { L.both = true; ctx.rerender(); } }, 'Recruit & Perform'));
+    act.append(h('button', { class: 'big', onclick: () => ctx.send({ type: 'scout', ...L.scout }) }, 'Just scout'));
+    if (!mine.usedBoth) act.append(h('button', { class: 'big', onclick: () => { L.both = true; ctx.rerender(); } }, 'Scout & Show'));
     act.append(cancel);
   }
-  else act.append(h('button', { class: 'big', disabled: !showing, onclick: () => ctx.send({ type: 'scoutShow', ...L.scout, ...showing }) }, 'Recruit & Perform'), cancel);
+  else act.append(h('button', { class: 'big', disabled: !showing, onclick: () => ctx.send({ type: 'scoutShow', ...L.scout, ...showing }) }, 'Scout & Show'), cancel);
   root.append(act);
   return root;
 };

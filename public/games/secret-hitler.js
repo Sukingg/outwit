@@ -1,23 +1,23 @@
-GameUI['secret-tyrant'] = (v, ctx) => {
+GameUI['secret-hitler'] = (v, ctx) => {
   const root = h('div');
-  const NAMES = { rebel: 'Rebel', loyalist: 'Loyalist', tyrant: 'Tyrant' };
+  const NAMES = { liberal: 'Liberal', fascist: 'Fascist', hitler: 'Hitler' };
   const POWER = { peek: 'Peek', investigate: 'Investi­gate', special: 'Special vote', execute: 'Execute' };
-  const policy = p => (p === 'L' ? 'Rebel' : 'Loyalist');
+  const policy = p => (p === 'L' ? 'Liberal' : 'Fascist');
   const iAmPres = ctx.me === v.president, iAmChan = ctx.me === v.chancellor;
   const alive = !!v.me && !v.dead.includes(ctx.me);
 
   const track = (label, total, filled, cls, note) => h('div', { class: 'track' }, h('b', null, label),
     Array.from({ length: total }, (_, i) => h('div', { class: 'slot-box' + (i < filled ? ' ' + cls : '') }, note ? note(i) : '')));
   root.append(
-    track('Rebel', 5, v.rebel, 'good', i => (i === 4 ? 'Win' : '')),
-    track('Loyalist', 6, v.loyalist, 'bad', i => (i === 5 ? 'Win' : POWER[v.powers[i]] || '')),
+    track('Liberal', 5, v.liberal, 'good', i => (i === 4 ? 'Win' : '')),
+    track('Fascist', 6, v.fascist, 'bad', i => (i === 5 ? 'Win' : POWER[v.powers[i]] || '')),
     h('div', { class: 'status' }, `Failed governments: ${v.tracker} of 3 · ${v.drawCount} cards to draw, ${v.discardCount} discarded`));
 
   if (v.me) {
     const knows = Object.entries(v.me.knows);
     root.append(UI.secret(ctx,
-      h('p', null, 'You are ', h('b', null, v.me.role === 'tyrant' ? 'Tyrant' : 'a ' + NAMES[v.me.role]), v.dead.includes(ctx.me) ? ' (executed)' : ''),
-      knows.map(([id, r]) => h('p', null, `${ctx.nameOf(id)} is ${r === 'tyrant' ? 'Tyrant' : 'a Loyalist'}`)),
+      h('p', null, 'You are ', h('b', null, v.me.role === 'hitler' ? 'Hitler' : 'a ' + NAMES[v.me.role]), v.dead.includes(ctx.me) ? ' (executed)' : ''),
+      knows.map(([id, r]) => h('p', null, `${ctx.nameOf(id)} is ${r === 'hitler' ? 'Hitler' : 'a Fascist'}`)),
       v.me.notes.map(n => h('p', null, `Investigation: ${ctx.nameOf(n.target)} is in the ${n.party} party`))));
   }
 
@@ -34,7 +34,7 @@ GameUI['secret-tyrant'] = (v, ctx) => {
   else if (v.phase === 'special') { status = iAmPres ? 'Choose the next President.' : `${P} is choosing the next President.`; if (iAmPres) { pick = 'special'; allowed = id => id !== ctx.me && !v.dead.includes(id); } }
   else if (v.phase === 'execute') { status = iAmPres ? 'Execute a player.' : `${P} is choosing who to execute.`; if (iAmPres) { pick = 'execute'; allowed = id => id !== ctx.me && !v.dead.includes(id); } }
 
-  if (v.winner) root.append(UI.banner(`${v.winner === 'rebel' ? 'Rebels' : 'Loyalists'} win! ${v.reason}`, 'win'));
+  if (v.winner) root.append(UI.banner(`${v.winner === 'liberal' ? 'Liberals' : 'Fascists'} win! ${v.reason}`, 'win'));
   else root.append(UI.banner(status));
 
   root.append(UI.chips(v.order, ctx, {
@@ -44,7 +44,7 @@ GameUI['secret-tyrant'] = (v, ctx) => {
       !v.winner && id === v.president ? 'President' : null,
       !v.winner && id === v.chancellor ? 'Chancellor' : null,
       v.phase === 'vote' && v.voted.includes(id) ? 'voted' : null,
-      !v.roles && v.notTyrant.includes(id) ? 'not Tyrant' : null,
+      !v.roles && v.notHitler.includes(id) ? 'not Hitler' : null,
     ].filter(Boolean).join(' · '),
     enabled: allowed,
     onPick: pick ? id => (pick === 'execute'
@@ -54,8 +54,8 @@ GameUI['secret-tyrant'] = (v, ctx) => {
 
   const act = h('div', { class: 'row' });
   if (v.phase === 'vote' && alive) {
-    if (v.myVote == null) act.append(h('button', { class: 'big', onclick: () => ctx.send({ type: 'vote', ja: true }) }, 'Aye!'), h('button', { class: 'big', onclick: () => ctx.send({ type: 'vote', ja: false }) }, 'No'));
-    else act.append(h('p', { class: 'muted' }, `You voted ${v.myVote ? 'Ja' : 'No'}. Waiting for the others.`));
+    if (v.myVote == null) act.append(h('button', { class: 'big', onclick: () => ctx.send({ type: 'vote', ja: true }) }, 'Ja!'), h('button', { class: 'big', onclick: () => ctx.send({ type: 'vote', ja: false }) }, 'Nein'));
+    else act.append(h('p', { class: 'muted' }, `You voted ${v.myVote ? 'Ja' : 'Nein'}. Waiting for the others.`));
   }
   if (v.hand && v.phase === 'presDiscard') act.append(...v.hand.map((p, i) => h('button', { class: 'policy ' + p, onclick: () => ctx.send({ type: 'discard', index: i }) }, 'Discard ' + policy(p))));
   if (v.hand && v.phase === 'chanEnact') {
@@ -68,7 +68,7 @@ GameUI['secret-tyrant'] = (v, ctx) => {
 
   if (v.lastVote) {
     const lv = v.lastVote, who = ja => Object.keys(lv.votes).filter(id => lv.votes[id] === ja).map(ctx.nameOf).join(', ') || 'nobody';
-    root.append(h('p', { class: 'muted small' }, `Last vote (${ctx.nameOf(lv.president)} + ${ctx.nameOf(lv.chancellor)}) ${lv.passed ? 'passed' : 'failed'}. Aye: ${who(true)}. No: ${who(false)}.`));
+    root.append(h('p', { class: 'muted small' }, `Last vote (${ctx.nameOf(lv.president)} + ${ctx.nameOf(lv.chancellor)}) ${lv.passed ? 'passed' : 'failed'}. Ja: ${who(true)}. Nein: ${who(false)}.`));
   }
   if (v.log.length) root.append(h('div', { class: 'muted small' }, v.log.slice().reverse().map(l => h('div', null, l))));
   return root;

@@ -1,4 +1,4 @@
-GameUI['jewel-market'] = (v, ctx) => {
+GameUI['splendor'] = (v, ctx) => {
   const L = ctx.local;
   const root = h('div', { class: 'sp' });
   const GEMS = ['w', 'u', 'g', 'r', 'k'];
@@ -22,7 +22,7 @@ GameUI['jewel-market'] = (v, ctx) => {
   else root.append(UI.banner(discarding ? 'More than 10 tokens: tap one of yours to return it.' : v.turn === ctx.me ? 'Your turn: take gems, or tap a card.' : `${ctx.nameOf(v.turn)}'s turn.`, v.turn === ctx.me ? 'win' : ''));
   if (v.finalRound && !v.winners) root.append(h('p', { class: 'muted' }, 'Final round: someone reached 15.'));
 
-  root.append(h('div', { class: 'status' }, 'Patrons (3 points each)'), h('div', { class: 'sp-nobles' }, v.nobles.map(n => h('div', { class: 'sp-noble' }, h('b', null, '♛ 3'), costs(n)))));
+  root.append(h('div', { class: 'status' }, 'Nobles (3 points each)'), h('div', { class: 'sp-nobles' }, v.nobles.map(n => h('div', { class: 'sp-noble' }, h('b', null, '♛ 3'), costs(n)))));
   for (const t of [2, 1, 0]) root.append(h('div', { class: 'sp-row' }, v.market[t].map(card),
     h('button', { class: 'sp-deck', disabled: !myTurn || !v.left[t] || me.reserved.length >= 3, onclick: () => ctx.send({ type: 'reserve', deck: t }), title: 'Reserve the top card' }, '•'.repeat(t + 1), h('small', null, `${v.left[t]} left`), h('small', null, 'reserve'))));
 
@@ -50,7 +50,7 @@ GameUI['jewel-market'] = (v, ctx) => {
   for (const p of v.players.slice().sort((a, b) => (b.id === ctx.me) - (a.id === ctx.me))) {
     const mine = p.id === ctx.me;
     root.append(h('div', { class: 'sp-seat' + (p.id === v.turn ? ' turn' : '') },
-      h('b', null, `${ctx.nameOf(p.id)}${mine ? ' (you)' : ''} · ${p.points} pts · ${p.cards} cards${p.nobles ? ` · ${p.nobles} patron${p.nobles > 1 ? 's' : ''}` : ''}`),
+      h('b', null, `${ctx.nameOf(p.id)}${mine ? ' (you)' : ''} · ${p.points} pts · ${p.cards} cards${p.nobles ? ` · ${p.nobles} noble${p.nobles > 1 ? 's' : ''}` : ''}`),
       h('div', { class: 'sp-holdings' }, [...GEMS, 'o'].map(g => h('span', { class: 'sp-stack' },
         gem(g, p.tokens[g], mine && discarding && p.tokens[g] ? { onclick: () => ctx.send({ type: 'discard', gem: g }) } : {}),
         h('small', null, g === 'o' ? 'gold' : `+${p.bonus[g]}`)))),

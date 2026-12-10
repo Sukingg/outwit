@@ -1,4 +1,4 @@
-// Jewel Market: collect gem tokens, buy cards that make later cards cheaper, race to 15 points.
+// Splendor: collect gem tokens, buy cards that make later cards cheaper, race to 15 points.
 const { assert, shuffle } = require('./_util');
 
 const GEMS = ['w', 'u', 'g', 'r', 'k']; // diamond, sapphire, emerald, ruby, onyx
@@ -23,22 +23,22 @@ const NOBLES = GEMS.flatMap((_, i) => [
 const total = tokens => Object.values(tokens).reduce((a, b) => a + b, 0);
 
 module.exports = {
-  id: 'jewel-market', order: 13,
-  name: 'Jewel Market',
+  id: 'splendor', order: 13,
+  name: 'Splendor',
   minPlayers: 2, maxPlayers: 4,
-  blurb: 'Collect gems, buy cards that discount your next ones, and win over the patrons. First to 15.',
+  blurb: 'Collect gems, buy cards that discount your next ones, and win over the nobles. First to 15.',
   rules: `<p>On your turn do <b>one</b> of these:</p>
 <ul><li>Take <b>3 gems of different colours</b>.</li>
 <li>Take <b>2 of one colour</b>, if that pile has at least 4.</li>
 <li><b>Reserve</b> a card (up to ${MAX_RESERVED}) and take 1 gold, which stands in for any colour.</li>
 <li><b>Buy</b> a card from the table or your reserve.</li></ul>
 <p>Each card you own gives a permanent <b>discount</b> of one gem of its colour. You may hold at most ${MAX_TOKENS} tokens.</p>
-<p>A <b>patron</b> (3 points) visits automatically once your cards meet its requirement, one per turn.</p>
+<p>A <b>noble</b> (3 points) visits automatically once your cards meet its requirement, one per turn.</p>
 <p>When someone reaches <b>${TARGET} points</b>, the round is finished. Most points wins; a tie goes to fewer cards.</p>`,
-  create(players) { return new JewelMarket(players); },
+  create(players) { return new Splendor(players); },
 };
 
-class JewelMarket {
+class Splendor {
   constructor(players) {
     this.order = players.map(p => p.id);
     const n = this.order.length;
@@ -145,4 +145,4 @@ class JewelMarket {
   }
 }
 
-module.exports.Class = JewelMarket;
+module.exports.Class = Splendor;

@@ -1,4 +1,4 @@
-GameUI['sushi-pass'] = (v, ctx) => {
+GameUI['sushi-go'] = (v, ctx) => {
   const L = ctx.local;
   const root = h('div', { class: 'sg' });
   const INFO = {

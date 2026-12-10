@@ -33,9 +33,9 @@ test('Lowest Unique: scoring', () => {
   assert.throws(() => g.action('a', { type: 'reveal', cards: [2, 3] }), /Pick two/); // 2 is locked
 });
 
-test('Blind Grid Poker: plays to a winner', () => {
+test('Memory Poker: plays to a winner', () => {
   for (let t = 0; t < 50; t++) {
-    const n = 2 + (t % 3); const g = G('grid-poker').create(players(n), fakeApi);
+    const n = 2 + (t % 3); const g = G('memory-poker').create(players(n), fakeApi);
     let s = 0;
     while (g.phase !== 'over' && s++ < 200) {
       if (g.phase === 'result') { const old = JSON.stringify(g.grid); g.action('a', { type: 'next' }); assert.equal(g.phase, 'memorize'); assert.notEqual(JSON.stringify(g.grid), old); continue; }
@@ -46,7 +46,7 @@ test('Blind Grid Poker: plays to a winner', () => {
     assert.ok(g.view('a').grid.every(c => c.card)); // grid revealed at end
   }
   // pick timer: a player who misses it loses the round; nobody picking is a draw
-  const g = G('grid-poker').create(players(2), fakeApi);
+  const g = G('memory-poker').create(players(2), fakeApi);
   g.tick(g.deadline); assert.equal(g.phase, 'pick');
   g.action('a', { type: 'pick', letters: ['A', 'B'] });
   g.tick(g.deadline); assert.equal(g.result.winner, 'a'); assert.equal(g.score.a, 1);
@@ -57,8 +57,8 @@ test('Blind Grid Poker: plays to a winner', () => {
   assert.equal(g.round, 5); assert.equal(g.phase, 'over'); // a leads 1-0
 });
 
-test('Dice Limit: random bots, chips conserved, rules', () => {
-  const HS = G('dice-limit');
+test('Hit or Stay: random bots, chips conserved, rules', () => {
+  const HS = G('hit-stay');
   assert.deepEqual([1, 2, 3, 4, 15, 16, 17, 18, 19, 21].map(HS._anteFor), [1, 1, 2, 2, 8, 8, 13, 13, 18, 23]);
   for (let t = 0; t < 150; t++) {
     const n = 2 + (t % 7); const ids = players(n).map(p => p.id); const g = HS.create(players(n));
@@ -101,8 +101,8 @@ test('Dice Limit: random bots, chips conserved, rules', () => {
   assert.throws(() => g4.action('a', { type: 'show', index: 0 }), /Already/);
 });
 
-test("Call Your Shot: random bots, chips conserved", () => {
-  const SH = G('call-the-shot');
+test("Sniper Hold'em: random bots, chips conserved", () => {
+  const SH = G('sniper-holdem');
   assert.equal(SH._eval([3, 4, 5, 6, 7, 7]).label, 'Straight to 7');
   assert.equal(SH._eval([2, 2, 2, 9, 9, 1]).label, 'Full house, 2s full');
   for (let t = 0; t < 200; t++) {
@@ -125,9 +125,9 @@ test("Call Your Shot: random bots, chips conserved", () => {
   }
 });
 
-test('Fence Off: random games always finish', () => {
+test('Wall Go: random games always finish', () => {
   for (let t = 0; t < 200; t++) {
-    const n = 2 + (t % 3); const g = G('fence-off').create(players(n), fakeApi);
+    const n = 2 + (t % 3); const g = G('wall-go').create(players(n), fakeApi);
     let s = 0;
     while (g.phase !== 'over' && s++ < 3000) {
       const id = g.turn;
@@ -168,8 +168,8 @@ test('Clue Me Not (plain): envelopes, picks, timers, 2 attempts, scoring', () =>
   assert.throws(() => g.action(g.giver, { type: 'clue', clue: g.word + 's' }), /Refused/);
 });
 
-test('Sum Signals: validation, feedback, win', () => {
-  const E = G('sum-signals');
+test('Equation Traffic Light: validation, feedback, win', () => {
+  const E = G('equation-light');
   for (const ok of ['12+35=47', '2^0+9=10', '10/4*2=5', '12-3*4=0', '9-15+8=2']) E._validate(ok);
   for (const bad of ['12+35=48', '6/0+1=11', '4*4-8=08', '2^3^2=64', '12345=12']) assert.throws(() => E._validate(bad));
   assert.equal(E._feedback('11+22=33', '12+21=33'), 'gyggyggg');
@@ -188,8 +188,8 @@ test('Sum Signals: validation, feedback, win', () => {
   assert.equal(h.round, 2); assert.equal(h.guesses.a[0].eq, '++==1234');
 });
 
-test('Dot Tangle: path checking and challenge flow', () => {
-  const CL = G('dot-tangle');
+test('Color Link: path checking and challenge flow', () => {
+  const CL = G('color-link');
   for (const [name, shape] of Object.entries(CL._boards)) {
     assert.ok(shape.every(row => row.length === shape[0].length) && shape[0].length <= 8, name);
     const cells = new Set(); shape.forEach((row, r) => [...row].forEach((x, c) => x === '#' && cells.add(r + ',' + c)));
@@ -247,14 +247,14 @@ const aiTest = (async () => {
 const seats = n => Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'p' + i }));
 const shuffled = a => a.slice().sort(() => Math.random() - .5);
 
-test('Secret Tyrant: random games finish, secrets stay secret', () => {
-  const SH = G('secret-tyrant');
+test('Secret Hitler: random games finish, secrets stay secret', () => {
+  const SH = G('secret-hitler');
   for (let t = 0; t < 600; t++) {
     const n = 5 + (t % 6); const g = SH.create(seats(n));
     for (const id of g.order) {
       const v = g.view(id);
       assert.equal(v.roles, null);
-      if (g.role[id] === 'rebel' || (g.role[id] === 'tyrant' && n > 6)) assert.deepEqual(v.me.knows, {});
+      if (g.role[id] === 'liberal' || (g.role[id] === 'hitler' && n > 6)) assert.deepEqual(v.me.knows, {});
     }
     assert.equal(g.view('watcher').me, null);
     let s = 0;
@@ -269,20 +269,20 @@ test('Secret Tyrant: random games finish, secrets stay secret', () => {
       else if (g.phase === 'peek') g.action(P, { type: 'done' });
       else g.action(P, { type: g.phase, target: pickR(others) });
       const held = g.hand ? g.hand.length : 0;
-      assert.equal(g.draw.length + g.discard.length + held + g.rebel + g.loyalist, 17, 'policy cards leaked');
+      assert.equal(g.draw.length + g.discard.length + held + g.liberal + g.fascist, 17, 'policy cards leaked');
     }
-    assert.equal(g.phase, 'over'); assert.ok(['rebel', 'loyalist'].includes(g.winner));
+    assert.equal(g.phase, 'over'); assert.ok(['liberal', 'fascist'].includes(g.winner));
   }
   const g = SH.create(seats(5));
-  g.loyalist = 3; const tyrant = g.order.find(id => g.role[id] === 'tyrant');
-  g.presIdx = (g.order.indexOf(tyrant) + 1) % 5; g.president = g.order[g.presIdx];
-  g.action(g.president, { type: 'nominate', target: tyrant });
+  g.fascist = 3; const hitler = g.order.find(id => g.role[id] === 'hitler');
+  g.presIdx = (g.order.indexOf(hitler) + 1) % 5; g.president = g.order[g.presIdx];
+  g.action(g.president, { type: 'nominate', target: hitler });
   g.order.forEach(id => { if (g.phase === 'vote') g.action(id, { type: 'vote', ja: true }); });
-  assert.equal(g.winner, 'loyalist');
+  assert.equal(g.winner, 'fascist');
 });
 
-test('Round Table: random games finish, role knowledge is correct', () => {
-  const A = G('round-table');
+test('Avalon: random games finish, role knowledge is correct', () => {
+  const A = G('avalon');
   for (let t = 0; t < 600; t++) {
     const n = 5 + (t % 6); const g = A.create(seats(n));
     const who = r => g.order.find(id => g.role[id] === r);
@@ -307,8 +307,8 @@ test('Round Table: random games finish, role knowledge is correct', () => {
   }
 });
 
-test('Word Spies: teams, hidden key, clues and the assassin', () => {
-  const CN = G('word-spies');
+test('Code Names: teams, hidden key, clues and the assassin', () => {
+  const CN = G('code-names');
   for (let t = 0; t < 300; t++) {
     const n = 4 + (t % 9); const g = CN.create(seats(n));
     assert.ok(g.ready()); g.action('p0', { type: 'begin' });
@@ -348,8 +348,8 @@ const judgeTest = (async () => {
   }
 })().then(() => { passed++; console.log('✓ Clue Me Not: word-vector scoring'); }, e => { console.error('✗ judge', e); process.exitCode = 1; });
 
-test('Sushi Pass: scoring and random games', () => {
-  const SG = G('sushi-pass');
+test('Sushi Go: scoring and random games', () => {
+  const SG = G('sushi-go');
   assert.equal(SG._tableScore(['wasabi', 'squid', 'egg', 'tempura', 'tempura', 'tempura']), 9 + 1 + 5);
   assert.equal(SG._tableScore(['squid', 'wasabi', 'sashimi', 'sashimi', 'sashimi', 'dumpling', 'dumpling', 'dumpling']), 3 + 10 + 6);
   assert.deepEqual(SG._makiScores({ a: ['maki3'], b: ['maki3'], c: ['maki1'] }), { a: 3, b: 3, c: 0 });
@@ -372,8 +372,8 @@ test('Sushi Pass: scoring and random games', () => {
   }
 });
 
-test('Jewel Market: tokens are conserved, rules hold, games finish', () => {
-  const SP = G('jewel-market');
+test('Splendor: tokens are conserved, rules hold, games finish', () => {
+  const SP = G('splendor');
   let finished = 0;
   for (let t = 0; t < 200; t++) {
     const n = 2 + (t % 3); const g = SP.create(players(n));
@@ -403,8 +403,8 @@ test('Jewel Market: tokens are conserved, rules hold, games finish', () => {
   assert.equal(g.p.a.tokens.o, 1);
 });
 
-test('Circus Lineup: sets and runs, recruiting, random games', () => {
-  const SC = G('circus-lineup'), k = v => SC._kind(v.map(x => [x, 0]));
+test('Scout: sets and runs, scouting, random games', () => {
+  const SC = G('scout'), k = v => SC._kind(v.map(x => [x, 0]));
   assert.equal(k([3, 2, 1]).type, 'run'); assert.equal(k([1, 3]), null); assert.equal(k([1, 2, 1]), null);
   assert.ok(SC._beats(k([1, 1]), k([8, 9]))); assert.ok(SC._beats(k([1, 2, 3]), k([9, 9]))); assert.ok(!SC._beats(k([4, 5]), k([4, 5])));
   for (let t = 0; t < 300; t++) {
@@ -438,13 +438,13 @@ test('Circus Lineup: sets and runs, recruiting, random games', () => {
 
 test('Serialization round trip keeps classes, Sets and timers working', () => {
   const { serialize, deserialize } = require('../lib/hub');
-  const room = { code: 'ABCD', v: 1, players: [], game: { id: 'grid-poker', playerIds: ['a', 'b'], inst: G('grid-poker').create(players(2)) } };
+  const room = { code: 'ABCD', v: 1, players: [], game: { id: 'memory-poker', playerIds: ['a', 'b'], inst: G('memory-poker').create(players(2)) } };
   room.game.inst.action('a', { type: 'skipMemo' });
   const back = deserialize(serialize(room));
   assert.ok(back.game.inst.ready instanceof Set && back.game.inst.ready.has('a'));
   assert.equal(back.game.inst.tick(Date.now() + 60000), true); // memorize deadline passes
   assert.equal(back.game.inst.phase, 'pick');
-  const wg = G('fence-off').create(players(2)); const r2 = deserialize(serialize({ code: 'X', players: [], game: { id: 'fence-off', playerIds: [], inst: wg } }));
+  const wg = G('wall-go').create(players(2)); const r2 = deserialize(serialize({ code: 'X', players: [], game: { id: 'wall-go', playerIds: [], inst: wg } }));
   assert.ok(r2.game.inst.walls instanceof Set && typeof r2.game.inst.regions === 'function');
 });
 
@@ -498,14 +498,14 @@ async function e2e() {
   const again = await post({ op: 'restart', code, playerId: a });
   assert.equal(again.game.id, 'lowest-unique'); assert.equal(again.game.view.phase, 'reveal'); assert.equal(again.game.view.round, 1); assert.equal(again.game.n, 2);
   // 2-player game refused with 3
-  await post({ op: 'end', code, playerId: a }); await post({ op: 'select', code, playerId: a, gameId: 'sum-signals' });
+  await post({ op: 'end', code, playerId: a }); await post({ op: 'select', code, playerId: a, gameId: 'equation-light' });
   assert.match((await post({ op: 'start', code, playerId: a })).error, /at most 2/);
   // Clue Me Not scores clues with the built-in word vectors
   await post({ op: 'select', code, playerId: a, gameId: 'word-clue' }); s = await post({ op: 'start', code, playerId: a });
   assert.equal(s.game.view.mode, 'ai'); assert.equal(s.room.ai, true);
   // static + QR
   const st = async p => (await fetch(base + p)).status;
-  assert.equal(await st('/'), 200); assert.equal(await st('/room/ABCD'), 200); assert.equal(await st('/games/fence-off.js'), 200);
+  assert.equal(await st('/'), 200); assert.equal(await st('/room/ABCD'), 200); assert.equal(await st('/games/wall-go.js'), 200);
   const qr = await fetch(base + '/api/qr?code=' + code); assert.equal(qr.headers.get('content-type'), 'image/svg+xml'); assert.match(await qr.text(), /<svg/);
   assert.equal((await post({ op: 'join', code: 'ZZZZ', name: 'x' })).status, 404);
   // leaving: a spectator doesn't disturb the game, a player ends it, and the host role moves on

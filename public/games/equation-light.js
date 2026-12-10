@@ -1,4 +1,4 @@
-GameUI['sum-signals'] = (v, ctx) => {
+GameUI['equation-light'] = (v, ctx) => {
   const L = ctx.local;
   const root = h('div', { class: 'eq' });
   const KEYS = '0123456789+-*/^='.split('');
@@ -24,7 +24,7 @@ GameUI['sum-signals'] = (v, ctx) => {
   if (!window.__eqKeys) {
     window.__eqKeys = true;
     window.addEventListener('keydown', e => {
-      const st = S.state; if (!st || !st.game || st.game.id !== 'sum-signals' || e.target.tagName === 'INPUT') return;
+      const st = S.state; if (!st || !st.game || st.game.id !== 'equation-light' || e.target.tagName === 'INPUT') return;
       const k = e.key === 'Backspace' ? 'back' : e.key === 'Enter' ? 'enter' : e.key === 'x' ? '*' : e.key;
       if (k === 'back' || k === 'enter' || KEYS.includes(k)) { e.preventDefault(); window.__eqPress && window.__eqPress(k); }
     });

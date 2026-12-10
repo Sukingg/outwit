@@ -1,5 +1,5 @@
 // Clue Me Not: hidden-word game. Give one-word clues the game scores for closeness; others guess the word.
-// Envelopes and clues: envelopes of 5 words, up to 10 scored
+// Structure follows the show's "Hidden Word" as adapted by Mindverse: envelopes of 5 words, up to 10 scored
 // clues, a 90% clue ends the clue phase, otherwise the AI adds its own strong clue; 2 attempts per word.
 const { assert, shuffle } = require('./_util');
 

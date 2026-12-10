@@ -1,5 +1,5 @@
-// Dice Limit screen: limit die + pot up top, a seat per player, your hand and controls below.
-GameUI['dice-limit'] = (v, ctx) => {
+// Hit or Stay screen: limit die + pot up top, a seat per player, your hand and controls below.
+GameUI['hit-stay'] = (v, ctx) => {
   const L = ctx.local;
   const root = h('div', { class: 'hs' });
   const ncard = (n, cls = '') => h('div', { class: 'pcard ' + (n < 0 ? 'neg ' : '') + cls }, h('span', { class: 'rk' }, n < 0 ? '−1' : n));

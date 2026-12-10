@@ -1,4 +1,4 @@
-// Circus Lineup: your hand order is fixed. Perform a stronger run or set than the one on the table, or recruit a card from it.
+// Scout: your hand order is fixed. Show a stronger run or set than the one on the table, or scout a card from it.
 const { assert, shuffle } = require('./_util');
 
 // A card is [top, bottom]; only the top number counts. Flipping swaps them.
@@ -30,21 +30,21 @@ function beats(a, b) {
 }
 
 module.exports = {
-  id: 'circus-lineup', order: 14,
-  name: 'Circus Lineup',
+  id: 'scout', order: 14,
+  name: 'Scout',
   minPlayers: 3, maxPlayers: 5,
-  blurb: 'Your hand order is fixed. Perform a stronger run or set, or recruit a card to build one.',
+  blurb: 'Your hand order is fixed. Show a stronger run or set, or scout a card to build one.',
   rules: `<p>Each card has two numbers; the <b>big top one</b> counts. You <b>can't reorder</b> your hand. Before the round starts you may flip your whole hand once.</p>
 <p>On your turn do one:</p>
-<ul><li><b>Perform:</b> play <b>neighbouring</b> cards that make a set (same number) or a run (1-2-3 or 3-2-1) stronger than the one on the table. More cards wins, then a set beats a run, then the higher lowest number. You collect the beaten cards, 1 point each.</li>
-<li><b>Recruit:</b> take a card from either end of the table set, flip it if you like, and put it anywhere in your hand. The set's owner gets 1 point.</li>
-<li><b>Recruit & Perform</b> (once per round): recruit, then perform straight away.</li></ul>
-<p>The round ends when someone empties their hand, or everyone else recruits and it's the set owner's turn again. Lose 1 point per card left in hand (the unbeaten owner doesn't). One round per player.</p>`,
-  create(players) { return new CircusLineup(players); },
+<ul><li><b>Show:</b> play <b>neighbouring</b> cards that make a set (same number) or a run (1-2-3 or 3-2-1) stronger than the one on the table. More cards wins, then a set beats a run, then the higher lowest number. You collect the beaten cards, 1 point each.</li>
+<li><b>Scout:</b> take a card from either end of the table set, flip it if you like, and put it anywhere in your hand. The set's owner gets 1 point.</li>
+<li><b>Scout & Show</b> (once per round): scout, then show straight away.</li></ul>
+<p>The round ends when someone empties their hand, or everyone else scouts and it's the set owner's turn again. Lose 1 point per card left in hand (the unbeaten owner doesn't). One round per player.</p>`,
+  create(players) { return new Scout(players); },
   _kind: kind, _beats: beats,
 };
 
-class CircusLineup {
+class Scout {
   constructor(players) {
     this.order = players.map(p => p.id);
     this.total = Object.fromEntries(this.order.map(id => [id, 0]));
@@ -62,7 +62,7 @@ class CircusLineup {
   }
   get turn() { return this.order[this.turnIdx]; }
   scout(hand, d) { // returns the new hand and what is left on the table
-    assert(this.active && this.active.length, 'There is nothing to recruit');
+    assert(this.active && this.active.length, 'There is nothing to scout');
     assert(d.end === 'left' || d.end === 'right', 'Take a card from one end');
     const rest = this.active.slice();
     let card = d.end === 'left' ? rest.shift() : rest.pop();
@@ -95,11 +95,11 @@ class CircusLineup {
     // Work everything out first, so a refused move changes nothing
     let hand = this.hands[id], table = this.active, scouted = false, shown = null;
     if (d.type === 'scout' || d.type === 'scoutShow') {
-      if (d.type === 'scoutShow') assert(!this.usedBoth.includes(id), 'Recruit & Perform is once per round');
+      if (d.type === 'scoutShow') assert(!this.usedBoth.includes(id), 'Scout & Show is once per round');
       ({ hand, rest: table } = this.scout(hand, d)); scouted = true;
     }
     if (d.type === 'show' || d.type === 'scoutShow') shown = this.show(hand, table, d);
-    assert(scouted || shown, 'Perform or recruit');
+    assert(scouted || shown, 'Show or scout');
     if (scouted) { this.tokens[this.owner]++; this.active = table; this.hands[id] = hand; }
     if (d.type === 'scoutShow') this.usedBoth.push(id);
     if (shown) {
@@ -132,4 +132,4 @@ class CircusLineup {
   }
 }
 
-module.exports.Class = CircusLineup;
+module.exports.Class = Scout;

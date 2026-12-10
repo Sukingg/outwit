@@ -1,4 +1,4 @@
-GameUI['dot-tangle'] = (v, ctx) => {
+GameUI['color-link'] = (v, ctx) => {
   const L = ctx.local;
   const rows = v.shape.length, cols = v.shape[0].length;
   const k = (r, c) => r + ',' + c;

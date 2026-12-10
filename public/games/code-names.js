@@ -1,4 +1,4 @@
-GameUI['word-spies'] = (v, ctx) => {
+GameUI['code-names'] = (v, ctx) => {
   const L = ctx.local;
   const root = h('div');
   const Team = t => (t === 'red' ? 'Red' : 'Blue');

@@ -1,4 +1,4 @@
-// Round Table: hidden-role quest game. Merlin knows who is evil but must not get caught knowing.
+// Avalon: hidden-role quest game. Merlin knows who is evil but must not get caught knowing.
 const { assert, shuffle } = require('./_util');
 
 const EVIL = {
@@ -10,8 +10,8 @@ const MAX_REJECTS = 5;
 const isEvil = r => r !== 'merlin' && r !== 'percival' && r !== 'servant';
 
 module.exports = {
-  id: 'round-table', order: 10,
-  name: 'Round Table',
+  id: 'avalon', order: 10,
+  name: 'Avalon',
   minPlayers: 5, maxPlayers: 10,
   blurb: 'Send trusted knights on quests while hidden traitors sabotage them. Protect Merlin.',
   rules: `<p>Everyone is secretly <b>Good</b> or <b>Evil</b>. Good wins by completing 3 of 5 quests; Evil wins by failing 3.</p>
@@ -20,10 +20,10 @@ module.exports = {
 <p>If Good completes 3 quests, the <b>Assassin</b> gets one shot: name Merlin and Evil wins instead.</p>
 <ul><li><b>Merlin</b> sees Evil (except Mordred).</li><li><b>Percival</b> sees Merlin and Morgana, without knowing which is which.</li>
 <li><b>Morgana</b> looks like Merlin to Percival.</li><li><b>Mordred</b> is hidden from Merlin.</li><li><b>Oberon</b> is Evil, but he and the other Evil players don't know each other.</li></ul>`,
-  create(players) { return new RoundTable(players); },
+  create(players) { return new Avalon(players); },
 };
 
-class RoundTable {
+class Avalon {
   constructor(players) {
     this.order = players.map(p => p.id);
     const n = this.order.length;
@@ -115,4 +115,4 @@ class RoundTable {
   }
 }
 
-module.exports.Class = RoundTable;
+module.exports.Class = Avalon;

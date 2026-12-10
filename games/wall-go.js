@@ -1,12 +1,12 @@
-// Fence Off: move a piece up to 2 steps, then build a wall next to it. Enclose the most territory.
+// Wall Go: move a piece up to 2 steps, then build a wall next to it. Enclose the most territory.
 const { assert } = require('./_util');
 
 const N = 7, PIECES = 2;
 const DIRS = { N: [-1, 0], S: [1, 0], W: [0, -1], E: [0, 1] };
 
 module.exports = {
-  id: 'fence-off', order: 4,
-  name: 'Fence Off',
+  id: 'wall-go', order: 4,
+  name: 'Wall Go',
   minPlayers: 2, maxPlayers: 4,
   blurb: 'Move, then build a wall. Fence off the biggest territory before your rivals box you in.',
   rules: `<p>A <b>${N}×${N}</b> board. Each player has <b>${PIECES} pieces</b>.</p>

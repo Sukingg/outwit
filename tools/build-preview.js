@@ -26,7 +26,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Outwit preview</title>
-<meta name="claude:search" content="A playable preview of Outwit, a set of strategy and bluffing party games">
+<meta name="claude:search" content="A playable preview of a hub of seven strategy and bluffing party games: lowest unique number, memory poker, a sniping hold'em variant, a wall-building territory game, a word clue game, an equation-guessing traffic light game and a dot-linking puzzle. Everyone plays on one screen by switching seats, on a dark card-table style board.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <style>

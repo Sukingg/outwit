@@ -1,4 +1,4 @@
-// Dot Tangle: take turns placing pairs of dots. Challenge when you think the board can no longer be solved.
+// Color Link: take turns placing pairs of dots. Challenge when you think the board can no longer be solved.
 const { assert } = require('./_util');
 
 const MIN_LEN = 6, PROOF_MS = 180000, WIN_ROUNDS = 2;
@@ -23,8 +23,8 @@ const CLASSIC = BOARDS.Square;
 const isSquare = (shape, r, c) => !!shape[r] && shape[r][c] === '#';
 
 module.exports = {
-  id: 'dot-tangle', order: 7,
-  name: 'Dot Tangle',
+  id: 'color-link', order: 7,
+  name: 'Color Link',
   minPlayers: 2, maxPlayers: 2,
   blurb: 'Take turns adding pairs of colored dots. Call "impossible" when the links can no longer all be drawn.',
   rules: `<p>Each round starts with an empty board of a <b>random size and shape</b>. Gaps aren't squares: links can't pass through them. On your turn, either:</p>

@@ -1,11 +1,11 @@
-// Blind Grid Poker: memorize a 4x4 grid, then build poker hands from 3 shared cards + 2 hidden grid cards.
+// Memory Poker: memorize a 4x4 grid, then build poker hands from 3 shared cards + 2 hidden grid cards.
 const { assert, deck52, bestHand, cmp } = require('./_util');
 
 const MEMO_MS = 20000, PICK_MS = 60000, ROUNDS = 5, LETTERS = 'ABCDEFGHIJKLMNOP';
 
 module.exports = {
-  id: 'grid-poker', order: 2,
-  name: 'Blind Grid Poker',
+  id: 'memory-poker', order: 2,
+  name: 'Memory Poker',
   minPlayers: 2, maxPlayers: 4,
   blurb: 'Memorize 16 new cards every round in 20 seconds. Then build the best poker hand from cards you can no longer see.',
   rules: `<p>Every round, a new <b>4×4 grid</b> of playing cards is shown face up for <b>20 seconds</b>. Then the cards are flipped and labelled <b>A–P</b>.</p>
