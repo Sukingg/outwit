@@ -4,10 +4,12 @@
 
 Party games of bluffing, memory, logic and hidden roles. One person makes a room, friends join on their phones with a QR code or 4-letter code. No accounts.
 
+A free, non-commercial fan project, not affiliated with or endorsed by any game publisher or TV show.
+
 <p>
   <img src="docs/screenshots/home.png" alt="Home screen: join or host a room" width="260">
   <img src="docs/screenshots/room.png" alt="Room lobby with a QR code and player list" width="260">
-  <img src="docs/screenshots/game.png" alt="A game of Code Names on a phone" width="260">
+  <img src="docs/screenshots/game.png" alt="A game of Word Spies on a phone" width="260">
 </p>
 
 ## Docs
@@ -19,6 +21,6 @@ Party games of bluffing, memory, logic and hidden roles. One person makes a room
 
 ## Credits
 
-Secret Hitler is adapted from the game by Mike Boxleiter, Tommy Maranges and Max Temkin (secrethitler.com), licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The adaptation here is shared under the same licence and is for non-commercial use only.
+Secret Tyrant is renamed and reworded from Secret Hitler, the game by Mike Boxleiter, Tommy Maranges and Max Temkin (secrethitler.com), licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The adaptation here is shared under the same licence and is for non-commercial use only.
 
 Clue Me Not's word vectors are derived from ConceptNet Numberbatch (CC BY-SA 4.0); see `lib/data/LICENSE.md`.

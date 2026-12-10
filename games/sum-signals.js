@@ -1,4 +1,4 @@
-// Equation Traffic Light: guess your opponent's secret equation with green/yellow/red feedback.
+// Sum Signals: guess your opponent's secret equation with green/yellow/red feedback.
 const { assert } = require('./_util');
 
 const LEN = 8, MAX_ROUNDS = 12;
@@ -62,8 +62,8 @@ function feedback(guess, secret) {
 }
 
 module.exports = {
-  id: 'equation-light', order: 6,
-  name: 'Equation Traffic Light',
+  id: 'sum-signals', order: 6,
+  name: 'Sum Signals',
   minPlayers: 2, maxPlayers: 2,
   blurb: 'Write a secret equation. Crack your opponent’s first using green, yellow and red lights.',
   rules: `<p>Each player writes a secret <b>${LEN}-character equation</b>, like <code>12+35=47</code> or <code>2^0+9=10</code>.</p>

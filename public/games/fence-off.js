@@ -1,4 +1,4 @@
-GameUI['wall-go'] = (v, ctx) => {
+GameUI['fence-off'] = (v, ctx) => {
   const L = ctx.local;
   const COLORS = ['#e0565b', '#5b8def', '#3fb67a', '#e0b64a'];
   const col = id => COLORS[v.order.indexOf(id)];

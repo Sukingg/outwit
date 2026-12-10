@@ -1,5 +1,5 @@
-// Memory Poker screen: one glass "table" with the shared cards and your hand on top, the 4x4 grid below.
-GameUI['memory-poker'] = (v, ctx) => {
+// Blind Grid Poker screen: one glass "table" with the shared cards and your hand on top, the 4x4 grid below.
+GameUI['grid-poker'] = (v, ctx) => {
   const L = ctx.local;
   const root = h('div', { class: 'mp' });
   const playing = v.contenders || v.scores.map(s => s.id);

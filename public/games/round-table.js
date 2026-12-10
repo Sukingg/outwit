@@ -1,4 +1,4 @@
-GameUI['avalon'] = (v, ctx) => {
+GameUI['round-table'] = (v, ctx) => {
   const L = ctx.local;
   const root = h('div');
   const NAMES = { merlin: 'Merlin', percival: 'Percival', servant: 'Loyal Servant', assassin: 'Assassin', morgana: 'Morgana', mordred: 'Mordred', oberon: 'Oberon', minion: 'Minion of Mordred' };

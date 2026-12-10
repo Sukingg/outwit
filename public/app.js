@@ -162,10 +162,10 @@ function showRules(def) {
 }
 
 const CATEGORIES = [
-  ['Hidden roles', ['secret-hitler', 'avalon']],
-  ['Words', ['code-names', 'word-clue']],
-  ['Cards & bluffing', ['lowest-unique', 'memory-poker', 'sniper-holdem', 'hit-stay', 'sushi-go', 'scout']],
-  ['Strategy & puzzles', ['splendor', 'wall-go', 'equation-light', 'color-link']],
+  ['Hidden roles', ['secret-tyrant', 'round-table']],
+  ['Words', ['word-spies', 'word-clue']],
+  ['Cards & bluffing', ['lowest-unique', 'grid-poker', 'call-the-shot', 'dice-limit', 'sushi-pass', 'circus-lineup']],
+  ['Strategy & puzzles', ['jewel-market', 'fence-off', 'sum-signals', 'dot-tangle']],
 ];
 // [title, games] per category; games not listed above land under "More".
 // With `fits`, games you can start now come first, as do the categories that have one.

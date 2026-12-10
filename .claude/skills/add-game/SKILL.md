@@ -5,10 +5,10 @@ description: Add a new game to Outwit, or change an existing game's rules. Use w
 
 # Adding a game
 
-Copy the closest existing game: `lowest-unique` (everyone picks at once), `splendor` (turns), `avalon` (hidden roles), `code-names` (teams).
+Copy the closest existing game: `lowest-unique` (everyone picks at once), `jewel-market` (turns), `round-table` (hidden roles), `word-spies` (teams).
 
 ## 1. Settle the rules first
-Write down player count, turn order, how it ends and how ties break. If the user didn't say and it changes how the game plays, ask. Don't copy a publisher's art or rules text; write your own. Tell the user if the name is a trademark.
+Write down player count, turn order, how it ends and how ties break. If the user didn't say and it changes how the game plays, ask. Give it an original name: never a publisher's or TV show's name. Don't copy art or rules text.
 
 ## 2. Server: `games/<id>.js`
 Export `{ id, name, order, minPlayers, maxPlayers, blurb, rules, create(players, opts) }` and set `module.exports.Class`.

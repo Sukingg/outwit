@@ -1,4 +1,4 @@
-// Hit or Stay: a betting card game. Get your total as close to a dice-rolled limit as you can without going over.
+// Dice Limit: a betting card game. Get your total as close to a dice-rolled limit as you can without going over.
 const { assert, shuffle } = require('./_util');
 
 const START = 30, TURN_MS = 30000;
@@ -8,8 +8,8 @@ const anteFor = r => (r <= 16 ? Math.ceil(r / 2) : 13 + 5 * Math.floor((r - 17) 
 const sum = cs => cs.reduce((a, b) => a + b, 0);
 
 module.exports = {
-  id: 'hit-stay', order: 3.5,
-  name: 'Hit or Stay',
+  id: 'dice-limit', order: 3.5,
+  name: 'Dice Limit',
   minPlayers: 2, maxPlayers: 8,
   blurb: 'A dice roll sets the limit. Bet, draw, and get your total closest to it without going over. Last player with chips wins.',
   rules: `<p>Everyone starts with <b>${START} chips</b>. The deck has 35 cards: one 7, two 6s, three 5s, four 4s, five 3s, six 2s, seven 1s and <b>seven −1s</b>.</p>
@@ -56,7 +56,7 @@ class HitStay {
   setTurn(id) { this.turn = id; this.deadline = Date.now() + TURN_MS; }
   canAct(id) { return this.in.includes(id) && this.chips[id] > 0; }
 
-  // ---- betting (same no-side-pot scheme as Sniper Hold'em)
+  // ---- betting (same no-side-pot scheme as Call Your Shot)
   startBetting(street) {
     this.phase = 'bet'; this.street = street;
     this.bet = { current: 0, contrib: Object.fromEntries(this.in.map(id => [id, 0])), acted: new Set() };

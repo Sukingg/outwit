@@ -1,4 +1,4 @@
-// Code Names: two teams, a 5x5 grid of words, one-word clues from each team's spymaster.
+// Word Spies: two teams, a 5x5 grid of words, one-word clues from each team's spymaster.
 const { assert, shuffle } = require('./_util');
 
 const WORDS = `apple anchor island volcano pirate rocket mirror candle pyramid castle dragon ghost piano violin guitar
@@ -17,8 +17,8 @@ const TEAMS = ['red', 'blue'];
 const other = t => (t === 'red' ? 'blue' : 'red');
 
 module.exports = {
-  id: 'code-names', order: 11,
-  name: 'Code Names',
+  id: 'word-spies', order: 11,
+  name: 'Word Spies',
   minPlayers: 4, maxPlayers: 12,
   blurb: 'Two teams, 25 words, one-word clues. Find your agents and never touch the assassin.',
   rules: `<p>Two teams, each with one <b>spymaster</b> and at least one <b>operative</b>. The grid has 25 words. Only the spymasters see which are red agents, blue agents, bystanders, or the <b>assassin</b>. The team that starts has 9 agents, the other 8.</p>
@@ -26,10 +26,10 @@ module.exports = {
 <p>Operatives guess one word at a time, up to the number plus one. A number of 0 means no limit. You must guess at least once, then you may pass.</p>
 <p>Your agent: keep going. A bystander or the other team's agent ends your turn. The <b>assassin</b> loses the game at once.</p>
 <p>First team to find all its agents wins.</p>`,
-  create(players) { return new CodeNames(players); },
+  create(players) { return new WordSpies(players); },
 };
 
-class CodeNames {
+class WordSpies {
   constructor(players) {
     this.order = players.map(p => p.id);
     this.team = {}; this.spy = {};
@@ -104,4 +104,4 @@ class CodeNames {
   }
 }
 
-module.exports.Class = CodeNames;
+module.exports.Class = WordSpies;

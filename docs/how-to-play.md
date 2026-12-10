@@ -3,19 +3,19 @@
 _Generated from the in-app rules by `npm run docs`. Edit the rules in `games/`, not here._
 
 - [Lowest Unique](#lowest-unique) (2–8 players)
-- [Memory Poker](#memory-poker) (2–4 players)
-- [Sniper Hold'em](#sniper-holdem) (2–8 players)
-- [Hit or Stay](#hit-or-stay) (2–8 players)
-- [Wall Go](#wall-go) (2–4 players)
+- [Blind Grid Poker](#blind-grid-poker) (2–4 players)
+- [Call Your Shot](#call-your-shot) (2–8 players)
+- [Dice Limit](#dice-limit) (2–8 players)
+- [Fence Off](#fence-off) (2–4 players)
 - [Clue Me Not](#clue-me-not) (2–8 players)
-- [Equation Traffic Light](#equation-traffic-light) (2 players)
-- [Color Link](#color-link) (2 players)
-- [Secret Hitler](#secret-hitler) (5–10 players)
-- [Avalon](#avalon) (5–10 players)
-- [Code Names](#code-names) (4–12 players)
-- [Sushi Go](#sushi-go) (2–5 players)
-- [Splendor](#splendor) (2–4 players)
-- [Scout](#scout) (3–5 players)
+- [Sum Signals](#sum-signals) (2 players)
+- [Dot Tangle](#dot-tangle) (2 players)
+- [Secret Tyrant](#secret-tyrant) (5–10 players)
+- [Round Table](#round-table) (5–10 players)
+- [Word Spies](#word-spies) (4–12 players)
+- [Sushi Pass](#sushi-pass) (2–5 players)
+- [Jewel Market](#jewel-market) (2–4 players)
+- [Circus Lineup](#circus-lineup) (3–5 players)
 
 ## Lowest Unique
 
@@ -31,7 +31,7 @@ Played cards are gone. The card you revealed but didn't play is **locked** next 
 
 After 12 rounds the most points wins. Ties go to more victory tokens, then whoever won a round most recently.
 
-## Memory Poker
+## Blind Grid Poker
 
 *2–4 players.* Memorize 16 new cards every round in 20 seconds. Then build the best poker hand from cards you can no longer see.
 
@@ -47,7 +47,7 @@ Most points after **5 rounds** wins. If the lead is tied, extra rounds are playe
 
 Hand ranks: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card.
 
-## Sniper Hold'em
+## Call Your Shot
 
 *2–8 players.* Hold'em with a twist: before the showdown, call out a hand to snipe it. A sniped hand is disqualified.
 
@@ -64,7 +64,7 @@ A hand is named by its type and its key number: the four/three/pair number, the 
 
 Betting is kept simple: you can never bet more than the shortest stack still in the hand, so there are no side pots. You start with 30 chips. The game ends after 12 hands or when one player has all the chips. Most chips wins.
 
-## Hit or Stay
+## Dice Limit
 
 *2–8 players.* A dice roll sets the limit. Bet, draw, and get your total closest to it without going over. Last player with chips wins.
 
@@ -81,7 +81,7 @@ Everyone starts with **30 chips**. The deck has 35 cards: one 7, two 6s, three 5
 
 At 0 chips you're out. **Last player standing wins.** Each turn has 30 seconds; run out and you check (or fold if you owe) or stay.
 
-## Wall Go
+## Fence Off
 
 *2–4 players.* Move, then build a wall. Fence off the biggest territory before your rivals box you in.
 
@@ -113,7 +113,7 @@ Refused clues don't count: your word, its forms or derived words, and repeats.
 
 Scores come from ConceptNet Numberbatch word vectors (CC BY-SA 4.0). Guesses ignore capitals and plurals; a synonym is still wrong.
 
-## Equation Traffic Light
+## Sum Signals
 
 *2 players.* Write a secret equation. Crack your opponent’s first using green, yellow and red lights.
 
@@ -128,7 +128,7 @@ Then both players guess the other's equation **at the same time** each round. A 
 
 First to crack the other's equation wins. Both in the same round is a draw. After 12 rounds with no winner, it's a draw.
 
-## Color Link
+## Dot Tangle
 
 *2 players.* Take turns adding pairs of colored dots. Call "impossible" when the links can no longer all be drawn.
 
@@ -143,23 +143,23 @@ When challenged, the opponent has **3 minutes** to draw all the links. If they d
 
 So place pairs that still work, but leave your opponent nowhere safe to go. If there's no room left for a pair, you must challenge. First to **2 rounds** wins.
 
-## Secret Hitler
+## Secret Tyrant
 
-*5–10 players.* Liberals against hidden Fascists. Elect governments, pass policies, and work out who is lying.
+*5–10 players.* Rebels against hidden Loyalists. Elect governments, pass policies, and work out who is lying.
 
-Everyone gets a secret role: **Liberal**, **Fascist** or **Hitler**. With 5–6 players the Fascist and Hitler know each other; with 7+ Fascists know everyone on their side but Hitler doesn't.
+Everyone gets a secret role: **Rebel**, **Loyalist** or **Tyrant**. With 5–6 players the Loyalist and Tyrant know each other; with 7+ Loyalists know everyone on their side but Tyrant doesn't.
 
-**Each turn:** the President nominates a Chancellor and everyone votes. A majority of Ja elects them. The President draws 3 policies and discards 1; the Chancellor enacts 1 of the other 2.
+**Each turn:** the President nominates a Chancellor and everyone votes. A majority of Aye votes elects them. The President draws 3 policies and discards 1; the Chancellor enacts 1 of the other 2.
 
 The last elected Chancellor (and, with more than 5 alive, the last President) can't be nominated. Three failed governments in a row enact the top policy with no power.
 
-Fascist policies unlock **presidential powers**: peek, investigate, special election, execution. After 5 Fascist policies the government may **veto**.
+Loyalist policies unlock **presidential powers**: peek, investigate, special election, execution. After 5 Loyalist policies the government may **veto**.
 
-**Liberals win** with 5 Liberal policies or by executing Hitler. **Fascists win** with 6 Fascist policies, or if Hitler is elected Chancellor after 3 Fascist policies.
+**Rebels win** with 5 Rebel policies or by executing Tyrant. **Loyalists win** with 6 Loyalist policies, or if Tyrant is elected Chancellor after 3 Loyalist policies.
 
 Adapted from Secret Hitler by Mike Boxleiter, Tommy Maranges and Max Temkin (secrethitler.com), CC BY-NC-SA 4.0.
 
-## Avalon
+## Round Table
 
 *5–10 players.* Send trusted knights on quests while hidden traitors sabotage them. Protect Merlin.
 
@@ -177,7 +177,7 @@ If Good completes 3 quests, the **Assassin** gets one shot: name Merlin and Evil
 - **Mordred** is hidden from Merlin.
 - **Oberon** is Evil, but he and the other Evil players don't know each other.
 
-## Code Names
+## Word Spies
 
 *4–12 players.* Two teams, 25 words, one-word clues. Find your agents and never touch the assassin.
 
@@ -191,7 +191,7 @@ Your agent: keep going. A bystander or the other team's agent ends your turn. Th
 
 First team to find all its agents wins.
 
-## Sushi Go
+## Sushi Pass
 
 *2–5 players.* Pick one dish, pass the rest. Build the tastiest plate over three quick rounds.
 
@@ -204,9 +204,9 @@ Each turn everyone secretly picks **one card**, all are revealed together, and h
 - **Chopsticks:** on a later turn take two cards, and the chopsticks go back into the hand.
 - **Pudding** is kept to the end: most gets 6, fewest loses 6 (no penalty with 2 players).
 
-## Splendor
+## Jewel Market
 
-*2–4 players.* Collect gems, buy cards that discount your next ones, and win over the nobles. First to 15.
+*2–4 players.* Collect gems, buy cards that discount your next ones, and win over the patrons. First to 15.
 
 On your turn do **one** of these:
 
@@ -217,20 +217,20 @@ On your turn do **one** of these:
 
 Each card you own gives a permanent **discount** of one gem of its colour. You may hold at most 10 tokens.
 
-A **noble** (3 points) visits automatically once your cards meet its requirement, one per turn.
+A **patron** (3 points) visits automatically once your cards meet its requirement, one per turn.
 
 When someone reaches **15 points**, the round is finished. Most points wins; a tie goes to fewer cards.
 
-## Scout
+## Circus Lineup
 
-*3–5 players.* Your hand order is fixed. Show a stronger run or set, or scout a card to build one.
+*3–5 players.* Your hand order is fixed. Perform a stronger run or set, or recruit a card to build one.
 
 Each card has two numbers; the **big top one** counts. You **can't reorder** your hand. Before the round starts you may flip your whole hand once.
 
 On your turn do one:
 
-- **Show:** play **neighbouring** cards that make a set (same number) or a run (1-2-3 or 3-2-1) stronger than the one on the table. More cards wins, then a set beats a run, then the higher lowest number. You collect the beaten cards, 1 point each.
-- **Scout:** take a card from either end of the table set, flip it if you like, and put it anywhere in your hand. The set's owner gets 1 point.
-- **Scout & Show** (once per round): scout, then show straight away.
+- **Perform:** play **neighbouring** cards that make a set (same number) or a run (1-2-3 or 3-2-1) stronger than the one on the table. More cards wins, then a set beats a run, then the higher lowest number. You collect the beaten cards, 1 point each.
+- **Recruit:** take a card from either end of the table set, flip it if you like, and put it anywhere in your hand. The set's owner gets 1 point.
+- **Recruit & Perform** (once per round): recruit, then perform straight away.
 
-The round ends when someone empties their hand, or everyone else scouts and it's the set owner's turn again. Lose 1 point per card left in hand (the unbeaten owner doesn't). One round per player.
+The round ends when someone empties their hand, or everyone else recruits and it's the set owner's turn again. Lose 1 point per card left in hand (the unbeaten owner doesn't). One round per player.

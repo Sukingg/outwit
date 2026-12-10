@@ -1,4 +1,4 @@
-// Sniper Hold'em: Hold'em with number cards 1-10, where players can "snipe" (disqualify) a hand before showdown.
+// Call Your Shot: Hold'em with number cards 1-10, where players can "snipe" (disqualify) a hand before showdown.
 const { assert, shuffle, combos, cmp } = require('./_util');
 
 const START = 30, ANTE = 1, MAX_HANDS = 12;
@@ -27,8 +27,8 @@ function describe(cat, rank) {
 }
 
 module.exports = {
-  id: 'sniper-holdem', order: 3,
-  name: "Sniper Hold'em",
+  id: 'call-the-shot', order: 3,
+  name: "Call Your Shot",
   minPlayers: 2, maxPlayers: 8,
   blurb: "Hold'em with a twist: before the showdown, call out a hand to snipe it. A sniped hand is disqualified.",
   rules: `<p>Cards are numbers <b>1–10</b>, four of each (no suits, so no flushes). You get <b>2 private cards</b>; there are <b>4 shared cards</b>. Your hand is the best 5 of those 6.</p>

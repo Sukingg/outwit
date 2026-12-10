@@ -1,4 +1,4 @@
-// Sushi Go: pick a card, pass the rest. Three rounds of drafting.
+// Sushi Pass: pick a card, pass the rest. Three rounds of drafting.
 const { assert, shuffle } = require('./_util');
 
 const ROUNDS = 3;
@@ -37,8 +37,8 @@ function makiScores(tables) {
 }
 
 module.exports = {
-  id: 'sushi-go', order: 12,
-  name: 'Sushi Go',
+  id: 'sushi-pass', order: 12,
+  name: 'Sushi Pass',
   minPlayers: 2, maxPlayers: 5,
   blurb: 'Pick one dish, pass the rest. Build the tastiest plate over three quick rounds.',
   rules: `<p>Each turn everyone secretly picks <b>one card</b>, all are revealed together, and hands pass to the next player. Three rounds; the most points wins.</p>

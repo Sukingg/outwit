@@ -1,4 +1,4 @@
-GameUI['sniper-holdem'] = (v, ctx) => {
+GameUI['call-the-shot'] = (v, ctx) => {
   const L = ctx.local;
   const root = h('div', { class: 'sh' });
   const ncard = (n, cls = '') => h('div', { class: 'pcard ' + cls }, h('span', { class: 'rk' }, n));
