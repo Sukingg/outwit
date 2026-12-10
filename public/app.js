@@ -206,11 +206,11 @@ function suggestGame() {
     try { await api({ op: 'feedback', text: text.value, name: name.value }); bg.remove(); toast('Thanks! Your suggestion was sent.'); }
     catch (e) { send.disabled = false; toast(e.message); }
   } }, 'Send');
-  const bg = modal(h('h3', null, 'Suggest a game'), h('p', { class: 'muted small' }, 'Which game should we add? Ideas and bug reports are welcome too.'),
+  const bg = modal(h('h3', null, 'Suggest a game to add'), h('p', { class: 'muted small' }, 'Which game should we add? Ideas and bug reports are welcome too.'),
     h('div', { class: 'fb' }, text, name), h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => bg.remove() }, 'Cancel'), send));
   text.focus();
 }
-const suggestButton = () => h('div', { class: 'suggest' }, h('button', { class: 'secondary', onclick: suggestGame }, '💡 Suggest a game'));
+const suggestButton = () => h('div', { class: 'suggest' }, h('button', { class: 'secondary', onclick: suggestGame }, '💡 Suggest a game to add'));
 
 function homeView() {
   const fromUrl = (location.pathname.match(/^\/room\/([A-Za-z]{4})/) || [])[1];

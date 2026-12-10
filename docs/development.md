@@ -33,7 +33,7 @@ Rough running costs for a group of friends: Vercel Hobby and Upstash's free tier
 
 ## Suggestions from players
 
-The **Suggest a game** button saves to Redis (newest 500). Read them with `npm run suggestions` (needs the Vercel CLI, logged in).
+The **Suggest a game to add** button saves to Redis (newest 500). Read them with `npm run suggestions` (needs the Vercel CLI, logged in).
 
 ## Layout
 
