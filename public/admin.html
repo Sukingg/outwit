@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Outwit admin</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#ddd, #333); --muted: light-dark(#666, #aaa); }
+  body { font: 15px/1.45 system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px 14px 60px; }
+  h1 { font-size: 24px; } h2 { font-size: 17px; margin-top: 28px; }
+  input, button { font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); }
+  button { cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .stat { border: 1px solid var(--line); border-radius: 12px; padding: 12px; } .stat b { display: block; font-size: 26px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: 13px; color: var(--muted); }
+  td.wrap { white-space: normal; overflow-wrap: anywhere; }
+  .muted { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Outwit admin</h1>
+<form id="login">
+  <input type="password" id="key" placeholder="Admin password" autocomplete="current-password" required>
+  <button>Open</button>
+  <p id="msg" class="muted"></p>
+</form>
+<main id="out" hidden></main>
+<script src="/admin.js"></script>
+</body>
+</html>

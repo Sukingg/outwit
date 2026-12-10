@@ -5,6 +5,7 @@
     { "source": "/dixit/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
   ],
   "rewrites": [
+    { "source": "/admin", "destination": "/admin.html" },
     {
       "source": "/room/:code",
       "destination": "/index.html"

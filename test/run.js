@@ -568,6 +568,23 @@ async function e2e() {
   assert.equal((await pollAt(13000)).room.players[0].connected, true);
   assert.equal(touches, 1);
   st2.touch = realTouch;
+  // visits per device, and the password-protected report
+  const dev = 'device-abc12345';
+  await post({ op: 'visit', device: dev, name: 'Vee' }); await post({ op: 'visit', device: dev });
+  await post({ op: 'visit', device: '<img src=x>' });
+  const hosted = await post({ op: 'create', name: 'Vee', device: dev });
+  await post({ op: 'join', code: hosted.joined.code, name: 'Vee', device: dev, playerId: hosted.joined.playerId }); // a refresh
+  delete process.env.ADMIN_KEY;
+  assert.equal((await post({ op: 'admin', key: '' })).status, 404);
+  process.env.ADMIN_KEY = 'test-password';
+  assert.equal((await post({ op: 'admin', key: 'nope' })).status, 403);
+  const rep = await post({ op: 'admin', key: 'test-password' });
+  const mine = rep.devices.find(d => d.id === dev);
+  assert.deepEqual([mine.views, mine.hosted, mine.joined, mine.names], [2, 1, 0, ['Vee']]);
+  assert.ok(rep.devices.every(d => /^[a-z0-9-]+$/i.test(d.id) && !JSON.stringify(d).includes('127.0.0.1')));
+  for (let i = 0; i < 10; i++) await post({ op: 'admin', key: 'nope' });
+  assert.equal((await post({ op: 'admin', key: 'nope' })).status, 429);
+  delete process.env.ADMIN_KEY;
   // restart: host only, same game, fresh state
   assert.equal((await post({ op: 'restart', code, playerId: b })).status, 403);
   const again = await post({ op: 'restart', code, playerId: a });

@@ -35,6 +35,10 @@ Rough running costs for a group of friends: Vercel Hobby and Upstash's free tier
 
 The **Suggest a game to add** button saves to Redis (newest 500). Read them with `npm run suggestions` (needs the Vercel CLI, logged in).
 
+## Admin page
+
+`/admin` shows visits per device, visits per day and game suggestions. It needs an `ADMIN_KEY` environment variable (Production) as the password; without it the page stays closed. No IP addresses are stored.
+
 ## Layout
 
 ```

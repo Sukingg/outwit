@@ -48,7 +48,7 @@ function applyState(msg) {
   }
 }
 async function sendRaw(m) {
-  if (m.type === 'create' || m.type === 'join') m = { ...m, look: myLook() };
+  if (m.type === 'create' || m.type === 'join') m = { ...m, look: myLook(), device: myDevice() };
   const body = { ...m, op: m.type === 'action' ? 'action' : m.type, code: m.code || S.code, playerId: m.type === 'join' ? m.playerId : S.playerId }; // joining sends the saved id, to take your seat back
   if (m.type === 'kick') body.target = m.playerId;
   delete body.type;
@@ -70,6 +70,12 @@ async function leaveRoom() {
 }
 function act(data) { return sendRaw({ type: 'action', data }); }
 function myName() { return LS.get('name') || ''; }
+// A random id for this browser, so the site owner can count visits per device.
+function myDevice() {
+  let id = LS.get('device');
+  if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); LS.set('device', id); }
+  return id;
+}
 // Your character, remembered on this device. The first visit gets a random one.
 function myLook() {
   try { const l = JSON.parse(LS.get('look')); if (l && LOOKS.CHARACTERS[l.c] && LOOKS.COLOURS[l.k]) return l; } catch {}
@@ -390,6 +396,11 @@ setInterval(() => document.querySelectorAll('.countdown[data-deadline]').forEach
 }), 250);
 
 // --- boot (the single-file preview cuts everything from here down) ---
+// count a visit at most every 30 minutes, so refreshing doesn't inflate it
+if (Date.now() - Number(LS.get('visited') || 0) > 30 * 60 * 1000) {
+  LS.set('visited', String(Date.now()));
+  api({ op: 'visit', device: myDevice(), name: myName() }).catch(() => {});
+}
 fetch('/api/room?op=catalog').then(r => r.json()).then(c => { S.catalog = c.games || []; render(); });
 (() => {
   const m = location.pathname.match(/^\/room\/([A-Za-z]{4})/);

@@ -15,7 +15,7 @@ const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(req.url.split('?')[0]);
   if (pathname === '/api/room') return httpHandler(req, res);
   if (pathname === '/api/qr') return qrHandler(req, res).catch(() => { res.statusCode = 500; res.end(); });
-  let file = pathname === '/' || /^\/room\//.test(pathname) ? '/index.html' : pathname;
+  let file = pathname === '/' || /^\/room\//.test(pathname) ? '/index.html' : pathname === '/admin' ? '/admin.html' : pathname;
   file = path.normalize(path.join(PUBLIC, file));
   if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
