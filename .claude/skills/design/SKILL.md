@@ -14,6 +14,11 @@ A party-game host screen seen through frosted glass: loud colour behind, calm pa
 - Each game has a small gradient icon, `.art-<id>`.
 - Games are listed under category headings with a one-line description. The owner tried an app-icon grid and chose this list instead.
 
+## Three styles
+Players choose **Glass** (default), **Board game night** or **Sticker book** on their own device (`html[data-look]`, overrides in `public/styles-extra.css`). Build with the CSS variables so new screens follow, and check all three.
+
+Player characters are original SVG drawings in `public/avatars.js`: use `avatar(ctx.lookOf(id))`. If you add characters or colours, update the counts in `lib/hub.js`. A new game needs a rule in `lib/winners.js` (unless it sets `this.winners`) and a title in `TITLES`.
+
 ## UX rules
 - Phones first: 390px wide with no sideways scrolling; boards shrink to fit.
 - Always say whose turn it is and what to do next, in one `UI.banner`.

@@ -1,0 +1,119 @@
+/* Player characters, the winner moment, bouncy cards, and the two optional styles. Loaded after style.css. */
+
+/* characters */
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .18); }
+.avatar .char { width: 86%; height: 86%; display: block; }
+.char .body { fill: var(--me, #ff5c8a); }
+.avatar.big { width: 68px; height: 68px; }
+.avatar.huge { width: 112px; height: 112px; }
+button.me-face { background: none; border: 0; box-shadow: none; padding: 0; min-height: 0; border-radius: 50%; flex: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.me-row { display: flex; gap: 16px; align-items: center; }
+.me-row > div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.me-row input { width: 100%; }
+.me-row button.link { width: auto; margin: 2px 0 0; padding-left: 0; }
+.pick-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+button.face { aspect-ratio: 1; min-height: 0; padding: 0; border-radius: 18px; display: grid; place-items: center; background: var(--panel2); border: 3px solid transparent; }
+button.face.on { border-color: var(--gold); transform: rotate(-5deg) scale(1.06); }
+button.face .avatar { width: 80%; height: 80%; background: none; box-shadow: none; }
+button.face .char { width: 100%; height: 100%; }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+button.sw { width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid rgb(0 0 0 / .25); }
+button.sw.on { outline: 3px solid var(--text); outline-offset: 2px; }
+.roster { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 12px; }
+.roster .who { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+.roster .who.me { border-color: var(--gold); }
+.roster .who.off { opacity: .45; }
+.roster .avatar { width: 28px; height: 28px; }
+.chip .avatar { width: 30px; height: 30px; }
+
+/* winner moment */
+.win-bg { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 20px; overflow: hidden; background: rgb(15 8 40 / .55); animation: fade .2s; }
+.win-card { position: relative; z-index: 1; width: 100%; max-width: 380px; max-height: 90vh; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 24px 20px; border-radius: 28px; background: light-dark(#fff, #201a3d); color: var(--text); border: 1px solid var(--line); box-shadow: 0 20px 60px #0006; animation: pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+.win-card .crown { font-size: 46px; line-height: 1; margin-bottom: -20px; position: relative; z-index: 1; animation: bob 1.4s ease-in-out infinite; }
+.champs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.champs.many .avatar { width: 68px; height: 68px; }
+.win-title { font-weight: 800; padding: 6px 16px; border-radius: 999px; background: var(--text); color: light-dark(#fff, #16132b); }
+.confetti { position: absolute; top: -20px; width: 9px; height: 15px; border-radius: 2px; pointer-events: none; z-index: 2; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+@keyframes bob { 50% { transform: translateY(-8px) rotate(7deg); } }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+
+/* bouncy game cards: each game is its own card */
+.catalog, .picker { display: grid; gap: 10px; background: none; border: 0; box-shadow: none; overflow: visible; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.game-tile, .pick, .pick:first-child { background-color: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); cursor: pointer; transition: transform .18s cubic-bezier(.3, 1.8, .5, 1); }
+.game-tile .tile-art, .pick .tile-art { transition: transform .18s cubic-bezier(.3, 1.8, .5, 1); }
+.game-tile:hover, .pick:hover:not(:disabled) { transform: translateY(-3px); }
+.game-tile:hover .tile-art, .pick:hover .tile-art { transform: rotate(-12deg) scale(1.15); }
+.game-tile:active, .pick:active:not(:disabled) { transform: scale(.97) rotate(-1deg); }
+.pick.on { background-color: var(--accent-soft); box-shadow: inset 4px 0 0 var(--gold), var(--shadow); }
+.pick.wiggle { animation: wiggle .5s; }
+@keyframes wiggle { 20% { transform: rotate(-2.5deg) scale(1.03); } 40% { transform: rotate(2.5deg); } 60% { transform: rotate(-1.5deg); } 80% { transform: rotate(1deg); } }
+.deal .game-tile, .deal .pick { animation: deal .45s backwards; }
+.deal .game-tile:nth-child(2n), .deal .pick:nth-child(2n) { animation-delay: .07s; }
+.deal .game-tile:nth-child(3n), .deal .pick:nth-child(3n) { animation-delay: .14s; }
+@keyframes deal { from { transform: translateY(28px) rotate(4deg); opacity: 0; } }
+
+/* header and style chooser */
+.top-right { display: flex; align-items: center; gap: 4px; }
+#style-btn { font-size: 18px; padding: 4px 6px; }
+@media (max-width: 460px) { body:not([data-screen=home]) .brand { font-size: 0; gap: 0; } .topbar { padding-inline: 12px; gap: 6px; } }
+.style-list { display: grid; gap: 10px; }
+button.style-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border-radius: 16px; padding: 14px 16px; border: 3px solid transparent; box-shadow: none; }
+button.style-opt small { font-weight: 500; opacity: .85; }
+button.style-opt.glass { background: linear-gradient(120deg, #ffb3d1, #c3b6ff 50%, #a5e6ff); color: #16132b; }
+button.style-opt.board { background: radial-gradient(circle at 30% 20%, #2f7a55, #143d2c); color: #f8eed8; }
+button.style-opt.sticker { background: #ffe27a; color: #1b1b1b; border-color: #1b1b1b; }
+button.style-opt.on { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ===== Style: board game night. Dark felt behind, paper for everything you read. ===== */
+html[data-look=board] { color-scheme: light; --bg: #1c4f38; --panel: #f8efd9; --panel2: #ecdfbd; --line: #cbb688; --text: #2c2118; --muted: #6a5a45; --gold: #b3362d; --accent-soft: #f6d9c0; --paper: #fffdf6; --radius: 14px;
+  --shadow: 0 2px 0 #c9b78d, 0 4px 0 #a8946a, 0 8px 16px rgb(0 0 0 / .28); }
+html[data-look=board] body { font-family: Fraunces, Georgia, serif; }
+html[data-look=board] body::before { background: repeating-radial-gradient(circle at 30% 20%, rgb(255 255 255 / .035) 0 1px, transparent 1px 4px), radial-gradient(circle at 50% 30%, #2f7a55, #143d2c); filter: none; animation: none; inset: 0; }
+html[data-look=board] .topbar { background: #4a2e1a; color: #f8eed8; border-bottom: 3px solid #7a5232; }
+html[data-look=board] .topbar .code-pill { color: var(--text); }
+html[data-look=board] .logo { background: #e9b44c; }
+html[data-look=board] .hero, html[data-look=board] .hero p, html[data-look=board] .section-title, html[data-look=board] .shelf-title, html[data-look=board] .fine { color: #f8eed8; }
+html[data-look=board] :is(.card, .scores, .seat, .board, .banner, .modal, .code-pill, .felt, .secret, .invite, .entry, .game-head, .start-bar, .game-tile, .pick) { background-color: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look=board] .pick.on, html[data-look=board] .invite, html[data-look=board] .secret { background-color: var(--accent-soft); }
+html[data-look=board] main > .game { background: #f1e5c6; padding: 14px; border-radius: 18px; box-shadow: 0 0 0 5px #6b4226, 0 14px 30px rgb(0 0 0 / .4); }
+html[data-look=board] .tile-art { border-radius: 50%; box-shadow: inset 0 0 0 3px rgb(255 255 255 / .5), 0 3px 0 rgb(0 0 0 / .35); }
+html[data-look=board] button.big { background: linear-gradient(#c9463c, #a32d25); box-shadow: 0 4px 0 #6e1d17; border-radius: 12px; }
+html[data-look=board] .banner.win { background: linear-gradient(#c9463c, #a32d25); color: #fff6e2; }
+html[data-look=board] #toast { color: #fff6e2; }
+html[data-look=board] .win-card { background: #f8efd9; }
+html[data-look=board] .win-title { background: #e9b44c; color: #2c2118; border-radius: 6px; }
+
+/* ===== Style: sticker book. Thick outlines, hard shadows, a bit crooked. ===== */
+html[data-look=sticker] { color-scheme: light; --bg: #fff4d6; --panel: #ffffff; --panel2: #fdeeb8; --line: #1b1b1b; --text: #1b1b1b; --muted: #56504a; --gold: #d81e63; --accent-soft: #ffd9e6; --radius: 16px;
+  --shadow: 4px 4px 0 #1b1b1b; }
+html[data-look=sticker] body { font-family: Fredoka, ui-rounded, system-ui, sans-serif; }
+html[data-look=sticker] body::before { background: radial-gradient(#1b1b1b22 1.5px, transparent 2px) 0 0 / 18px 18px, #fff4d6; filter: none; animation: none; inset: 0; }
+html[data-look=sticker] .topbar { background: #fff; border-bottom: 3px solid #1b1b1b; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look=sticker] :is(.card, .scores, .seat, .board, .banner, .modal, .code-pill, .felt, .secret, .invite, .entry, .game-head, .start-bar, .game-tile, .pick, button.secondary, button.ghost, input, select, .win-card) { border: 2.5px solid #1b1b1b; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look=sticker] :is(.card, .scores, .seat, .board, .banner, .modal, .secret, .entry, .game-head, .start-bar, .game-tile, .pick, button.secondary, .win-card) { box-shadow: var(--shadow); }
+html[data-look=sticker] :is(.card, .scores, .seat, .board, .banner, .modal, .code-pill, .felt, .entry, .game-head, .start-bar, .game-tile, .pick, .win-card) { background-color: #fff; }
+html[data-look=sticker] .pick.on, html[data-look=sticker] .invite, html[data-look=sticker] .secret { background-color: var(--accent-soft); }
+html[data-look=sticker] input[type=checkbox] { border: 0; }
+html[data-look=sticker] button.link { border: 0; }
+html[data-look=sticker] button.big { background: #ff5c8a; border: 2.5px solid #1b1b1b; border-radius: 14px; box-shadow: var(--shadow); }
+html[data-look=sticker] .banner.win { background: #ffe27a; color: #1b1b1b; }
+html[data-look=sticker] .banner.bad { background: #ff8b95; color: #1b1b1b; }
+html[data-look=sticker] .tile-art, html[data-look=sticker] .avatar { border: 2.5px solid #1b1b1b; box-shadow: 2px 2px 0 #1b1b1b; }
+html[data-look=sticker] .tile-art { rotate: -5deg; }
+html[data-look=sticker] .game-tile:nth-child(odd), html[data-look=sticker] .pick:nth-child(odd) { rotate: -.7deg; }
+html[data-look=sticker] .game-tile:nth-child(even), html[data-look=sticker] .pick:nth-child(even) { rotate: .6deg; }
+html[data-look=sticker] button.face .avatar { border: 0; box-shadow: none; }
+html[data-look=sticker] .hero h1 { background: linear-gradient(transparent 62%, #ffe27a 62% 92%, transparent 92%); display: inline; }
+html[data-look=sticker] .win-title { background: #7ee0b8; color: #1b1b1b; border: 2.5px solid #1b1b1b; border-radius: 10px; rotate: -3deg; }
+
+/* the entry card makes its buttons full width; the character button must stay its own size */
+.entry .me-row button.me-face { width: auto; margin: 0; }
+.entry .me-row button.link { width: auto; }
+.swatches { gap: 8px; }
+button.sw { width: 28px; height: 28px; flex: none; }
+/* the preview popup follows the chosen style */
+html[data-look=board] .modal.preview { background: #f1e5c6; }
+html[data-look=sticker] .modal.preview { background: radial-gradient(#1b1b1b22 1.5px, transparent 2px) 0 0 / 18px 18px, #fff4d6; }

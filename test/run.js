@@ -476,6 +476,22 @@ test('Dixit: scoring, hidden owners, random games', () => {
   for (let i = 1; i <= 84; i++) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'dixit', i + '.jpg')), 'picture ' + i);
 });
 
+test('Winners: every game can name one, teams win together', () => {
+  const { winners } = require('../lib/winners');
+  for (const def of require('../games').list) {
+    const g = def.create(players(def.minPlayers), fakeApi);
+    if (!g.winners) g.winners = [];
+    const out = winners(def.id, g);
+    assert.ok(Array.isArray(out) && out.every(id => g.order.includes(id)), def.id);
+  }
+  const av = G('avalon').create(players(5), fakeApi); av.winner = 'good';
+  assert.equal(winners('avalon', av).length, 3);
+  const sh = G('secret-hitler').create(players(5), fakeApi); sh.winner = 'fascist';
+  assert.equal(winners('secret-hitler', sh).length, 2);
+  const lu = G('lowest-unique').create(players(3), fakeApi); lu.p.b.score = 9;
+  assert.deepEqual(winners('lowest-unique', lu), ['b']);
+});
+
 test('Serialization round trip keeps classes, Sets and timers working', () => {
   const { serialize, deserialize } = require('../lib/hub');
   const room = { code: 'ABCD', v: 1, players: [], game: { id: 'memory-poker', playerIds: ['a', 'b'], inst: G('memory-poker').create(players(2)) } };
@@ -533,6 +549,13 @@ async function e2e() {
   assert.deepEqual([saved.name, saved.text], ['Ann', 'Add Coup']);
   for (let i = 0; i < 4; i++) await post({ op: 'feedback', text: 'more' });
   assert.equal((await post({ op: 'feedback', text: 'too many', ip: 'spoofed-2' })).status, 429);
+  // characters: kept per player, junk falls back to a default, only your own can change
+  const made = await post({ op: 'create', name: 'Looks', look: { c: 7, k: 2 } });
+  assert.deepEqual(made.room.players[0].look, { c: 7, k: 2 });
+  const other = await post({ op: 'join', code: made.joined.code, name: 'Junk', look: { c: '<svg>', k: 999 } });
+  assert.deepEqual(other.room.players[1].look, { c: 1, k: 1 });
+  const changed = await post({ op: 'look', code: made.joined.code, playerId: other.joined.playerId, look: { c: 11, k: 7 } });
+  assert.deepEqual(changed.room.players.map(p => p.look), [{ c: 7, k: 2 }, { c: 11, k: 7 }]);
   // restart: host only, same game, fresh state
   assert.equal((await post({ op: 'restart', code, playerId: b })).status, 403);
   const again = await post({ op: 'restart', code, playerId: a });

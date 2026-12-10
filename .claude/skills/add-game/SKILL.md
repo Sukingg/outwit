@@ -30,6 +30,7 @@ Export `{ id, name, order, minPlayers, maxPlayers, blurb, rules, create(players,
 ## 4. Wire it in
 - `games/index.js`: add the `require`
 - `public/index.html`: add the script tag
+- `lib/winners.js`: set `this.winners` or add a rule; add a winner title to `TITLES` in `public/app.js`
 - `public/app.js`: add the id to `CATEGORIES`
 - `public/style.css`: add `.art-<id>` and `.art-<id>::after`
 - Run `npm run docs` to add its rules to `docs/how-to-play.md`

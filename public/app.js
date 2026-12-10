@@ -48,6 +48,7 @@ function applyState(msg) {
   }
 }
 async function sendRaw(m) {
+  if (m.type === 'create' || m.type === 'join') m = { ...m, look: myLook() };
   const body = { ...m, op: m.type === 'action' ? 'action' : m.type, code: m.code || S.code, playerId: m.type === 'join' ? m.playerId : S.playerId }; // joining sends the saved id, to take your seat back
   if (m.type === 'kick') body.target = m.playerId;
   delete body.type;
@@ -69,6 +70,73 @@ async function leaveRoom() {
 }
 function act(data) { return sendRaw({ type: 'action', data }); }
 function myName() { return LS.get('name') || ''; }
+// Your character, remembered on this device. The first visit gets a random one.
+function myLook() {
+  try { const l = JSON.parse(LS.get('look')); if (l && LOOKS.CHARACTERS[l.c] && LOOKS.COLOURS[l.k]) return l; } catch {}
+  const l = { c: Math.floor(Math.random() * LOOKS.CHARACTERS.length), k: Math.floor(Math.random() * LOOKS.COLOURS.length) };
+  LS.set('look', JSON.stringify(l));
+  return l;
+}
+function pickCharacter() {
+  let look = { ...myLook() };
+  const body = h('div');
+  const draw = () => {
+    body.innerHTML = '';
+    body.append(h('div', { class: 'pick-hero' }, avatar(look, 'huge'), h('b', null, LOOKS.CHARACTERS[look.c][0])),
+      h('div', { class: 'faces' }, LOOKS.CHARACTERS.map(([name], c) => h('button', { class: 'face' + (c === look.c ? ' on' : ''), 'aria-label': name, 'aria-pressed': String(c === look.c), onclick: () => { look.c = c; draw(); } }, avatar({ c, k: look.k })))),
+      h('div', { class: 'swatches' }, LOOKS.COLOURS.map((colour, k) => h('button', { class: 'sw' + (k === look.k ? ' on' : ''), 'aria-label': 'Colour ' + (k + 1), 'aria-pressed': String(k === look.k), style: { background: colour }, onclick: () => { look.k = k; draw(); } }))));
+  };
+  draw();
+  const bg = modal(h('h3', null, 'Pick your character'), body, h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => bg.remove() }, 'Cancel'),
+    h('button', { onclick: () => { bg.remove(); LS.set('look', JSON.stringify(look)); if (S.code) sendRaw({ type: 'look', look }); else render(); } }, 'That’s me')));
+}
+
+// ---- the page's style: your own choice, on this device only
+const STYLES = [['glass', 'Glass', 'Frosted panels over moving colour'], ['board', 'Board game night', 'Felt table and paper cards'], ['sticker', 'Sticker book', 'Thick outlines and flat colour']];
+const myStyle = () => (STYLES.some(s => s[0] === LS.get('style')) ? LS.get('style') : 'glass');
+function applyStyle() { document.documentElement.dataset.look = myStyle(); }
+function pickStyle() {
+  const bg = modal(h('h3', null, 'Choose a style'), h('p', { class: 'muted small' }, 'Only changes how it looks on this device.'),
+    h('div', { class: 'style-list' }, STYLES.map(([id, name, note]) => h('button', { class: 'style-opt ' + id + (id === myStyle() ? ' on' : ''), 'aria-pressed': String(id === myStyle()),
+      onclick: () => { LS.set('style', id); applyStyle(); bg.remove(); } }, h('b', null, name), h('small', null, note)))),
+    h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => bg.remove() }, 'Close')));
+}
+applyStyle();
+
+// ---- the winner moment, shown once when a game finishes
+const TITLES = { 'lowest-unique': 'The Lone Wolf', 'memory-poker': 'Elephant Memory', 'sniper-holdem': 'Dead-Eye', 'hit-stay': 'Nerves of Steel', 'wall-go': 'Land Baron', 'word-clue': 'Mind Reader',
+  'equation-light': 'Human Calculator', 'color-link': 'Knot Master', 'secret-hitler': 'Master of Intrigue', avalon: 'Legend of the Table', 'code-names': 'Top Secret', 'sushi-go': 'Sushi Chef', splendor: 'Gem Tycoon', scout: 'Ringmaster', dixit: 'Dream Weaver' };
+function confetti(box) {
+  for (let i = 0; i < 90; i++) {
+    const bit = h('i', { class: 'confetti' });
+    bit.style.cssText = `left:${Math.random() * 100}%;background:${LOOKS.COLOURS[i % LOOKS.COLOURS.length]};animation-duration:${2 + Math.random() * 2}s;animation-delay:${Math.random()}s`;
+    bit.addEventListener('animationend', () => bit.remove());
+    box.append(bit);
+  }
+}
+const closeWinner = () => document.querySelectorAll('.win-bg').forEach(e => e.remove());
+function celebrate(st, isHost) {
+  const key = st && st.game ? st.room.code + ':' + st.game.n : null;
+  if (!key || !st.game.winners) { S.celebrated = null; clearTimeout(S.winTimer); return closeWinner(); }
+  if (S.celebrated === key) return;
+  S.celebrated = key;
+  clearTimeout(S.winTimer);
+  S.winTimer = setTimeout(() => { // a moment to see the final move first
+    const won = st.room.players.filter(p => st.game.winners.includes(p.id));
+    const names = won.map(p => (p.id === st.you ? 'You' : p.name));
+    const title = !won.length ? 'It’s a draw!' : names.length === 1 ? (names[0] === 'You' ? 'You win!' : `${names[0]} wins!`) : `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]} win!`;
+    const bg = h('div', { class: 'win-bg', role: 'dialog' }, h('div', { class: 'win-card' },
+      won.length ? h('div', { class: 'crown' }, '👑') : null,
+      h('div', { class: 'champs' + (won.length > 2 ? ' many' : '') }, (won.length ? won : st.room.players.filter(p => p.inGame)).map(p => avatar(p.look, 'huge'))),
+      h('h2', null, title),
+      won.length ? h('div', { class: 'win-title' }, `“${TITLES[st.game.id] || 'Champion'}”`) : null,
+      isHost ? h('button', { class: 'big', onclick: () => { closeWinner(); sendRaw({ type: 'restart' }); } }, 'Play again') : null,
+      h('button', { class: 'link', onclick: closeWinner }, 'See the final board')));
+    closeWinner();
+    document.body.append(bg);
+    if (won.length) confetti(bg);
+  }, 900);
+}
 function join(code) { return sendRaw({ type: 'join', code, name: myName(), playerId: LS.get('pid:' + code.toUpperCase()) }); }
 
 let pollTimer = null, polling = false;
@@ -103,7 +171,6 @@ function preserveInputs(fn) {
 
 function render() { preserveInputs(renderInner); }
 
-const AVATAR = ['#f2542d', '#3e7bfa', '#30a46c', '#c2830a', '#8e4ec6', '#0d9488', '#d6409f', '#6b7280', '#e5484d', '#4f46e5', '#65a30d', '#b45309'];
 function qrSrc(code) { return '/api/qr?code=' + encodeURIComponent(code); }
 function inviteUrl(code) { return location.origin + '/room/' + code; }
 function copyInvite(code) {
@@ -116,6 +183,11 @@ function renderInner() {
   const info = document.getElementById('roominfo');
   app.innerHTML = ''; info.innerHTML = '';
   const st = S.state;
+  // cards deal in when you arrive on a screen, not on every refresh
+  const screen = !st ? 'home' : st.game ? 'game' : 'room';
+  if (S.screen !== screen && S.catalog.length) { S.screen = screen; app.classList.add('deal'); setTimeout(() => app.classList.remove('deal'), 900); }
+  document.body.dataset.screen = screen;
+  celebrate(st, !!st && st.room.hostId === st.you);
   if (!st) { app.append(homeView()); return; }
   const r = st.room;
   const isHost = r.hostId === st.you;
@@ -130,7 +202,8 @@ function renderInner() {
 
   const def = S.catalog.find(g => g.id === st.game.id) || { name: st.game.id };
   const nameOf = id => (r.players.find(p => p.id === id) || { name: '?' }).name;
-  const ctx = { me: st.you, room: r, nameOf, send: act, isHost, local: (S.local[st.game.id] ||= {}), rerender: render };
+  const lookOf = id => (r.players.find(p => p.id === id) || {}).look;
+  const ctx = { me: st.you, room: r, nameOf, lookOf, send: act, isHost, local: (S.local[st.game.id] ||= {}), rerender: render };
   const wrap = h('div', { class: 'game' },
     h('div', { class: 'game-head' },
       h('div', { class: 'row', style: { gap: '12px' } }, h('div', { class: 'tile-art art-' + def.id }), h('h2', null, def.name)),
@@ -138,6 +211,7 @@ function renderInner() {
         h('button', { class: 'link', onclick: () => showRules(def) }, 'How to play'),
         isHost ? h('button', { class: 'ghost', onclick: () => confirmDialog('Restart this game?', 'A fresh game starts for everyone here and the current scores are lost.', 'Restart', () => sendRaw({ type: 'restart' })) }, 'Restart') : null,
         isHost ? h('button', { class: 'ghost', onclick: () => confirmDialog('End this game?', 'Everyone goes back to the lobby and the scores are lost.', 'End game', () => sendRaw({ type: 'end' })) }, 'End game') : null)));
+  wrap.append(h('div', { class: 'roster' }, r.players.filter(p => p.inGame).map(p => h('span', { class: 'who' + (p.id === st.you ? ' me' : '') + (p.connected ? '' : ' off') }, avatar(p.look), h('span', null, p.name)))));
   const ui = GameUI[st.game.id];
   const v = st.game.view;
   if (v && v.error) wrap.append(h('p', { class: 'err' }, v.error));
@@ -186,7 +260,7 @@ async function showPreview(def) {
   const v = demo.view;
   if (v.deadlineIn != null) v.deadline = Date.now() + v.deadlineIn;
   const body = h('div', { class: 'game' });
-  const ctx = { me: demo.you, room: { players: demo.players }, nameOf: id => (demo.players.find(p => p.id === id) || { name: '?' }).name,
+  const ctx = { me: demo.you, room: { players: demo.players }, lookOf: id => { const c = demo.players.findIndex(p => p.id === id); return { c: Math.max(0, c), k: Math.max(0, c) }; }, nameOf: id => (demo.players.find(p => p.id === id) || { name: '?' }).name,
     send: () => toast('This is only a preview'), isHost: false, local: {}, rerender: () => draw() };
   const draw = () => { body.innerHTML = ''; body.append(GameUI[def.id](v, ctx)); };
   draw();
@@ -225,11 +299,11 @@ function homeView() {
       h('h1', null, fromUrl ? `You're invited to room ${fromUrl.toUpperCase()}` : 'Outwit your friends'),
       h('p', null, fromUrl ? 'Type your name and you’re in. No sign-up.' : 'Party games of bluffing, memory, logic and hidden roles. One screen hosts, everyone plays on their phone. No sign-up.')),
     fromUrl ? h('section', { class: 'card entry solo' },
-      h('div', null, h('label', { for: 'name' }, 'Your name'), nameIn,
+      h('div', null, h('div', { class: 'me-row' }, h('button', { class: 'me-face', 'aria-label': 'Change your character', onclick: pickCharacter }, avatar(myLook(), 'big')), h('div', null, h('label', { for: 'name' }, 'Your name'), nameIn, h('button', { class: 'link', onclick: pickCharacter }, 'Change character'))),
         h('button', { class: 'big', onclick: () => { if (saveName()) join(fromUrl.toUpperCase()); } }, `Join ${fromUrl.toUpperCase()}`),
         h('button', { class: 'link', onclick: () => { history.replaceState(null, '', '/'); render(); } }, 'Start a new room instead')))
     : h('section', { class: 'card entry' },
-      h('div', { class: 'name-row' }, h('label', { for: 'name' }, 'Your name'), nameIn),
+      h('div', { class: 'name-row' }, h('div', { class: 'me-row' }, h('button', { class: 'me-face', 'aria-label': 'Change your character', onclick: pickCharacter }, avatar(myLook(), 'big')), h('div', null, h('label', { for: 'name' }, 'Your name'), nameIn, h('button', { class: 'link', onclick: pickCharacter }, 'Change character')))),
       h('div', null, h('h3', null, 'Join a room'), h('p', null, 'Got a code? Or just scan the QR on the host’s screen.'), codeIn, h('button', { onclick: doJoin }, 'Join')),
       h('div', null, h('h3', null, 'Host a room'), h('p', null, 'Put this screen where everyone can see it. Friends join on their phones.'), h('button', { class: 'big', onclick: () => saveName() && sendRaw({ type: 'create', name: myName() }) }, 'Create room'))),
     h('section', null, h('p', { class: 'section-title' }, 'The games'),
@@ -246,6 +320,7 @@ function roomView(st, isHost) {
   const fits = g => online >= g.minPlayers && online <= g.maxPlayers;
   const hostName = (r.players.find(p => p.id === r.hostId) || {}).name || 'The host';
   const need = sel && online < sel.minPlayers ? `Waiting for ${sel.minPlayers - online} more player${sel.minPlayers - online > 1 ? 's' : ''}` : sel && online > sel.maxPlayers ? `${sel.name} is for up to ${sel.maxPlayers} players` : `${online} players ready`;
+  setTimeout(() => { S.wiggled = r.selected; });
   return h('div', { class: 'room' },
     h('section', { class: 'card' },
       h('div', { class: 'invite' },
@@ -255,15 +330,16 @@ function roomView(st, isHost) {
         h('div', { class: 'big-code' }, r.code),
         h('button', { class: 'secondary', onclick: () => copyInvite(r.code) }, 'Copy invite link')),
       h('h3', null, `Players · ${online}`),
+      h('p', { class: 'muted small' }, 'Tap your character to change it.'),
       h('ul', { class: 'players' }, r.players.map((p, i) => h('li', { class: p.connected ? '' : 'off' },
-        h('span', { class: 'avatar', style: { background: AVATAR[i % AVATAR.length] } }, p.name.slice(0, 1).toUpperCase()),
+        p.id === st.you ? h('button', { class: 'me-face', 'aria-label': 'Change your character', title: 'Change your character', onclick: pickCharacter }, avatar(p.look)) : avatar(p.look),
         h('span', null, p.name), p.id === st.you ? h('span', { class: 'tag me' }, 'you') : null, p.id === r.hostId ? h('span', { class: 'tag' }, 'host') : null,
         !p.connected ? h('span', { class: 'muted small' }, 'away') : null,
         isHost && !p.connected ? h('button', { class: 'tiny ghost', onclick: () => sendRaw({ type: 'kick', playerId: p.id }) }, 'Remove') : null)))),
     h('section', null,
       h('p', { class: 'section-title' }, isHost ? 'Choose a game' : `${hostName} is choosing a game`),
       shelves(fits).map(([title, games]) => [h('h3', { class: 'shelf-title' }, title), h('div', { class: 'picker' }, games.map(g => h('button', {
-        class: 'pick' + (g.id === r.selected ? ' on' : '') + (fits(g) ? '' : ' unfit'), 'aria-pressed': g.id === r.selected,
+        class: 'pick' + (g.id === r.selected ? ' on' : '') + (g.id === r.selected && S.wiggled !== g.id ? ' wiggle' : '') + (fits(g) ? '' : ' unfit'), 'aria-pressed': g.id === r.selected,
         onclick: () => (isHost ? sendRaw({ type: 'select', gameId: g.id }) : showPreview(g)) },
         h('span', { class: 'tile-art art-' + g.id }), h('span', null, h('b', null, g.name), h('small', null, g.blurb)), h('span', { class: 'players-n' }, players(g)))))]),
       sel ? h('div', { class: 'start-bar' },
@@ -303,6 +379,7 @@ const UI = {
       const note = opts.note && opts.note(id);
       const can = !!(opts.onPick && (!opts.enabled || opts.enabled(id)));
       return h('button', { class: 'chip' + (opts.selected && opts.selected(id) ? ' on' : '') + (can ? '' : ' still'), disabled: !can, onclick: () => opts.onPick(id) },
+        ctx.lookOf ? avatar(ctx.lookOf(id)) : null,
         h('b', null, ctx.nameOf(id) + (id === ctx.me ? ' (you)' : '')), note ? h('small', null, note) : null);
     }));
   },
