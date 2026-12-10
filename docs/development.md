@@ -9,6 +9,7 @@ npm install
 npm start            # http://localhost:3000  (PORT=8080 npm start to change)
 npm test             # bot-driven tests for every game + an HTTP room test
 npm run docs         # rebuild docs/how-to-play.md from the in-app rules
+npm run shots        # retake the how-to-play pictures (needs Google Chrome), then rebuild it
 npm run build:preview  # dist/preview.html: single-file, one-screen (hot-seat) preview
 ```
 

@@ -33,7 +33,7 @@ Export `{ id, name, order, minPlayers, maxPlayers, blurb, rules, create(players,
 - `lib/winners.js`: set `this.winners` or add a rule; add a winner title to `TITLES` in `public/app.js`
 - `public/app.js`: add the id to `CATEGORIES`
 - `public/style.css`: add `.art-<id>` and `.art-<id>::after`
-- Run `npm run docs` to add its rules to `docs/how-to-play.md`
+- Add a scene to `tools/rule-shots.js`, then run `npm run shots` to update `docs/how-to-play.md` and its pictures
 
 ## 5. Check it
 - In `test/run.js`, add hundreds of random-bot games that must finish, an invariant (cards or tokens are never lost), a hidden-information check, and a test per tricky rule. Run `npm test`.

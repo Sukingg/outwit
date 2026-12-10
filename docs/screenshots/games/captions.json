@@ -1,0 +1,60 @@
+{
+  "lowest-unique": [
+    "Pick two cards to reveal.",
+    "Everyone’s pairs are shown. Now secretly play one."
+  ],
+  "memory-poker": [
+    "Memorize the 16 cards.",
+    "Cards are face down. Pick two letters to join the shared cards."
+  ],
+  "sniper-holdem": [
+    "Bet on your two cards plus the shared ones.",
+    "Before the showdown, call out a hand to snipe."
+  ],
+  "hit-stay": [
+    "Choose one of your three cards to show.",
+    "Hit for another card, or stay."
+  ],
+  "wall-go": [
+    "Place your pieces to start.",
+    "Move, then build a wall. Fence off territory."
+  ],
+  "word-clue": [
+    "Pick the secret word you will give clues for.",
+    "Everyone sees each clue and how close it is."
+  ],
+  "equation-light": [
+    "Write your secret equation.",
+    "Green, yellow and red show how close each guess is."
+  ],
+  "color-link": [
+    "Add a pair of dots, or challenge that the links can’t all be drawn."
+  ],
+  "secret-hitler": [
+    "The President nominates a Chancellor. Tap to peek at your role.",
+    "Everyone votes on the pair."
+  ],
+  "avalon": [
+    "The leader picks a team for the quest.",
+    "Everyone approves or rejects the team."
+  ],
+  "code-names": [
+    "Operatives tap words that fit the clue.",
+    "Only spymasters see which words are whose."
+  ],
+  "sushi-go": [
+    "Pick one card to keep. The rest get passed on.",
+    "Your plate builds up as hands go round."
+  ],
+  "splendor": [
+    "Take gems, or tap a card to buy or reserve it."
+  ],
+  "scout": [
+    "Check your hand. You may flip all of it once.",
+    "Show something stronger, or scout a card from the table."
+  ],
+  "dixit": [
+    "The storyteller picks a card and gives a clue.",
+    "After the vote you see whose card was whose."
+  ]
+}

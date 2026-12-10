@@ -32,6 +32,8 @@ Played cards are gone. The card you revealed but didn't play is **locked** next 
 
 After 12 rounds the most points wins. Ties go to more victory tokens, then whoever won a round most recently.
 
+<table><tr><td width="320" valign="top"><img src="screenshots/games/lowest-unique-1.png" width="300" alt="Lowest Unique: Pick two cards to reveal."><br><sub>Pick two cards to reveal.</sub></td><td width="320" valign="top"><img src="screenshots/games/lowest-unique-2.png" width="300" alt="Lowest Unique: Everyone’s pairs are shown. Now secretly play one."><br><sub>Everyone’s pairs are shown. Now secretly play one.</sub></td></tr></table>
+
 ## Memory Poker
 
 *2–4 players.* Memorize 16 new cards every round in 20 seconds. Then build the best poker hand from cards you can no longer see.
@@ -47,6 +49,8 @@ Best poker hand wins the round and scores 1 point. Equal hands draw (suits never
 Most points after **5 rounds** wins. If the lead is tied, extra rounds are played until one player wins a round. Built for 1-on-1, but up to 4 can play.
 
 Hand ranks: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card.
+
+<table><tr><td width="320" valign="top"><img src="screenshots/games/memory-poker-1.png" width="300" alt="Memory Poker: Memorize the 16 cards."><br><sub>Memorize the 16 cards.</sub></td><td width="320" valign="top"><img src="screenshots/games/memory-poker-2.png" width="300" alt="Memory Poker: Cards are face down. Pick two letters to join the shared cards."><br><sub>Cards are face down. Pick two letters to join the shared cards.</sub></td></tr></table>
 
 ## Sniper Hold'em
 
@@ -65,6 +69,8 @@ A hand is named by its type and its key number: the four/three/pair number, the 
 
 Betting is kept simple: you can never bet more than the shortest stack still in the hand, so there are no side pots. You start with 30 chips. The game ends after 12 hands or when one player has all the chips. Most chips wins.
 
+<table><tr><td width="320" valign="top"><img src="screenshots/games/sniper-holdem-1.png" width="300" alt="Sniper Hold'em: Bet on your two cards plus the shared ones."><br><sub>Bet on your two cards plus the shared ones.</sub></td><td width="320" valign="top"><img src="screenshots/games/sniper-holdem-2.png" width="300" alt="Sniper Hold'em: Before the showdown, call out a hand to snipe."><br><sub>Before the showdown, call out a hand to snipe.</sub></td></tr></table>
+
 ## Hit or Stay
 
 *2–8 players.* A dice roll sets the limit. Bet, draw, and get your total closest to it without going over. Last player with chips wins.
@@ -82,6 +88,8 @@ Everyone starts with **30 chips**. The deck has 35 cards: one 7, two 6s, three 5
 
 At 0 chips you're out. **Last player standing wins.** Each turn has 30 seconds; run out and you check (or fold if you owe) or stay.
 
+<table><tr><td width="320" valign="top"><img src="screenshots/games/hit-stay-1.png" width="300" alt="Hit or Stay: Choose one of your three cards to show."><br><sub>Choose one of your three cards to show.</sub></td><td width="320" valign="top"><img src="screenshots/games/hit-stay-2.png" width="300" alt="Hit or Stay: Hit for another card, or stay."><br><sub>Hit for another card, or stay.</sub></td></tr></table>
+
 ## Wall Go
 
 *2–4 players.* Move, then build a wall. Fence off the biggest territory before your rivals box you in.
@@ -95,6 +103,8 @@ A **7×7** board. Each player has **2 pieces**.
 A **region** is a group of squares connected without crossing walls. When a region holds only your pieces, it's yours. Once all your pieces are in your own regions you're done and your turns are skipped.
 
 The game ends when no region is shared by two players. **Most squares in your regions wins**; ties go to the biggest single region.
+
+<table><tr><td width="320" valign="top"><img src="screenshots/games/wall-go-1.png" width="300" alt="Wall Go: Place your pieces to start."><br><sub>Place your pieces to start.</sub></td><td width="320" valign="top"><img src="screenshots/games/wall-go-2.png" width="300" alt="Wall Go: Move, then build a wall. Fence off territory."><br><sub>Move, then build a wall. Fence off territory.</sub></td></tr></table>
 
 ## Clue Me Not
 
@@ -114,6 +124,8 @@ Refused clues don't count: your word, its forms or derived words, and repeats.
 
 Scores come from ConceptNet Numberbatch word vectors (CC BY-SA 4.0). Guesses ignore capitals and plurals; a synonym is still wrong.
 
+<table><tr><td width="320" valign="top"><img src="screenshots/games/word-clue-1.png" width="300" alt="Clue Me Not: Pick the secret word you will give clues for."><br><sub>Pick the secret word you will give clues for.</sub></td><td width="320" valign="top"><img src="screenshots/games/word-clue-2.png" width="300" alt="Clue Me Not: Everyone sees each clue and how close it is."><br><sub>Everyone sees each clue and how close it is.</sub></td></tr></table>
+
 ## Equation Traffic Light
 
 *2 players.* Write a secret equation. Crack your opponent’s first using green, yellow and red lights.
@@ -128,6 +140,8 @@ Then both players guess the other's equation **at the same time** each round. A 
 🟩 **green**: right character, right spot · 🟨 **yellow**: in the equation, wrong spot · 🟥 **red**: not in the equation (or no more copies of it).
 
 First to crack the other's equation wins. Both in the same round is a draw. After 12 rounds with no winner, it's a draw.
+
+<table><tr><td width="320" valign="top"><img src="screenshots/games/equation-light-1.png" width="300" alt="Equation Traffic Light: Write your secret equation."><br><sub>Write your secret equation.</sub></td><td width="320" valign="top"><img src="screenshots/games/equation-light-2.png" width="300" alt="Equation Traffic Light: Green, yellow and red show how close each guess is."><br><sub>Green, yellow and red show how close each guess is.</sub></td></tr></table>
 
 ## Color Link
 
@@ -144,6 +158,8 @@ When challenged, the opponent has **3 minutes** to draw all the links. If they d
 
 So place pairs that still work, but leave your opponent nowhere safe to go. If there's no room left for a pair, you must challenge. First to **2 rounds** wins.
 
+<table><tr><td width="320" valign="top"><img src="screenshots/games/color-link-1.png" width="300" alt="Color Link: Add a pair of dots, or challenge that the links can’t all be drawn."><br><sub>Add a pair of dots, or challenge that the links can’t all be drawn.</sub></td></tr></table>
+
 ## Secret Hitler
 
 *5–10 players.* Liberals against hidden Fascists. Elect governments, pass policies, and work out who is lying.
@@ -159,6 +175,8 @@ Fascist policies unlock **presidential powers**: peek, investigate, special elec
 **Liberals win** with 5 Liberal policies or by executing Hitler. **Fascists win** with 6 Fascist policies, or if Hitler is elected Chancellor after 3 Fascist policies.
 
 Adapted from Secret Hitler by Mike Boxleiter, Tommy Maranges and Max Temkin (secrethitler.com), CC BY-NC-SA 4.0.
+
+<table><tr><td width="320" valign="top"><img src="screenshots/games/secret-hitler-1.png" width="300" alt="Secret Hitler: The President nominates a Chancellor. Tap to peek at your role."><br><sub>The President nominates a Chancellor. Tap to peek at your role.</sub></td><td width="320" valign="top"><img src="screenshots/games/secret-hitler-2.png" width="300" alt="Secret Hitler: Everyone votes on the pair."><br><sub>Everyone votes on the pair.</sub></td></tr></table>
 
 ## Avalon
 
@@ -178,6 +196,8 @@ If Good completes 3 quests, the **Assassin** gets one shot: name Merlin and Evil
 - **Mordred** is hidden from Merlin.
 - **Oberon** is Evil, but he and the other Evil players don't know each other.
 
+<table><tr><td width="320" valign="top"><img src="screenshots/games/avalon-1.png" width="300" alt="Avalon: The leader picks a team for the quest."><br><sub>The leader picks a team for the quest.</sub></td><td width="320" valign="top"><img src="screenshots/games/avalon-2.png" width="300" alt="Avalon: Everyone approves or rejects the team."><br><sub>Everyone approves or rejects the team.</sub></td></tr></table>
+
 ## Code Names
 
 *4–12 players.* Two teams, 25 words, one-word clues. Find your agents and never touch the assassin.
@@ -192,6 +212,8 @@ Your agent: keep going. A bystander or the other team's agent ends your turn. Th
 
 First team to find all its agents wins.
 
+<table><tr><td width="320" valign="top"><img src="screenshots/games/code-names-1.png" width="300" alt="Code Names: Operatives tap words that fit the clue."><br><sub>Operatives tap words that fit the clue.</sub></td><td width="320" valign="top"><img src="screenshots/games/code-names-2.png" width="300" alt="Code Names: Only spymasters see which words are whose."><br><sub>Only spymasters see which words are whose.</sub></td></tr></table>
+
 ## Sushi Go
 
 *2–5 players.* Pick one dish, pass the rest. Build the tastiest plate over three quick rounds.
@@ -204,6 +226,8 @@ Each turn everyone secretly picks **one card**, all are revealed together, and h
 - **Nigiri:** egg 1, salmon 2, squid 3. **Wasabi** triples the next nigiri you take.
 - **Chopsticks:** on a later turn take two cards, and the chopsticks go back into the hand.
 - **Pudding** is kept to the end: most gets 6, fewest loses 6 (no penalty with 2 players).
+
+<table><tr><td width="320" valign="top"><img src="screenshots/games/sushi-go-1.png" width="300" alt="Sushi Go: Pick one card to keep. The rest get passed on."><br><sub>Pick one card to keep. The rest get passed on.</sub></td><td width="320" valign="top"><img src="screenshots/games/sushi-go-2.png" width="300" alt="Sushi Go: Your plate builds up as hands go round."><br><sub>Your plate builds up as hands go round.</sub></td></tr></table>
 
 ## Splendor
 
@@ -222,6 +246,8 @@ A **noble** (3 points) visits automatically once your cards meet its requirement
 
 When someone reaches **15 points**, the round is finished. Most points wins; a tie goes to fewer cards.
 
+<table><tr><td width="320" valign="top"><img src="screenshots/games/splendor-1.png" width="300" alt="Splendor: Take gems, or tap a card to buy or reserve it."><br><sub>Take gems, or tap a card to buy or reserve it.</sub></td></tr></table>
+
 ## Scout
 
 *3–5 players.* Your hand order is fixed. Show a stronger run or set, or scout a card to build one.
@@ -235,6 +261,8 @@ On your turn do one:
 - **Scout & Show** (once per round): scout, then show straight away.
 
 The round ends when someone empties their hand, or everyone else scouts and it's the set owner's turn again. Lose 1 point per card left in hand (the unbeaten owner doesn't). One round per player.
+
+<table><tr><td width="320" valign="top"><img src="screenshots/games/scout-1.png" width="300" alt="Scout: Check your hand. You may flip all of it once."><br><sub>Check your hand. You may flip all of it once.</sub></td><td width="320" valign="top"><img src="screenshots/games/scout-2.png" width="300" alt="Scout: Show something stronger, or scout a card from the table."><br><sub>Show something stronger, or scout a card from the table.</sub></td></tr></table>
 
 ## Dixit
 
@@ -251,3 +279,5 @@ Everyone holds picture cards. Players take turns as the **storyteller**.
 The first to **30 points** wins.
 
 Pictures are public domain artworks from the Cleveland Museum of Art.
+
+<table><tr><td width="320" valign="top"><img src="screenshots/games/dixit-1.png" width="300" alt="Dixit: The storyteller picks a card and gives a clue."><br><sub>The storyteller picks a card and gives a clue.</sub></td><td width="320" valign="top"><img src="screenshots/games/dixit-2.png" width="300" alt="Dixit: After the vote you see whose card was whose."><br><sub>After the vote you see whose card was whose.</sub></td></tr></table>
