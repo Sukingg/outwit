@@ -32,7 +32,7 @@ Export `{ id, name, order, minPlayers, maxPlayers, blurb, rules, create(players,
 - `public/index.html`: add the script tag
 - `public/app.js`: add the id to `CATEGORIES`
 - `public/style.css`: add `.art-<id>` and `.art-<id>::after`
-- `README.md`: add a table row, then run `npm run docs`
+- Run `npm run docs` to add its rules to `docs/how-to-play.md`
 
 ## 5. Check it
 - In `test/run.js`, add hundreds of random-bot games that must finish, an invariant (cards or tokens are never lost), a hidden-information check, and a test per tricky rule. Run `npm test`.

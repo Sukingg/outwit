@@ -543,3 +543,8 @@ button.sc-slot { width: 30px; height: 68px; min-height: 0; padding: 0; border-ra
 .suggest { display: flex; justify-content: center; margin: 22px 0 8px; }
 .fb { display: flex; flex-direction: column; gap: 8px; }
 .fb textarea, .fb input { width: 100%; font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; resize: vertical; text-align: left; }
+/* Code Names on phones: keep long words on one line */
+@media (max-width: 560px) {
+  .cn-grid { gap: 4px; }
+  button.cn-word { font-size: 2.5vw; letter-spacing: -.01em; padding: 4px 0; overflow-wrap: normal; }
+}
