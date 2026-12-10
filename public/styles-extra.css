@@ -117,3 +117,5 @@ button.sw { width: 28px; height: 28px; flex: none; }
 /* the preview popup follows the chosen style */
 html[data-look=board] .modal.preview { background: #f1e5c6; }
 html[data-look=sticker] .modal.preview { background: radial-gradient(#1b1b1b22 1.5px, transparent 2px) 0 0 / 18px 18px, #fff4d6; }
+/* the join/host card lines up with the game list below it (the invite-link card stays narrow) */
+.entry:not(.solo) { max-width: none; }
