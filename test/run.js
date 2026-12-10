@@ -556,6 +556,18 @@ async function e2e() {
   assert.deepEqual(other.room.players[1].look, { c: 1, k: 1 });
   const changed = await post({ op: 'look', code: made.joined.code, playerId: other.joined.playerId, look: { c: 11, k: 7 } });
   assert.deepEqual(changed.room.players.map(p => p.look), [{ c: 7, k: 2 }, { c: 11, k: 7 }]);
+  // presence: frequent polls don't each write, and a quiet player still counts as here
+  const st2 = require('../lib/store').getStore(), realTouch = st2.touch;
+  let touches = 0; st2.touch = (...a) => { touches++; return realTouch.apply(st2, a); };
+  const pr = await post({ op: 'create', name: 'Here' });
+  touches = 0;
+  const realNow = Date.now, t0 = realNow();
+  const pollAt = async ms => { Date.now = () => t0 + ms; const r = await post({ op: 'state', code: pr.joined.code, playerId: pr.joined.playerId }); Date.now = realNow; return r; };
+  for (let ms = 2000; ms <= 10000; ms += 2000) await pollAt(ms);
+  assert.equal(touches, 0);
+  assert.equal((await pollAt(13000)).room.players[0].connected, true);
+  assert.equal(touches, 1);
+  st2.touch = realTouch;
   // restart: host only, same game, fresh state
   assert.equal((await post({ op: 'restart', code, playerId: b })).status, 403);
   const again = await post({ op: 'restart', code, playerId: a });

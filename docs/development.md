@@ -29,7 +29,7 @@ The app is built for serverless hosting: there is no WebSocket server and no in-
 3. Clue Me Not needs no API key; its word vectors ship in `lib/data/`.
 4. Deploy. The QR code uses whatever domain the host screen is on, so it works on the `*.vercel.app` URL or your own domain.
 
-Rough running costs for a group of friends: Vercel Hobby and Upstash's free tier (500K commands/month) cover casual play; each phone makes about one request a second while in a room, so a 6-player hour is roughly 45K Redis commands.
+Rough running costs for a group of friends: Vercel Hobby and Upstash's free tier (500K commands/month) cover casual play; each phone checks for updates every couple of seconds while in a room, about 2 Redis commands a time, so a 6-player hour is roughly 30K Redis commands.
 
 ## Suggestions from players
 
