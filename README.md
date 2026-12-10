@@ -7,9 +7,17 @@ Party games of bluffing, memory, logic and hidden roles. One person makes a room
 A free, non-commercial fan project, not affiliated with or endorsed by any game publisher or TV show.
 
 <p>
-  <img src="docs/screenshots/home.png" alt="Home screen: join or host a room" width="260">
-  <img src="docs/screenshots/room.png" alt="Room lobby with a QR code and player list" width="260">
-  <img src="docs/screenshots/game.png" alt="A game of Code Names on a phone" width="260">
+  <img src="docs/screenshots/home.png" alt="Home screen: your character, join or host a room" width="200">
+  <img src="docs/screenshots/characters.png" alt="Picking one of 48 characters" width="200">
+  <img src="docs/screenshots/room.png" alt="Room lobby with a QR code and players" width="200">
+  <img src="docs/screenshots/game.png" alt="A round of Dixit on a phone" width="200">
+</p>
+
+Switch the look with the 🎨 button: Glass (above), Board game night or Sticker book.
+
+<p>
+  <img src="docs/screenshots/style-board.png" alt="Board game night style" width="200">
+  <img src="docs/screenshots/style-sticker.png" alt="Sticker book style" width="200">
 </p>
 
 ## Docs
