@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node test/run.js",
+    "docs": "node tools/build-rules.js",
     "suggestions": "vercel env run -e production -- node tools/suggestions.js",
     "build:preview": "node tools/build-preview.js"
   },

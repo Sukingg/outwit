@@ -1,0 +1,236 @@
+# How to play
+
+_Generated from the in-app rules by `npm run docs`. Edit the rules in `games/`, not here._
+
+- [Lowest Unique](#lowest-unique) (2–8 players)
+- [Memory Poker](#memory-poker) (2–4 players)
+- [Sniper Hold'em](#sniper-holdem) (2–8 players)
+- [Hit or Stay](#hit-or-stay) (2–8 players)
+- [Wall Go](#wall-go) (2–4 players)
+- [Clue Me Not](#clue-me-not) (2–8 players)
+- [Equation Traffic Light](#equation-traffic-light) (2 players)
+- [Color Link](#color-link) (2 players)
+- [Secret Hitler](#secret-hitler) (5–10 players)
+- [Avalon](#avalon) (5–10 players)
+- [Code Names](#code-names) (4–12 players)
+- [Sushi Go](#sushi-go) (2–5 players)
+- [Splendor](#splendor) (2–4 players)
+- [Scout](#scout) (3–5 players)
+
+## Lowest Unique
+
+*2–8 players.* Show two number cards, then secretly play one. The lowest number nobody else played scores.
+
+Everyone has cards **1–8**. Each round:
+
+- **Reveal:** pick two cards from your hand. Everyone's pair is shown at once.
+- **Play:** secretly play one of your two revealed cards.
+- The **lowest number played by exactly one player** wins. That player scores the card's value and a victory token. If no number is unique, nobody scores.
+
+Played cards are gone. The card you revealed but didn't play is **locked** next round. Every 6 rounds everyone gets a fresh 1–8 hand.
+
+After 12 rounds the most points wins. Ties go to more victory tokens, then whoever won a round most recently.
+
+## Memory Poker
+
+*2–4 players.* Memorize 16 new cards every round in 20 seconds. Then build the best poker hand from cards you can no longer see.
+
+Every round, a new **4×4 grid** of playing cards is shown face up for **20 seconds**. Then the cards are flipped and labelled **A–P**.
+
+Then **three shared cards** are dealt face up and everyone secretly picks **two letters** from the grid. Your five-card hand is the three shared cards plus the two grid cards you picked.
+
+You have **60 seconds** to pick. Players may pick the same letters. Miss the timer and you lose the round; if nobody picks, it's a draw.
+
+Best poker hand wins the round and scores 1 point. Equal hands draw (suits never break ties). Picked cards are shown at the end of the round, then the next round starts with a new grid.
+
+Most points after **5 rounds** wins. If the lead is tied, extra rounds are played until one player wins a round. Built for 1-on-1, but up to 4 can play.
+
+Hand ranks: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card.
+
+## Sniper Hold'em
+
+*2–8 players.* Hold'em with a twist: before the showdown, call out a hand to snipe it. A sniped hand is disqualified.
+
+Cards are numbers **1–10**, four of each (no suits, so no flushes). You get **2 private cards**; there are **4 shared cards**. Your hand is the best 5 of those 6.
+
+Hand ranks, best first: **Four of a kind, Full house, Straight, Three of a kind, Two pair, Pair, High card**.
+
+- Everyone antes 1 chip. Two shared cards are shown. **Betting round.**
+- The other two shared cards are shown. **Betting round.**
+- **Sniping:** in turn, each player still in may name one exact hand, like "Straight to 8" or "Pair of 9s", or pass. Snipes are public.
+- **Showdown:** any hand that matches a snipe is **disqualified**. The best remaining hand takes the pot. If every hand is sniped, the pot carries over.
+
+A hand is named by its type and its key number: the four/three/pair number, the top of a straight, the higher pair, or the top card.
+
+Betting is kept simple: you can never bet more than the shortest stack still in the hand, so there are no side pots. You start with 30 chips. The game ends after 12 hands or when one player has all the chips. Most chips wins.
+
+## Hit or Stay
+
+*2–8 players.* A dice roll sets the limit. Bet, draw, and get your total closest to it without going over. Last player with chips wins.
+
+Everyone starts with **30 chips**. The deck has 35 cards: one 7, two 6s, three 5s, four 4s, five 3s, six 2s, seven 1s and **seven −1s**.
+
+- **Ante.** Everyone pays the ante: 1 in rounds 1–2, 2 in rounds 3–4, and so on up to 8 in rounds 15–16, then 13, 18, 23… (+5 every two rounds). It never exceeds the smallest stack.
+- **Limit.** An eight-sided die sets this round's limit: **5 to 12**.
+- **Deal.** Everyone gets 3 cards and **shows one** of them. The other two stay hidden.
+- **Betting.** Check, call, raise or fold, in turn. Nobody can bet more than the smallest stack still in, so there are no side pots.
+- **Hit or stay.** In turn, take one more face-up card (hit) or stop (stay). Keep going round until everyone stays. You may hit even when over.
+- **Betting** again, then the **showdown**.
+
+**Showdown:** the total closest to the limit **without going over** takes the pot. Any hand over the limit loses to every hand at or under it; if everyone is over, the smallest overshoot wins. Equal totals: **more cards wins**. Still equal: split the pot.
+
+At 0 chips you're out. **Last player standing wins.** Each turn has 30 seconds; run out and you check (or fold if you owe) or stay.
+
+## Wall Go
+
+*2–4 players.* Move, then build a wall. Fence off the biggest territory before your rivals box you in.
+
+A **7×7** board. Each player has **2 pieces**.
+
+**Setup:** players take turns placing pieces on empty squares (snake order: 1, 2, 3, 3, 2, 1).
+
+**Your turn:** pick one of your pieces and move it **0, 1 or 2 steps** up, down, left or right (you can turn in between). You can't pass through walls or other pieces. Then you **must build a wall** on one side of the square where that piece stopped.
+
+A **region** is a group of squares connected without crossing walls. When a region holds only your pieces, it's yours. Once all your pieces are in your own regions you're done and your turns are skipped.
+
+The game ends when no region is shared by two players. **Most squares in your regions wins**; ties go to the biggest single region.
+
+## Clue Me Not
+
+*2–8 players.* Say everything but the word. Every clue gets a closeness score; your friends try to guess your hidden word.
+
+Everyone gets an **envelope of 5 words** and secretly picks one as their **Hidden Word** (round 2 uses another word from the same envelope).
+
+Players take turns as the **clue-giver**:
+
+- **Give clues** (2 minutes): up to 10 single words, one at a time. Any word is allowed, even a synonym. Each clue is scored for how close its meaning is to your word, and **everyone sees every clue and its score**. A clue at **90% or more** ends the clue phase at once.
+- If no clue reaches 90% after 10 clues, 2 minutes, or when you stop early, **the computer adds its own strong clue**, which often gives the word away.
+- **Guess** (2 minutes): everyone else makes one guess. Guesses are revealed together.
+
+Refused clues don't count: your word, its forms or derived words, and repeats.
+
+**Scoring:** each player who guesses right scores **+1** and the word ends. If nobody does, the clue-giver scores **+1** and gets a second attempt (earlier clues stay on the board); nobody again gives **+2** more. **Round 2 doubles** all points.
+
+Scores come from ConceptNet Numberbatch word vectors (CC BY-SA 4.0). Guesses ignore capitals and plurals; a synonym is still wrong.
+
+## Equation Traffic Light
+
+*2 players.* Write a secret equation. Crack your opponent’s first using green, yellow and red lights.
+
+Each player writes a secret **8-character equation**, like `12+35=47` or `2^0+9=10`.
+
+- Digits and **+ − × ÷ ^** on the left, exactly one **=**, and a single whole number on the right.
+- Normal math order: ^ first, then × ÷, then + −. No leading zeros.
+
+Then both players guess the other's equation **at the same time** each round. A guess can be any 8 characters; it doesn't have to be a true equation. Each character lights up:
+
+🟩 **green**: right character, right spot · 🟨 **yellow**: in the equation, wrong spot · 🟥 **red**: not in the equation (or no more copies of it).
+
+First to crack the other's equation wins. Both in the same round is a draw. After 12 rounds with no winner, it's a draw.
+
+## Color Link
+
+*2 players.* Take turns adding pairs of colored dots. Call "impossible" when the links can no longer all be drawn.
+
+Each round starts with an empty board of a **random size and shape**. Gaps aren't squares: links can't pass through them. On your turn, either:
+
+- **Place a pair:** put two dots of a new color on empty squares, or
+- **Challenge:** claim your opponent's last placement made the board **impossible**.
+
+The board is solvable if every pair can be linked by a path that goes up/down/left/right, is **at least 6 squares long** (counting both dots), and doesn't cross another path or run through another dot. Paths don't have to fill the board.
+
+When challenged, the opponent has **3 minutes** to draw all the links. If they do, **they win the round**. If they can't (or give up), **the challenger wins**.
+
+So place pairs that still work, but leave your opponent nowhere safe to go. If there's no room left for a pair, you must challenge. First to **2 rounds** wins.
+
+## Secret Hitler
+
+*5–10 players.* Liberals against hidden Fascists. Elect governments, pass policies, and work out who is lying.
+
+Everyone gets a secret role: **Liberal**, **Fascist** or **Hitler**. With 5–6 players the Fascist and Hitler know each other; with 7+ Fascists know everyone on their side but Hitler doesn't.
+
+**Each turn:** the President nominates a Chancellor and everyone votes. A majority of Ja elects them. The President draws 3 policies and discards 1; the Chancellor enacts 1 of the other 2.
+
+The last elected Chancellor (and, with more than 5 alive, the last President) can't be nominated. Three failed governments in a row enact the top policy with no power.
+
+Fascist policies unlock **presidential powers**: peek, investigate, special election, execution. After 5 Fascist policies the government may **veto**.
+
+**Liberals win** with 5 Liberal policies or by executing Hitler. **Fascists win** with 6 Fascist policies, or if Hitler is elected Chancellor after 3 Fascist policies.
+
+Adapted from Secret Hitler by Mike Boxleiter, Tommy Maranges and Max Temkin (secrethitler.com), CC BY-NC-SA 4.0.
+
+## Avalon
+
+*5–10 players.* Send trusted knights on quests while hidden traitors sabotage them. Protect Merlin.
+
+Everyone is secretly **Good** or **Evil**. Good wins by completing 3 of 5 quests; Evil wins by failing 3.
+
+**Each round** the leader proposes a team and everyone votes. A majority approves it; a tie rejects it. If 5 teams in a row are rejected, Evil wins.
+
+Team members secretly play **Success** or **Fail**. Good players must play Success. One Fail sinks the quest, except quest 4 with 7+ players, which needs two.
+
+If Good completes 3 quests, the **Assassin** gets one shot: name Merlin and Evil wins instead.
+
+- **Merlin** sees Evil (except Mordred).
+- **Percival** sees Merlin and Morgana, without knowing which is which.
+- **Morgana** looks like Merlin to Percival.
+- **Mordred** is hidden from Merlin.
+- **Oberon** is Evil, but he and the other Evil players don't know each other.
+
+## Code Names
+
+*4–12 players.* Two teams, 25 words, one-word clues. Find your agents and never touch the assassin.
+
+Two teams, each with one **spymaster** and at least one **operative**. The grid has 25 words. Only the spymasters see which are red agents, blue agents, bystanders, or the **assassin**. The team that starts has 9 agents, the other 8.
+
+On your turn the spymaster gives **one word and a number**, e.g. `ocean 2`. The word can't be one on the board or part of one.
+
+Operatives guess one word at a time, up to the number plus one. A number of 0 means no limit. You must guess at least once, then you may pass.
+
+Your agent: keep going. A bystander or the other team's agent ends your turn. The **assassin** loses the game at once.
+
+First team to find all its agents wins.
+
+## Sushi Go
+
+*2–5 players.* Pick one dish, pass the rest. Build the tastiest plate over three quick rounds.
+
+Each turn everyone secretly picks **one card**, all are revealed together, and hands pass to the next player. Three rounds; the most points wins.
+
+- **Tempura:** each pair 5. **Sashimi:** each set of three 10.
+- **Dumplings:** 1, 3, 6, 10, 15 for one to five.
+- **Maki rolls:** most scores 6, second 3 (ties split).
+- **Nigiri:** egg 1, salmon 2, squid 3. **Wasabi** triples the next nigiri you take.
+- **Chopsticks:** on a later turn take two cards, and the chopsticks go back into the hand.
+- **Pudding** is kept to the end: most gets 6, fewest loses 6 (no penalty with 2 players).
+
+## Splendor
+
+*2–4 players.* Collect gems, buy cards that discount your next ones, and win over the nobles. First to 15.
+
+On your turn do **one** of these:
+
+- Take **3 gems of different colours**.
+- Take **2 of one colour**, if that pile has at least 4.
+- **Reserve** a card (up to 3) and take 1 gold, which stands in for any colour.
+- **Buy** a card from the table or your reserve.
+
+Each card you own gives a permanent **discount** of one gem of its colour. You may hold at most 10 tokens.
+
+A **noble** (3 points) visits automatically once your cards meet its requirement, one per turn.
+
+When someone reaches **15 points**, the round is finished. Most points wins; a tie goes to fewer cards.
+
+## Scout
+
+*3–5 players.* Your hand order is fixed. Show a stronger run or set, or scout a card to build one.
+
+Each card has two numbers; the **big top one** counts. You **can't reorder** your hand. Before the round starts you may flip your whole hand once.
+
+On your turn do one:
+
+- **Show:** play **neighbouring** cards that make a set (same number) or a run (1-2-3 or 3-2-1) stronger than the one on the table. More cards wins, then a set beats a run, then the higher lowest number. You collect the beaten cards, 1 point each.
+- **Scout:** take a card from either end of the table set, flip it if you like, and put it anywhere in your hand. The set's owner gets 1 point.
+- **Scout & Show** (once per round): scout, then show straight away.
+
+The round ends when someone empties their hand, or everyone else scouts and it's the set owner's turn again. Lose 1 point per card left in hand (the unbeaten owner doesn't). One round per player.
