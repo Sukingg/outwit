@@ -5,10 +5,15 @@ const BLOCK = { // a block is "7" (a number) or an operator like "+3", "-2", "*5
   text: b => (/^\d/.test(b) ? b : { '+': '+', '-': '−', '*': '×', '/': '÷' }[b[0]] + b.slice(1)),
 };
 GameUI['tower-of-equations'] = (v, ctx) => {
-  const L = ctx.local, root = h('div', { class: 'te' });
+  const L = ctx.local, root = h('div', { class: 'te' }), main = h('div', { class: 'te-main' }), side = h('div', { class: 'te-side' });
   const iBuild = v.phase === 'build' && v.builder === ctx.me;
-  const timer = v.deadline ? h('span', { class: 'wc-timer' }, UI.countdown(v.deadline)) : null;
-  const scores = UI.scoreboard(v.scores.map(s => ({ name: ctx.nameOf(s.id), value: s.score, highlight: s.id === ctx.me })));
+  const span = { think: 120000, undercut: 30000, build: 60000, result: 20000 }[v.phase] || 0;
+  const due = v.deadlineIn != null ? Date.now() + v.deadlineIn : null;
+  const clock = due ? h('b', { class: 'te-clock', 'data-due': due }, '') : null;
+  const bar = due ? h('div', { class: 'te-bar' }, h('i', { class: 'te-fill', 'data-due': due, 'data-span': span })) : null;
+  const scores = h('div', { class: 'te-scores' }, v.scores.map(s => h('span', { class: 'te-chip' + (s.id === ctx.me ? ' me' : '') }, s.id === ctx.me ? 'You' : ctx.nameOf(s.id), h('b', null, s.score))));
+  const label = { think: 'THINK', undercut: 'UNDERCUT', build: 'BUILD', result: 'RESULT', over: 'DONE' }[v.phase];
+  const note = (text, cls = '') => h('div', { class: 'te-note ' + cls }, text);
   const moves = n => (n === 1 ? '1 move' : `${n} moves`);
   const symbol = { plus: '+', minus: '−', times: '×', over: '÷' };
 
@@ -68,61 +73,77 @@ GameUI['tower-of-equations'] = (v, ctx) => {
     const top = [...stack.keys()].reverse().map(i => h('button', { class: 'te-block ' + BLOCK.kind(stack[i]) + (bundle != null && i >= bundle ? ' lifted' : '') + (i === stack.length - 1 ? ' head' : ''),
       disabled: !canTouch, 'aria-label': `Block ${BLOCK.text(stack[i])}`, onclick: e => { e.stopPropagation(); tapBlock(slot, i); } }, BLOCK.text(stack[i])));
     const val = worth(stack);
-    return h('div', { class: 'te-col' + (stack.length ? '' : ' empty') + (L.sel && L.sel.slot !== slot && canTouch ? ' drop' : ''), onclick: () => tapColumn(slot) },
-      h('div', { class: 'te-stack' }, top),
-      v.aid && stack.length ? h('small', { class: 'te-val' }, val == null ? '–' : val) : null);
+    return h('div', { class: 'te-slot' }, h('div', { class: 'te-head' }, 'Stack ' + (slot + 1)),
+      h('div', { class: 'te-col' + (stack.length ? '' : ' empty') + (L.sel && L.sel.slot !== slot && canTouch ? ' drop' : ''), onclick: () => tapColumn(slot) },
+        h('div', { class: 'te-stack' }, top),
+        v.aid && stack.length ? h('small', { class: 'te-val' }, val == null ? '–' : val) : null));
   };
-  const board = () => h('div', { class: 'te-board' }, shown.map(column));
+  const board = () => h('div', { class: 'te-boardbox' }, label ? h('span', { class: 'te-pill' }, label) : null, h('div', { class: 'te-board' }, shown.map(column)));
   const flipBtn = () => {
     const can = canTouch && L.sel && shown[L.sel.slot].length - L.sel.index >= 2;
-    return h('button', { class: 'secondary', disabled: !can, onclick: () => apply('flip', { slot: L.sel.slot, index: L.sel.index }) }, 'Flip');
+    return h('button', { class: 'te-ghost', disabled: !can, onclick: () => apply('flip', { slot: L.sel.slot, index: L.sel.index }) }, 'Flip');
   };
-  const target = h('div', { class: 'te-target' }, h('div', null, h('small', null, 'Target'), h('b', null, v.target.value)), h('div', null, h('small', null, 'Height'), h('b', null, `${v.target.height} blocks`)));
+  const target = h('div', { class: 'te-target' },
+    h('div', { class: 'gold' }, h('small', null, 'TARGET'), h('b', null, v.target.value)),
+    h('div', { class: 'blue' }, h('small', null, 'BLOCKS'), h('b', null, v.target.height), h('span', { class: 'te-bars', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))));
 
-  const head = h('div', { class: 'status' }, `Round ${v.round} of ${v.rounds}`, ' · first to ', h('b', null, v.goal), ' points', timer ? [' · ', timer] : '');
+  const head = h('div', { class: 'te-top' }, h('span', { class: 'te-round' }, `Round ${v.round} of ${v.rounds}`), h('span', { class: 'te-goal' }, `first to ${v.goal}`));
   if (v.phase === 'over') {
     const w = v.winners.map(ctx.nameOf).join(' and ');
-    root.append(UI.banner(v.winners.length > 1 ? `${w} share the win!` : `${w} wins!`, v.winners.includes(ctx.me) ? 'win' : ''), scores);
+    root.append(note(v.winners.length > 1 ? `${w} share the win!` : `${w} wins!`, v.winners.includes(ctx.me) ? 'good' : ''), scores);
     return root;
   }
-  root.append(head, target);
+  root.append(head, scores);
+  main.append(target); root.append(h('div', { class: 'te-grid' }, main, side));
+
+  const phaseHead = (title, help) => [h('div', { class: 'te-phase' }, h('b', null, title), clock), bar, help ? h('p', { class: 'te-help' }, help) : null];
 
   if (v.phase === 'result') {
     const o = v.outcome, who = o.by ? ctx.nameOf(o.by) : '';
-    root.append(UI.banner(o.kind === 'nobid' ? 'Nobody called, so nobody scores.' : o.kind === 'success' ? `${who} built it in ${moves(o.used)} and scores ${o.points > 0 ? '+' : ''}${o.points}.`
-      : `${who} couldn’t do it in ${moves(o.bid)} (${o.why === 'time' ? 'time ran out' : o.why === 'gave up' ? 'gave up' : 'out of moves'}) and scores ${o.points}.`, o.by === ctx.me && o.points > 0 ? 'win' : ''),
-      h('p', { class: 'muted small' }, `The shortest way takes ${moves(v.minMoves)}.`), board(), scores,
-      h('button', { class: 'big', onclick: () => ctx.send({ type: 'next' }) }, 'Next round'));
+    side.append(...phaseHead('Round over', `The shortest way takes ${moves(v.minMoves)}.`),
+      note(o.kind === 'nobid' ? 'Nobody called, so nobody scores.' : o.kind === 'success' ? `${who} built it in ${moves(o.used)} and scores ${o.points > 0 ? '+' : ''}${o.points}.`
+        : `${who} couldn’t do it in ${moves(o.bid)} (${o.why === 'time' ? 'time ran out' : o.why === 'gave up' ? 'gave up' : 'out of moves'}) and scores ${o.points}.`, o.by === ctx.me && o.points > 0 ? 'good' : o.kind === 'fail' ? 'bad' : ''),
+      h('button', { class: 'te-go', onclick: () => ctx.send({ type: 'next' }) }, 'Next round'));
+    main.append(board());
     return root;
   }
 
   if (v.phase === 'build') {
-    root.append(UI.banner(iBuild ? `Your turn to build: ${moves(v.best.n - v.used)} left of ${v.best.n}` : `${ctx.nameOf(v.builder)} is building: ${v.used} of ${v.best.n} moves used`));
-    root.append(board());
-    if (iBuild) root.append(h('p', { class: 'muted small' }, L.sel ? 'Now tap the stack to put them on, or Flip.' : 'Tap a block to lift it with everything above it.'),
-      h('div', { class: 'row' }, flipBtn(), h('button', { class: 'link', onclick: () => confirmDialog('Give up?', 'You lose the points for a failed build.', 'Give up', () => ctx.send({ type: 'giveup' })) }, 'Give up')));
-    root.append(scores);
+    side.append(...phaseHead(iBuild ? 'Your turn to build' : `${ctx.nameOf(v.builder)} is building`, `${v.used} of ${v.best.n} moves used${iBuild ? '' : '. Everyone can watch.'}`));
+    main.append(board());
+    if (iBuild) side.append(note(L.sel ? 'Now tap the stack to put them on, or Flip.' : 'Tap a block to lift it with everything above it.'),
+      h('div', { class: 'te-row' }, flipBtn(), h('button', { class: 'te-ghost', onclick: () => confirmDialog('Give up?', 'You lose the points for a failed build.', 'Give up', () => ctx.send({ type: 'giveup' })) }, 'Give up')));
     return root;
   }
 
   // think / undercut
   const best = v.best, mine = v.bids.find(b => b.id === ctx.me);
-  root.append(h('p', { class: 'muted small' }, best ? `${ctx.nameOf(best.id)} called ${moves(best.n)}. Call fewer to undercut, before time runs out.` : 'Play with the blocks below on your own copy. When you’ve found a way, call how many moves it takes.'), board());
-  if (L.sel) root.append(h('p', { class: 'muted small' }, 'Now tap the stack to put them on.'));
-  root.append(h('div', { class: 'row' }, flipBtn(), h('button', { class: 'secondary', disabled: !L.box.moves, onclick: () => { L.box = { round: v.round, stacks: v.stacks.map(s => s.slice()), moves: 0 }; L.sel = null; ctx.rerender(); } }, 'Reset'),
-    h('span', { class: 'muted small' }, `Your copy: ${moves(L.box.moves)}`)));
-  if (v.aid) root.append(h('div', { class: 'te-reads' }, L.box.stacks.filter(s => s.length > 1 && worth(s) != null).map(s => h('div', null, reading(s)))));
+  side.append(...phaseHead(best ? `${ctx.nameOf(best.id)} called ${moves(best.n)}` : 'Work it out, then submit', best ? 'Call fewer to undercut, before time runs out.' : 'Play with the blocks on your own copy, then choose how many moves you need.'));
+  main.append(board());
+  main.append(h('div', { class: 'te-row' }, flipBtn(), h('button', { class: 'te-ghost', disabled: !L.box.moves, onclick: () => { L.box = { round: v.round, stacks: v.stacks.map(s => s.slice()), moves: 0 }; L.sel = null; ctx.rerender(); } }, 'Reset'),
+    h('span', { class: 'te-copy' }, L.sel ? 'Tap a stack to put them on' : `Your copy: ${moves(L.box.moves)}`)));
+  if (v.aid) main.append(h('div', { class: 'te-reads' }, L.box.stacks.filter(s => s.length > 1 && worth(s) != null).map(s => h('div', null, reading(s)))));
   const limit = best ? best.n - 1 : v.maxBid;
-  if (limit < 1) root.append(h('p', { class: 'muted small' }, 'Nobody can call lower than 1 move.'));
+  const panel = h('div', { class: 'te-panel' });
+  if (limit < 1) panel.append(h('p', { class: 'te-help' }, 'Nobody can call lower than 1 move.'));
   else {
-    L.call = Math.min(L.call || Math.min(L.box.moves || 2, limit), limit);
-    const num = h('b', { class: 'te-call' }, String(Math.max(1, L.call)));
-    const step = d => () => { L.call = Math.max(1, Math.min(limit, (L.call || 1) + d)); ctx.rerender(); };
-    root.append(h('div', { class: 'te-bid' }, h('button', { class: 'secondary', 'aria-label': 'Fewer moves', onclick: step(-1) }, '−'), num, h('button', { class: 'secondary', 'aria-label': 'More moves', onclick: step(1) }, '+'),
-      h('button', { class: 'big', onclick: () => ctx.send({ type: 'bid', n: Math.max(1, L.call) }) }, best ? 'Undercut' : 'Call it')));
-    if (mine) root.append(h('p', { class: 'muted small' }, `You called ${moves(mine.n)}.`));
+    L.call = Math.max(1, Math.min(L.call || Math.min(L.box.moves || 2, limit), limit));
+    const step = d => () => { L.call = Math.max(1, Math.min(limit, L.call + d)); ctx.rerender(); };
+    panel.append(h('p', { class: 'te-ask' }, 'How many moves will you need?'),
+      h('div', { class: 'te-bid' }, h('button', { class: 'te-sq', 'aria-label': 'Fewer moves', onclick: step(-1) }, '−'),
+        h('div', { class: 'te-num' }, h('b', null, String(L.call)), h('small', null, 'moves')),
+        h('button', { class: 'te-sq', 'aria-label': 'More moves', onclick: step(1) }, '+'),
+        h('button', { class: 'te-go', onclick: () => ctx.send({ type: 'bid', n: L.call }) }, `${best ? 'Undercut' : 'Submit'} · ${L.call}`)));
+    if (mine) panel.append(h('p', { class: 'te-help' }, `You called ${moves(mine.n)}.`));
   }
-  if (v.bids.length) root.append(h('div', { class: 'te-bids' }, v.bids.map(b => h('span', { class: 'bg-count' + (b.id === ctx.me ? ' me' : '') }, b.id === ctx.me ? 'You' : ctx.nameOf(b.id), h('b', null, b.n)))));
-  root.append(scores);
+  side.append(panel, h('div', { class: 'te-bids' }, h('small', null, 'BIDS THIS ROUND'),
+    v.bids.length ? h('div', { class: 'te-bidlist' }, v.bids.map(b => h('span', { class: 'te-chip' + (b.id === ctx.me ? ' me' : '') }, b.id === ctx.me ? 'You' : ctx.nameOf(b.id), h('b', null, b.n)))) : h('p', null, 'Nobody has submitted yet.')));
   return root;
 };
+
+// one shared ticker for every clock and progress bar on screen (m:ss, like the show)
+if (!window.teTicker) window.teTicker = setInterval(() => {
+  const now = Date.now();
+  document.querySelectorAll('.te-clock[data-due]').forEach(el => { const s = Math.max(0, Math.ceil((+el.dataset.due - now) / 1000)); el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); });
+  document.querySelectorAll('.te-fill[data-due]').forEach(el => { el.style.width = Math.max(0, Math.min(100, (+el.dataset.due - now) / +el.dataset.span * 100)) + '%'; });
+}, 250);
