@@ -9,6 +9,7 @@ _Generated from the in-app rules by `npm run docs`. Edit the rules in `games/`, 
 - [Wall Go](#wall-go) (2–4 players)
 - [Clue Me Not](#clue-me-not) (2–8 players)
 - [Equation Traffic Light](#equation-traffic-light) (2 players)
+- [Tower of Equations](#tower-of-equations) (2–4 players)
 - [Color Link](#color-link) (2 players)
 - [Bananagrams](#bananagrams) (2–8 players)
 - [Secret Hitler](#secret-hitler) (5–10 players)
@@ -143,6 +144,26 @@ Then both players guess the other's equation **at the same time** each round. On
 First to crack the other's equation wins. Both in the same round is a draw. After 12 rounds with no winner, it's a draw.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/equation-light-1.jpg" width="300" alt="Equation Traffic Light: Write your secret equation."><br><sub>Write your secret equation.</sub></td><td width="320" valign="top"><img src="../public/guide/equation-light-2.jpg" width="300" alt="Equation Traffic Light: Green, yellow and red show how close each guess is."><br><sub>Green, yellow and red show how close each guess is.</sub></td></tr></table>
+
+## Tower of Equations
+
+*2–4 players.* Shuffle number and operator blocks into a tower worth the target. Bid the fewest moves, then prove it.
+
+The table holds **9 blocks** in a few stacks: 3 **number** blocks (gold) and 6 **operator** blocks like +3, −2, ×5, ÷2. Everyone sees the same blocks, and the stacks carry over from round to round.
+
+Each round shows a **target number** and a **tower height**. A tower has exactly that many blocks, a **number on top** and operators below it. It reads **from the top down**, with × and ÷ before + and −: a tower of 5, +3, ×2 is 5 + 3 × 2 = **11**. A division must come out whole.
+
+**A move** lifts a block, with everything above it, onto another stack or an empty space. **Flipping** turns a bundle of 2 or more blocks upside down, which reverses its order. Each counts as one move.
+
+- **Think** (2 minutes): play with the blocks on your own copy. When you've found a way, **call** how many moves it takes.
+- **Undercut** (30 seconds after the first call): anyone can call a lower number.
+- **Build** (60 seconds): the lowest caller must make the tower using no more moves than they called.
+
+**Scoring:** the first caller scores **+1** for building it and **−1** if they can't. Someone who undercut scores **+2** or **−2**. A failed build is put back as it was. If nobody calls, nobody scores.
+
+First to **3 points** wins, or the highest score after 12 rounds.
+
+<table><tr><td width="320" valign="top"><img src="../public/guide/tower-of-equations-1.jpg" width="300" alt="Tower of Equations: Each round: a target number and a tower height. Work it out on your own copy."><br><sub>Each round: a target number and a tower height. Work it out on your own copy.</sub></td><td width="320" valign="top"><img src="../public/guide/tower-of-equations-2.jpg" width="300" alt="Tower of Equations: The lowest caller builds it in front of everyone."><br><sub>The lowest caller builds it in front of everyone.</sub></td></tr></table>
 
 ## Color Link
 

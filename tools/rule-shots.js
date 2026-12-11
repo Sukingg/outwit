@@ -135,6 +135,14 @@ const SCENES = {
     g.action(g.turn, { type: 'show', from: 0, count: 1 });
     return [first, shot('Show something stronger, or scout a card from the table.', g, g.turn)];
   },
+  'tower-of-equations'() {
+    const g = make('tower-of-equations', 3);
+    const first = shot('Each round: a target number and a tower height. Work it out on your own copy.', g, 'a');
+    g.action('b', { type: 'bid', n: g.min });
+    if (g.phase === 'undercut') g.tick(Date.now() + 40000); // nobody undercuts
+    g.action('b', g.solution[0]);
+    return [first, shot('The lowest caller builds it in front of everyone.', g, 'a')];
+  },
   bananagrams() {
     const g = make('bananagrams', 3);
     g.hand.a = 'ABDENNORSTA'.split('').concat('A').sort(); // a hand to build BANANAS and TEN from

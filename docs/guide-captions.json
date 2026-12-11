@@ -55,6 +55,10 @@
     "Check your hand. You may flip all of it once.",
     "Show something stronger, or scout a card from the table."
   ],
+  "tower-of-equations": [
+    "Each round: a target number and a tower height. Work it out on your own copy.",
+    "The lowest caller builds it in front of everyone."
+  ],
   "bananagrams": [
     "Tap a tile, then a square, to build your own crossword.",
     "Every word must be real. Place all your tiles, then Peel."

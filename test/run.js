@@ -11,8 +11,8 @@ function test(name, fn) { try { fn(); passed++; console.log('✓', name); } catc
 // Every successful move in every test below must come from someone the "Your turn" bar was pointing at,
 // and a game that still needs a move must be waiting on someone.
 const { turns, turnFor } = require('../lib/turns');
-const BETWEEN = { 'lowest-unique': ['result'], 'memory-poker': ['memorize', 'result'], 'sniper-holdem': ['result'], 'hit-stay': ['result'], 'word-clue': ['turnEnd', 'aiClue'], 'color-link': ['roundEnd'], 'code-names': ['teams'], 'sushi-go': ['roundEnd'], bananagrams: ['play'], scout: ['roundEnd'], dixit: ['reveal'] };
-const ANYONE = ['next', 'skipMemo', 'seat', 'begin', 'peel', 'dump']; // Bananagrams is played by everyone at once, all the time
+const BETWEEN = { 'lowest-unique': ['result'], 'memory-poker': ['memorize', 'result'], 'sniper-holdem': ['result'], 'hit-stay': ['result'], 'word-clue': ['turnEnd', 'aiClue'], 'color-link': ['roundEnd'], 'code-names': ['teams'], 'sushi-go': ['roundEnd'], bananagrams: ['play'], 'tower-of-equations': ['think', 'undercut', 'result'], scout: ['roundEnd'], dixit: ['reveal'] };
+const ANYONE = ['next', 'skipMemo', 'seat', 'begin', 'peel', 'dump', 'bid']; // Bananagrams and Tower of Equations is played by everyone at once, all the time
 const seen = new Set();
 for (const def of require('../games').list) {
   const real = def.Class.prototype.action;
@@ -548,6 +548,71 @@ test('Bananagrams: tiles, peeling, swapping and the finish', () => {
       try { x.action(id, { type: 'dump', letter: pickR(x.hand[id]) }); } catch {}
       assert.equal(total(), 144);
     }
+  }
+});
+
+test('Tower of Equations: reading towers, moves, bidding and scoring', () => {
+  const T = G('tower-of-equations'), val = T._value;
+  // towers read from the top down; × and ÷ first; a division must be whole
+  assert.equal(val(['*2', '+3', '5']), 11); assert.equal(val(['+3', '5']), 8); assert.equal(val(['/2', '+4', '6']), 8);
+  assert.equal(val(['*3', '-2', '9']), 3); assert.equal(val(['/4', '6']), null); assert.equal(val(['5']), null);
+  assert.equal(val(['2', '+3', '5']), null, 'a number below the top isn’t allowed'); assert.equal(val(['+3', '*2']), null);
+  assert.equal(val(['-3', '2']), -1);
+  // moves: lift a block with what's above it; flipping reverses a bundle
+  const s = [['a', 'b', 'c'], ['d'], []];
+  assert.deepEqual(T._lift(s, 0, 1, 1), [['a'], ['d', 'b', 'c'], []]); assert.deepEqual(s, [['a', 'b', 'c'], ['d'], []], 'the original is untouched');
+  assert.equal(T._lift(s, 0, 0, 2), null, 'a whole stack onto an empty space changes nothing'); assert.equal(T._lift(s, 0, 1, 0), null);
+  assert.deepEqual(T._flip(s, 0, 1), [['a', 'c', 'b'], ['d'], []]); assert.equal(T._flip(s, 0, 2), null);
+  // every target is reachable in exactly the moves said, and no sooner
+  for (let t = 0; t < 12; t++) {
+    const g = T.create(players(3), fakeApi);
+    assert.ok(g.min >= 1 && g.min <= 3 && g.solution.length === g.min);
+    let slots = g.stacks;
+    for (const a of g.solution) slots = a.type === 'flip' ? T._flip(slots, a.slot, a.index) : T._lift(slots, a.from, a.index, a.to);
+    assert.ok(slots.some(x => val(x) === g.target.value && x.length === g.target.height), 'the stored solution works');
+    const early = T._search(g.stacks, g.min - 1);
+    assert.ok(!early.some(x => x.value === g.target.value && x.height === g.target.height), 'nothing shorter');
+    assert.equal(g.view('a').minMoves, null, 'the shortest length isn’t shown while playing');
+  }
+  // a round: first caller builds it
+  const g = T.create(players(3), fakeApi), v0 = g.view('a');
+  assert.equal(v0.phase, 'think'); assert.throws(() => g.action('a', { type: 'bid', n: 0 }), /from 1 to/); assert.throws(() => g.action('a', { type: 'move', from: 0, index: 0, to: 1 }), /Not now/);
+  g.action('b', { type: 'bid', n: g.min + 2 }); assert.equal(g.phase, 'undercut'); assert.equal(g.first, 'b');
+  assert.throws(() => g.action('c', { type: 'bid', n: g.min + 2 }), /fewer/);
+  g.action('c', { type: 'bid', n: g.min + 1 }); assert.deepEqual(g.best, { id: 'c', n: g.min + 1 });
+  g.tick(Date.now() + 40000); assert.equal(g.phase, 'build'); assert.equal(g.builder, 'c');
+  assert.throws(() => g.action('b', { type: 'move', from: 0, index: 0, to: 4 }), /Only the lowest/);
+  const before = JSON.stringify(g.stacks);
+  for (const a of g.solution) g.action('c', a);
+  assert.equal(g.phase, 'result'); assert.equal(g.outcome.kind, 'success');
+  assert.deepEqual([g.score.a, g.score.b, g.score.c], [0, 0, 2], 'an undercutter scores 2');
+  assert.notEqual(JSON.stringify(g.stacks), before, 'the tower stays for the next round');
+  assert.equal(g.view('a').minMoves, g.min);
+  g.action('a', { type: 'next' }); assert.equal(g.round, 2); assert.equal(g.phase, 'think');
+  // too many moves: -1 for the first caller, and the blocks go back
+  const f = T.create(players(2), fakeApi), start = JSON.stringify(f.stacks);
+  f.action('a', { type: 'bid', n: 1 }); assert.equal(f.phase, 'build', 'a call of 1 can’t be undercut');
+  if (f.min > 1) { const tall = f.stacks.findIndex(x => x.length >= 2); f.action('a', { type: 'move', from: tall, index: f.stacks[tall].length - 1, to: 4 }); assert.equal(f.outcome.kind, 'fail'); assert.equal(f.score.a, -1); assert.equal(JSON.stringify(f.stacks), start, 'put back as it was'); }
+  // out of time, no calls, giving up
+  const t1 = T.create(players(2), fakeApi); t1.tick(Date.now() + 130000); assert.equal(t1.outcome.kind, 'nobid'); assert.deepEqual(Object.values(t1.score), [0, 0]);
+  const t2 = T.create(players(2), fakeApi); t2.action('a', { type: 'bid', n: 5 }); t2.tick(Date.now() + 40000); t2.tick(Date.now() + 120000);
+  assert.equal(t2.outcome.why, 'time'); assert.equal(t2.score.a, -1);
+  const t3 = T.create(players(2), fakeApi); t3.action('a', { type: 'bid', n: 1 }); t3.action('a', { type: 'giveup' }); assert.equal(t3.outcome.why, 'gave up');
+  // the end: 3 points wins, or the best score after 12 rounds
+  const w = T.create(players(3), fakeApi); w.score.b = 3; w.phase = 'result'; w.action('a', { type: 'next' });
+  assert.equal(w.phase, 'over'); assert.deepEqual(w.winners, ['b']);
+  const e = T.create(players(3), fakeApi); e.round = 12; e.score = { a: 2, b: 2, c: -1 }; e.phase = 'result'; e.action('c', { type: 'next' });
+  assert.deepEqual(e.winners, ['a', 'b']);
+  // a whole game of bots who find the shortest way and call it
+  for (let n = 0; n < 6; n++) {
+    const x = T.create(players(2 + n % 3), fakeApi); let guard = 0;
+    while (x.phase !== 'over' && guard++ < 60) {
+      if (x.phase === 'think') x.action(x.order[guard % x.order.length], { type: 'bid', n: x.min });
+      if (x.phase === 'undercut') x.tick(Date.now() + 40000);
+      if (x.phase === 'build') for (const a of x.solution) { if (x.phase === 'build') x.action(x.builder, a); }
+      if (x.phase === 'result') x.action(x.order[0], { type: 'next' });
+    }
+    assert.equal(x.phase, 'over'); assert.ok(x.winners.length >= 1);
   }
 });
 

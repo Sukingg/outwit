@@ -116,6 +116,14 @@ const GUIDES = {
     ['Or scout', '<p>Take a card from either end of the table set, flip it if you like, and slot it anywhere in your hand. Its owner gets 1 point.</p><p>Once a round you may <b>Scout &amp; Show</b> in one turn.</p>', 2],
     ['Round end', '<p>It ends when someone empties their hand, or everyone else scouts and play returns to the set’s owner. Lose 1 point per card still in hand (that owner doesn’t).</p><p>Play one round per player.</p>'],
   ],
+  'tower-of-equations': [
+    ['The goal', '<p>Build a <b>tower of blocks</b> that adds up to the target, in as few moves as you dare to promise. First to <b>3 points</b> wins.</p>'],
+    ['Read the blocks', '<p>Gold blocks are numbers; the coloured ones are operators like <b>+3</b> or <b>×5</b>. A tower has a <b>number on top</b> and operators below. It reads <b>top to bottom</b>, with × and ÷ before + and −: 5, +3, ×2 is 5 + 3 × 2 = <b>11</b>. Divisions must come out whole.</p>', 1],
+    ['Work it out', '<p>Each round shows a <b>target</b> and a <b>height</b>. Tap a block to lift it <b>with everything above it</b>, then tap a stack (or an empty space) to put it down. <b>Flip</b> reverses a bundle. Each is one move. You work on your own copy.</p>', 2],
+    ['Call it', '<p>When you see a way, <b>call</b> how many moves it takes. The first call starts a 30-second window where anyone can <b>undercut</b> with a lower number.</p>'],
+    ['Prove it', '<p>The lowest caller has 60 seconds to build the tower in no more moves than they called. A first caller scores <b>+1</b> or <b>−1</b>; an undercutter <b>+2</b> or <b>−2</b>. A failed build is put back.</p>'],
+    ['Winning', '<p>The first to <b>3 points</b> wins, or the highest score after 12 rounds.</p><p class="tip"><b>Tip:</b> an undercut pays double, but only if you can really do it.</p>'],
+  ],
   bananagrams: [
     ['The goal', '<p>A word race. Build your own crossword from letter tiles, and be the first to use <b>every tile</b> once the bag runs low.</p><p>There are no turns: everyone builds at the same time.</p>'],
     ['Build your board', '<p>Tap one of your tiles, then tap a square to place it. Tap a placed tile to move it, or send it back to your tiles. Your board is private to you.</p>', 1],

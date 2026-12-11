@@ -115,7 +115,7 @@ applyStyle();
 
 // ---- the winner moment, shown once when a game finishes
 const TITLES = { 'lowest-unique': 'The Lone Wolf', 'memory-poker': 'Elephant Memory', 'sniper-holdem': 'Dead-Eye', 'hit-stay': 'Nerves of Steel', 'wall-go': 'Land Baron', 'word-clue': 'Mind Reader',
-  'equation-light': 'Human Calculator', 'color-link': 'Knot Master', 'secret-hitler': 'Master of Intrigue', avalon: 'Legend of the Table', 'code-names': 'Top Secret', 'sushi-go': 'Sushi Chef', splendor: 'Gem Tycoon', scout: 'Ringmaster', dixit: 'Dream Weaver', bananagrams: 'Word Wizard' };
+  'equation-light': 'Human Calculator', 'color-link': 'Knot Master', 'secret-hitler': 'Master of Intrigue', avalon: 'Legend of the Table', 'code-names': 'Top Secret', 'sushi-go': 'Sushi Chef', splendor: 'Gem Tycoon', scout: 'Ringmaster', dixit: 'Dream Weaver', bananagrams: 'Word Wizard', 'tower-of-equations': 'Tower Builder' };
 function confetti(box) {
   for (let i = 0; i < 90; i++) {
     const bit = h('i', { class: 'confetti' });
@@ -364,7 +364,7 @@ const CATEGORIES = [
   ['Hidden roles', ['secret-hitler', 'avalon']],
   ['Words & pictures', ['dixit', 'code-names', 'word-clue', 'bananagrams']],
   ['Cards & bluffing', ['lowest-unique', 'memory-poker', 'sniper-holdem', 'hit-stay', 'sushi-go', 'scout']],
-  ['Strategy & puzzles', ['splendor', 'wall-go', 'equation-light', 'color-link']],
+  ['Strategy & puzzles', ['splendor', 'wall-go', 'equation-light', 'tower-of-equations', 'color-link']],
 ];
 // [title, games] per category; games not listed above land under "More".
 // With `fits`, games you can start now come first, as do the categories that have one.

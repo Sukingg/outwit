@@ -16,6 +16,7 @@ const list = [
   require('./scout'),
   require('./dixit'),
   require('./bananagrams'),
+  require('./tower-of-equations'),
 ];
 const GAMES = Object.fromEntries(list.map(g => [g.id, g]));
 module.exports = { GAMES, list: list.slice().sort((a, b) => a.order - b.order) };

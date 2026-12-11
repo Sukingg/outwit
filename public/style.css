@@ -588,3 +588,26 @@ button.bg-cell.open { background: #ffffff40; }
 .bg-rack { display: flex; flex-wrap: wrap; gap: 6px; min-height: 52px; padding: 8px; border-radius: 14px; background: var(--line); align-items: center; }
 .bg-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .bg-actions .row { display: flex; gap: 8px; } .bg-actions .row button { flex: 1; }
+
+/* Tower of Equations */
+.art-tower-of-equations { background: linear-gradient(135deg, #ffd24a, #ff8a3d); }
+.art-tower-of-equations::after { content: '🧱'; font-size: 22px; }
+.te-target { display: flex; gap: 12px; margin: 8px 0; }
+.te-target > div { flex: 1; padding: 10px 14px; border-radius: 16px; background: var(--line); display: flex; flex-direction: column; }
+.te-target small { color: var(--muted); font-weight: 600; } .te-target b { font-size: 26px; line-height: 1.1; }
+.te-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; }
+.te-col { min-height: 214px; padding: 6px 3px; border-radius: 14px; background: #0000000d; border: 2px dashed transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.te-col.drop { border-color: var(--gold); background: #ffffff33; }
+.te-col.empty { background: #ffffff14; border-color: var(--line); }
+.te-stack { display: flex; flex-direction: column; gap: 3px; width: 100%; align-items: center; }
+.te-val { font-weight: 700; color: var(--muted); }
+.te-block { display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 62px; height: 42px; min-height: 0; padding: 0; border-radius: 9px; border: 0; font: 800 18px/1 Outfit, system-ui, sans-serif; color: #fff; box-shadow: 0 3px 0 #0003; user-select: none; }
+.te-block.num { background: #ffd24a; color: #3b2d00; box-shadow: 0 3px 0 #c99a00; }
+.te-block.plus { background: #2fa36b; } .te-block.minus { background: #e0485f; } .te-block.times { background: #3b82d9; } .te-block.over { background: #8b5cd6; }
+.te-block.head { outline: 2px solid #fff8; }
+.te-block.lifted { transform: translateY(-6px); outline: 3px solid var(--gold); outline-offset: 1px; }
+.te-block:disabled { opacity: 1; }
+.te-bid { display: flex; align-items: center; gap: 10px; margin: 10px 0; } .te-bid .big { flex: 1; margin-top: 0; }
+.te-call { font-size: 28px; min-width: 32px; text-align: center; }
+.te-bids { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.te-reads { margin: 8px 0; font-weight: 600; font-size: 14px; color: var(--muted); }
