@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Outwit cards and pieces</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/styles-extra.css">
+<style>
+  /* the cards themselves use the game's own styles; this only lays them out */
+  .gal { max-width: 980px; margin: 0 auto; padding: 18px 12px 60px; }
+  .gal header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .gal h1 { margin: 0; font-size: 24px; }
+  .jump { display: flex; gap: 6px; overflow-x: auto; position: sticky; top: 0; z-index: 5; padding: 10px 0; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .jump a { flex: none; padding: 9px 14px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .gal section { margin: 0 0 14px; scroll-margin-top: 66px; }
+  @media (min-width: 720px) { .jump { flex-wrap: wrap; } .gal section { scroll-margin-top: 120px; } }
+  .gal h2 { margin: 0 0 4px; } .gal h3 { margin: 16px 0 8px; font-size: 15px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+  .times { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); }
+  .row .sg-card { width: 96px; } .row .sp-card { width: 82px; }
+  .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
+  .words span { padding: 10px 4px; text-align: center; border-radius: 10px; background: var(--paper); color: var(--card-ink); font-weight: 700; font-size: 13px; }
+  .key { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--paper); color: var(--card-ink); font-weight: 700; font-size: 20px; }
+  .role { width: 150px; padding: 12px; border-radius: 14px; color: #fff; background: #2457c5; }
+  .role.bad { background: #b3261e; } .role b { display: block; } .role small { opacity: .9; }
+  .scroll { overflow-x: auto; } .gal table { border-collapse: collapse; font-size: 14px; } .gal th, .gal td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .pics button { padding: 0; min-height: 0; border-radius: 10px; overflow: hidden; background: none; position: relative; }
+  .pics img { display: block; width: 100%; aspect-ratio: 600 / 860; object-fit: cover; }
+  .pics em { position: absolute; left: 4px; bottom: 4px; font: 600 11px/1 sans-serif; background: #000a; color: #fff; padding: 3px 5px; border-radius: 6px; }
+  .play { display: flex; gap: 10px; overflow-x: auto; } .play img { width: 220px; flex: none; border-radius: 12px; border: 1px solid var(--line); align-self: flex-start; cursor: zoom-in; }
+  .zoom { position: fixed; inset: 0; z-index: 20; background: #000d; display: grid; place-items: center; padding: 16px; cursor: zoom-out; }
+  .zoom img { max-width: 100%; max-height: 92vh; border-radius: 14px; }
+</style>
+</head>
+<body>
+<div class="gal">
+  <header><h1>Cards &amp; pieces</h1><a href="/admin">← Back to admin</a></header>
+  <p id="msg" class="muted">Loading…</p>
+  <nav id="jump" class="jump"></nav>
+  <main id="out"></main>
+</div>
+<script>const GameUI = {};</script>
+<script src="/games/sushi-go.js"></script>
+<script src="/cards.js"></script>
+</body>
+</html>

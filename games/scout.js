@@ -133,3 +133,4 @@ class Scout {
 }
 
 module.exports.Class = Scout;
+module.exports._data = { deckFor };

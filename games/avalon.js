@@ -116,3 +116,4 @@ class Avalon {
 }
 
 module.exports.Class = Avalon;
+module.exports._data = { EVIL, QUESTS };

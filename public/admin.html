@@ -25,10 +25,11 @@
   header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
   h1 { margin: 0; font-size: 26px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
   h1::before { content: ""; width: 16px; height: 16px; border-radius: 5px; transform: rotate(45deg); background: linear-gradient(135deg, var(--pink), var(--orange)); }
-  .actions { display: flex; gap: 8px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
   button, input { font: inherit; border-radius: 99px; min-height: 44px; }
   button { cursor: pointer; border: 1px solid var(--line); background: var(--glass); color: var(--text); font-weight: 600; padding: 8px 18px; transition: transform .15s; }
   button:active { transform: scale(.96); }
+  a.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border-radius: 99px; text-decoration: none; font-weight: 600; color: #fff; background: linear-gradient(135deg, var(--pink), var(--orange)); }
   button.primary { border: 0; color: #fff; background: linear-gradient(135deg, var(--pink), var(--orange)); }
   button.del { flex: none; font-size: 13px; padding: 6px 14px; color: light-dark(#b3261e, #ff9d94); }
   .panel { background: var(--glass); border: 1px solid var(--line); border-radius: 24px; padding: 18px; box-shadow: 0 10px 34px rgb(40 20 90 / .1); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%); }
@@ -65,7 +66,7 @@
 <div class="wrap">
   <header>
     <h1>Outwit admin</h1>
-    <div class="actions" id="actions" hidden><button id="reload">Refresh</button><button id="lock">Lock</button></div>
+    <div class="actions" id="actions" hidden><a class="btn" href="/cards.html">Cards &amp; pieces</a><button id="reload">Refresh</button><button id="lock">Lock</button></div>
   </header>
   <form id="login" class="panel">
     <input type="password" id="key" placeholder="Admin password" autocomplete="current-password" required>

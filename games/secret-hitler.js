@@ -178,3 +178,4 @@ class SecretHitler {
 }
 
 module.exports.Class = SecretHitler;
+module.exports._data = { FASCISTS, POWERS };

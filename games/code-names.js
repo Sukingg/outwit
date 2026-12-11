@@ -105,3 +105,4 @@ class CodeNames {
 }
 
 module.exports.Class = CodeNames;
+module.exports._data = { WORDS };

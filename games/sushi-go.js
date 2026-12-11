@@ -124,3 +124,4 @@ class SushiGo {
 }
 
 module.exports.Class = SushiGo;
+module.exports._data = { COUNTS };

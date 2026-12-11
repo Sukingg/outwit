@@ -146,3 +146,4 @@ class Splendor {
 }
 
 module.exports.Class = Splendor;
+module.exports._data = { makeDeck, NOBLES };

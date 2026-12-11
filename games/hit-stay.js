@@ -197,4 +197,5 @@ class HitStay {
 }
 
 module.exports.Class = HitStay;
+module.exports._data = { DECK };
 module.exports._anteFor = anteFor;

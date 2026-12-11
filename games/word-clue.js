@@ -197,3 +197,4 @@ class WordClue {
 }
 
 module.exports.Class = WordClue;
+module.exports._data = { WORDS };

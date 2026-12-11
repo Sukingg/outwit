@@ -1,12 +1,12 @@
+const SUSHI = {
+  tempura: ['🍤', 'Tempura', '2 = 5'], sashimi: ['🐟', 'Sashimi', '3 = 10'], dumpling: ['🥟', 'Dumpling', '1 3 6 10 15'],
+  maki1: ['🍙', 'Maki ×1', 'most 6 / 3'], maki2: ['🍙', 'Maki ×2', 'most 6 / 3'], maki3: ['🍙', 'Maki ×3', 'most 6 / 3'],
+  egg: ['🍳', 'Egg nigiri', '1'], salmon: ['🍣', 'Salmon nigiri', '2'], squid: ['🦑', 'Squid nigiri', '3'],
+  pudding: ['🍮', 'Pudding', 'end game'], wasabi: ['🟢', 'Wasabi', 'next nigiri ×3'], chopsticks: ['🥢', 'Chopsticks', 'take 2 later'],
+};
 GameUI['sushi-go'] = (v, ctx) => {
   const L = ctx.local;
   const root = h('div', { class: 'sg' });
-  const INFO = {
-    tempura: ['🍤', 'Tempura', '2 = 5'], sashimi: ['🐟', 'Sashimi', '3 = 10'], dumpling: ['🥟', 'Dumpling', '1 3 6 10 15'],
-    maki1: ['🍙', 'Maki ×1', 'most 6 / 3'], maki2: ['🍙', 'Maki ×2', 'most 6 / 3'], maki3: ['🍙', 'Maki ×3', 'most 6 / 3'],
-    egg: ['🍳', 'Egg nigiri', '1'], salmon: ['🍣', 'Salmon nigiri', '2'], squid: ['🦑', 'Squid nigiri', '3'],
-    pudding: ['🍮', 'Pudding', 'end game'], wasabi: ['🟢', 'Wasabi', 'next nigiri ×3'], chopsticks: ['🥢', 'Chopsticks', 'take 2 later'],
-  };
   const key = v.round + ':' + (v.hand ? v.hand.length : 0) + ':' + (v.hand || []).join();
   if (L.key !== key) { L.key = key; L.sel = []; }
   const canTwo = !!(v.table[ctx.me] && v.table[ctx.me].includes('chopsticks'));
@@ -17,7 +17,7 @@ GameUI['sushi-go'] = (v, ctx) => {
     v.last.pudding ? ` · Pudding: ` + v.order.map(id => `${ctx.nameOf(id)} ${v.last.pudding[id] >= 0 ? '+' : ''}${v.last.pudding[id]}`).join(', ') : ''));
   if (v.phase === 'roundEnd') root.append(h('button', { class: 'big', onclick: () => ctx.send({ type: 'next' }) }, 'Next round'));
 
-  const face = (c, attrs) => h('button', { ...attrs, class: 'sg-card' + (attrs.class || '') }, h('span', { class: 'sg-pic' }, INFO[c][0]), h('b', null, INFO[c][1]), h('small', null, INFO[c][2]));
+  const face = (c, attrs) => h('button', { ...attrs, class: 'sg-card' + (attrs.class || '') }, h('span', { class: 'sg-pic' }, SUSHI[c][0]), h('b', null, SUSHI[c][1]), h('small', null, SUSHI[c][2]));
   if (v.phase === 'pick' && v.hand) {
     const waiting = !!v.myPick;
     root.append(h('h3', null, waiting ? `Waiting for ${v.order.length - v.picked.length} more…` : `Your hand: pick ${canTwo ? 'one, or two with chopsticks' : 'one card'}`));
@@ -29,6 +29,6 @@ GameUI['sushi-go'] = (v, ctx) => {
 
   root.append(v.order.map(id => h('div', { class: 'sg-seat' },
     h('b', null, `${ctx.nameOf(id)}${id === ctx.me ? ' (you)' : ''} · ${v.score[id]} pts · ${v.pudding[id]} 🍮`, v.phase === 'pick' && v.picked.includes(id) ? ' · picked' : ''),
-    h('div', { class: 'sg-plate' }, v.table[id].length ? v.table[id].map(c => h('span', { title: INFO[c][1] }, INFO[c][0], c.startsWith('maki') ? h('sup', null, c[4]) : null)) : h('small', { class: 'muted' }, 'empty plate')))).reduce((box, el) => (box.append(el), box), h('div')));
+    h('div', { class: 'sg-plate' }, v.table[id].length ? v.table[id].map(c => h('span', { title: SUSHI[c][1] }, SUSHI[c][0], c.startsWith('maki') ? h('sup', null, c[4]) : null)) : h('small', { class: 'muted' }, 'empty plate')))).reduce((box, el) => (box.append(el), box), h('div')));
   return root;
 };

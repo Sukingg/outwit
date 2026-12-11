@@ -647,6 +647,14 @@ async function e2e() {
   assert.ok((await adm()).rooms.some(x => x.code === ac), 'a wrong password deletes nothing');
   assert.ok(!(await adm({ remove: ac })).rooms.some(x => x.code === ac));
   assert.equal((await post({ op: 'state', code: ac, playerId: a1 })).status, 404);
+  // the cards page: every game is covered, and only the admin gets it
+  assert.equal((await post({ op: 'admin', key: 'wrong', gallery: true })).status, 403);
+  const shown = (await adm({ gallery: true })).gallery;
+  assert.equal(shown.length, require('../games').list.length);
+  const items = (id, i = 0) => shown.find(g => g.id === id).groups[i].items;
+  assert.equal(items('dixit', 0).length + items('dixit', 1).length, 126);
+  assert.deepEqual([0, 1, 2].map(i => items('splendor', i).length), [40, 30, 20]);
+  assert.equal(items('scout').length, 45);
   delete process.env.ADMIN_KEY;
   // presence: frequent polls don't each write, and a quiet player still counts as here
   const st2 = require('../lib/store').getStore(), realTouch = st2.touch;
