@@ -11,24 +11,31 @@ function table(head, rows, wrapLast) {
   const box = el('div', null, 'scroll'); box.append(t); return box;
 }
 
+// One entry per name, whatever device it was used on. Visitors who never gave a name are left out.
+function logins(devices) {
+  const byName = new Map();
+  for (const d of devices) { // newest first, so the first spelling and time seen are the latest
+    if (!d.names.length) continue;
+    const key = d.names[0].toLowerCase();
+    const p = byName.get(key) || { name: d.names[0], types: new Set(), devices: 0, first: d.first, last: d.last, here: false };
+    p.devices++; p.types.add(d.type); p.first = Math.min(p.first, d.first); p.last = Math.max(p.last, d.last);
+    p.here = p.here || d.id === store.get('device');
+    byName.set(key, p);
+  }
+  return [...byName.values()].sort((a, b) => b.last - a.last);
+}
+
 function show(data) {
   const out = $('out'); out.innerHTML = '';
-  const today = new Date().toISOString().slice(0, 10);
-  const stats = el('div', null, 'stats');
-  const stat = (label, n) => { const s = el('div', null, 'stat'); s.append(el('b', String(n)), el('span', label, 'muted')); stats.append(s); };
-  stat('Devices', data.devices.length);
-  stat('Visits today (UTC)', (data.days.find(d => d.day === today) || { views: 0 }).views);
-  stat('Visits, last 30 days', data.days.reduce((a, d) => a + d.views, 0));
-  stat('Devices that came back', data.devices.filter(d => d.views > 1).length);
+  const people = logins(data.devices);
   const reload = el('button', 'Refresh'); reload.onclick = () => load(store.get('adminKey'));
   const lock = el('button', 'Lock'); lock.onclick = () => { store.set('adminKey', ''); location.reload(); };
-  out.append(stats, el('h2', 'Devices'),
-    data.devices.length ? table(['Name used', 'Device', 'Visits', 'Hosted', 'Joined', 'First seen', 'Last seen'], data.devices.map(d => [
-      (d.names.join(', ') || '(no name yet)') + (d.id === store.get('device') ? '  ← this device' : ''), d.type, String(d.views), String(d.hosted), String(d.joined), when(d.first), when(d.last)])) : el('p', 'No visits recorded yet.', 'muted'),
-    el('h2', 'Visits per day'), table(['Day (UTC)', 'Visits'], data.days.map(d => [d.day, String(d.views)])),
+  out.append(el('h2', `Unique logins: ${people.length}`),
+    people.length ? table(['Name', 'Devices', 'First seen', 'Last seen'], people.map(p => [
+      p.name + (p.here ? '  ← you' : ''), (p.devices > 1 ? `${p.devices}: ` : '') + [...p.types].join(', '), when(p.first), when(p.last)])) : el('p', 'Nobody has played yet.', 'muted'),
+    el('p', 'Each name is listed once, however many devices or visits it has. Two people using the same name show as one.', 'muted'),
     el('h2', 'Game suggestions'),
     data.suggestions.length ? table(['When', 'Name', 'Suggestion'], data.suggestions.map(s => [when(s.at), s.name || 'anonymous', s.text]), true) : el('p', 'None yet.', 'muted'),
-    el('p', 'A visit is counted at most once every 30 minutes per device. A device is one browser, so a private window or cleared data counts as a new one.', 'muted'),
     reload, document.createTextNode(' '), lock);
   out.hidden = false; $('login').hidden = true;
 }
