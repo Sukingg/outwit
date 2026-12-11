@@ -11,15 +11,16 @@ function test(name, fn) { try { fn(); passed++; console.log('✓', name); } catc
 // Every successful move in every test below must come from someone the "Your turn" bar was pointing at,
 // and a game that still needs a move must be waiting on someone.
 const { turns, turnFor } = require('../lib/turns');
-const BETWEEN = { 'lowest-unique': ['result'], 'memory-poker': ['memorize', 'result'], 'sniper-holdem': ['result'], 'hit-stay': ['result'], 'word-clue': ['turnEnd', 'aiClue'], 'color-link': ['roundEnd'], 'code-names': ['teams'], 'sushi-go': ['roundEnd'], scout: ['roundEnd'], dixit: ['reveal'] };
-const ANYONE = ['next', 'skipMemo', 'seat', 'begin'];
+const BETWEEN = { 'lowest-unique': ['result'], 'memory-poker': ['memorize', 'result'], 'sniper-holdem': ['result'], 'hit-stay': ['result'], 'word-clue': ['turnEnd', 'aiClue'], 'color-link': ['roundEnd'], 'code-names': ['teams'], 'sushi-go': ['roundEnd'], bananagrams: ['play'], scout: ['roundEnd'], dixit: ['reveal'] };
+const ANYONE = ['next', 'skipMemo', 'seat', 'begin', 'peel', 'dump']; // Bananagrams is played by everyone at once, all the time
 const seen = new Set();
 for (const def of require('../games').list) {
   const real = def.Class.prototype.action;
   def.Class.prototype.action = function (id, data) {
     const waiting = turns(def.id, this);
     const out = real.call(this, id, data);
-    if (!ANYONE.includes(data.type)) { assert.ok(waiting.includes(id), `${def.id}: ${data.type} by someone not shown as up`); seen.add(def.id); }
+    if (!ANYONE.includes(data.type)) assert.ok(waiting.includes(id), `${def.id}: ${data.type} by someone not shown as up`);
+    seen.add(def.id);
     if (this.phase !== 'over' && !(BETWEEN[def.id] || []).includes(this.phase)) assert.ok(turns(def.id, this).length, `${def.id}: nobody up in ${this.phase}`);
     return out;
   };
@@ -218,6 +219,15 @@ test('Equation Traffic Light: validation, feedback, win', () => {
   assert.throws(() => h.action('a', { type: 'guess', eq: '123' }), /exactly 8/);
   h.action('a', { type: 'guess', eq: '++==1234' }); h.action('b', { type: 'guess', eq: '12+35=48' });
   assert.equal(h.round, 2); assert.equal(h.guesses.a[0].eq, '++==1234');
+  // Hard: guesses have to make sense too, and a refused guess changes nothing
+  const hard = E.create(players(2), { option: 'hard' });
+  hard.action('a', { type: 'secret', eq: '12+35=47' }); hard.action('b', { type: 'secret', eq: '2^0+9=10' });
+  assert.equal(hard.view('a').hard, true); assert.equal(E.create(players(2), fakeApi).view('a').hard, false);
+  assert.throws(() => hard.action('a', { type: 'guess', eq: '++==1234' }), /exactly one =|left side/);
+  assert.throws(() => hard.action('a', { type: 'guess', eq: '12+35=48' }), /add up/);
+  assert.equal(hard.pending.a, undefined);
+  hard.action('a', { type: 'guess', eq: '3*4+5=17' }); hard.action('b', { type: 'guess', eq: '12+35=47' });
+  assert.deepEqual(hard.result.winners, ['b']);
 });
 
 test('Color Link: path checking and challenge flow', () => {
@@ -478,6 +488,67 @@ test('Scout: sets and runs, scouting, random games', () => {
   g.action('b', { type: 'show', from: 0, count: 2 });
   assert.equal(g.taken.b, 2); assert.equal(g.owner, 'b');
   assert.equal(g.view('c').hand.length, 12); assert.equal(g.view('watcher').hand, null);
+});
+
+test('Bananagrams: tiles, peeling, swapping and the finish', () => {
+  const BG = G('bananagrams'), { _check: check } = BG;
+  // the bag
+  const full = BG.create(players(2), fakeApi), quick = BG.create(players(2), { option: 'quick' });
+  assert.equal(full.pool.length + 2 * full.start, 144);
+  assert.equal(quick.pool.length + 2 * quick.start, 65);
+  for (const [n, start] of [[2, 21], [4, 21], [5, 15], [6, 15], [7, 11], [8, 11]]) {
+    const g = BG.create(players(n), fakeApi);
+    assert.equal(g.hand.a.length, start); assert.equal(g.pool.length + n * start, 144);
+  }
+  // what a phone may see: its own tiles, only counts for the rest
+  const v = full.view('a');
+  assert.equal(v.hand.length, 21); assert.deepEqual(v.tiles, [{ id: 'a', n: 21 }, { id: 'b', n: 21 }]);
+  assert.ok(!JSON.stringify(v).includes(JSON.stringify(full.hand.b)) && !('pool' in v && Array.isArray(v.pool)), 'no other tiles');
+  assert.equal(full.view('zz').hand, null);
+  // layouts
+  const across = (word, r = 0, c = 0) => [...word].map((l, i) => [r, c + i, l]);
+  assert.deepEqual(check([...'CAT'], across('CAT')), ['CAT']);
+  assert.throws(() => check([...'CATS'], [...across('CAT'), [1, 2, 'S']]), /Not a word: TS/);
+  assert.deepEqual(check([...'CATS'], [...across('CATS')]), ['CATS']);
+  assert.throws(() => check([...'CAT'], across('CAX')), /don’t hold/);
+  assert.throws(() => check([...'CAT'], across('CA')), /1 tile to place/);
+  assert.throws(() => check([...'CAT'], [[0, 0, 'C'], [0, 1, 'A'], [3, 3, 'T']]), /join up/);
+  assert.throws(() => check([...'CAZ'], across('CAZ')), /Not a word: CAZ/);
+  assert.throws(() => check([...'CAT'], [[0, 0, 'C'], [0, 0, 'A'], [0, 1, 'T']]), /isn’t valid/);
+  assert.throws(() => check([...'CAT'], [[0, 0, 'c'], [0, 1, 'A'], [0, 2, 'T']]), /isn’t valid/);
+  assert.throws(() => check([...'CAT'], [[0, -1, 'C'], [0, 1, 'A'], [0, 2, 'T']]), /isn’t valid/);
+  // words must be valid both ways
+  assert.deepEqual(check([...'BANANATE'], [...across('BANANA', 2, 0), [0, 2, 'T'], [1, 2, 'E']]).sort(), ['BANANA', 'TEN']);
+  // peeling: a wrong board changes nothing; a right one gives everybody a tile
+  const g = BG.create(players(3), fakeApi);
+  g.hand.a = [...'CAT'].sort(); const before = JSON.stringify(g.hand), pool = g.pool.length;
+  assert.throws(() => g.action('a', { type: 'peel', grid: across('CAX') }));
+  assert.equal(JSON.stringify(g.hand), before);
+  g.action('a', { type: 'peel', grid: across('CAT') });
+  assert.equal(g.pool.length, pool - 3); assert.deepEqual(g.view('a').tiles.map(t => t.n), [4, 22, 22]);
+  assert.deepEqual(g.last, { by: 'a', kind: 'peel', n: 1 });
+  // swapping: one tile back, three out, never the same one straight away
+  const d = BG.create(players(2), fakeApi); d.hand.a = [...'QABCDEF'].sort(); const p0 = d.pool.length;
+  assert.throws(() => d.action('a', { type: 'dump', letter: 'Z' }), /don’t hold/);
+  d.action('a', { type: 'dump', letter: 'Q' });
+  assert.equal(d.hand.a.length, 9); assert.equal(d.pool.length, p0 - 2);
+  assert.equal(d.hand.a.filter(l => l === 'Q').length, 0);
+  d.pool.length = 2; assert.throws(() => d.action('a', { type: 'dump', letter: 'A' }), /Fewer than 3/);
+  // the finish: with fewer tiles in the bag than players, the next complete board wins
+  const f = BG.create(players(3), fakeApi); f.pool.length = 2; f.hand.b = [...'DOG'].sort();
+  assert.equal(f.view('a').finale, true);
+  f.action('b', { type: 'peel', grid: across('DOG') });
+  assert.equal(f.phase, 'over'); assert.deepEqual(f.winners, ['b']); assert.equal(f.view('c').layout.length, 3);
+  assert.throws(() => f.action('a', { type: 'peel', grid: across('CAT') }), /over/);
+  // a random game of dumping and peeling never loses or invents a tile
+  for (let t = 0; t < 30; t++) {
+    const n = 2 + (t % 7), x = BG.create(players(n), fakeApi), total = () => x.pool.length + x.order.reduce((s, id) => s + x.hand[id].length, 0);
+    for (let i = 0; i < 40 && x.phase === 'play'; i++) {
+      const id = pickR(x.order);
+      try { x.action(id, { type: 'dump', letter: pickR(x.hand[id]) }); } catch {}
+      assert.equal(total(), 144);
+    }
+  }
 });
 
 test('Dixit: scoring, hidden owners, random games', () => {

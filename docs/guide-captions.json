@@ -55,6 +55,10 @@
     "Check your hand. You may flip all of it once.",
     "Show something stronger, or scout a card from the table."
   ],
+  "bananagrams": [
+    "Tap a tile, then a square, to build your own crossword.",
+    "Every word must be real. Place all your tiles, then Peel."
+  ],
   "dixit": [
     "The storyteller picks a card and gives a clue.",
     "After the vote you see whose card was whose."

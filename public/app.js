@@ -115,7 +115,7 @@ applyStyle();
 
 // ---- the winner moment, shown once when a game finishes
 const TITLES = { 'lowest-unique': 'The Lone Wolf', 'memory-poker': 'Elephant Memory', 'sniper-holdem': 'Dead-Eye', 'hit-stay': 'Nerves of Steel', 'wall-go': 'Land Baron', 'word-clue': 'Mind Reader',
-  'equation-light': 'Human Calculator', 'color-link': 'Knot Master', 'secret-hitler': 'Master of Intrigue', avalon: 'Legend of the Table', 'code-names': 'Top Secret', 'sushi-go': 'Sushi Chef', splendor: 'Gem Tycoon', scout: 'Ringmaster', dixit: 'Dream Weaver' };
+  'equation-light': 'Human Calculator', 'color-link': 'Knot Master', 'secret-hitler': 'Master of Intrigue', avalon: 'Legend of the Table', 'code-names': 'Top Secret', 'sushi-go': 'Sushi Chef', splendor: 'Gem Tycoon', scout: 'Ringmaster', dixit: 'Dream Weaver', bananagrams: 'Word Wizard' };
 function confetti(box) {
   for (let i = 0; i < 90; i++) {
     const bit = h('i', { class: 'confetti' });
@@ -362,7 +362,7 @@ function showRules(def) {
 
 const CATEGORIES = [
   ['Hidden roles', ['secret-hitler', 'avalon']],
-  ['Words & pictures', ['dixit', 'code-names', 'word-clue']],
+  ['Words & pictures', ['dixit', 'code-names', 'word-clue', 'bananagrams']],
   ['Cards & bluffing', ['lowest-unique', 'memory-poker', 'sniper-holdem', 'hit-stay', 'sushi-go', 'scout']],
   ['Strategy & puzzles', ['splendor', 'wall-go', 'equation-light', 'color-link']],
 ];
@@ -516,6 +516,8 @@ if (Date.now() - Number(LS.get('visited') || 0) > 30 * 60 * 1000) {
   LS.set('visited', String(Date.now()));
   api({ op: 'visit', device: myDevice(), name: myName() }).catch(() => {});
 }
+// a rejoin can finish before the last game script has loaded; draw again once everything has
+addEventListener('load', () => { if (S.state) render(); });
 fetch('/api/room?op=catalog').then(r => r.json()).then(c => { S.catalog = c.games || []; render(); });
 (() => {
   const m = location.pathname.match(/^\/room\/([A-Za-z]{4})/);

@@ -564,3 +564,27 @@ button.sc-slot { width: 30px; height: 68px; min-height: 0; padding: 0; border-ra
 img.dx-big { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto 12px; border-radius: 12px; }
 .art-dixit { background: linear-gradient(135deg, #6d5dfc, #ff8fb1 60%, #ffd36e); }
 .art-dixit::after { content: '☾'; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 26px; }
+
+/* Bananagrams */
+.art-bananagrams { background: linear-gradient(135deg, #ffe066, #ffb703); }
+.art-bananagrams::after { content: '🍌'; font-size: 22px; }
+.bg-status { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.bg-final { font-weight: 700; color: var(--gold); }
+.bg-counts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.bg-count { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: 99px; background: var(--line); font-size: 13px; }
+.bg-count.me { font-weight: 700; } .bg-count b { font-variant-numeric: tabular-nums; }
+.bg-board { overflow: auto; max-height: 52vh; border-radius: 14px; border: 1px solid var(--line); background: #0000000d; touch-action: pan-x pan-y; overscroll-behavior: contain; }
+.bg-board.still { max-height: none; padding: 10px; display: flex; justify-content: center; }
+.bg-grid { display: grid; gap: 2px; padding: 4px; width: max-content; }
+.bg-grid.small { padding: 0; }
+button.bg-cell { min-height: 0; padding: 0; border: 0; border-radius: 6px; background: #ffffff1f; box-shadow: none; }
+button.bg-cell.open { background: #ffffff40; }
+.bg-tile { display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: #ffe27a; color: #3b2d00; font: 800 19px/1 Outfit, system-ui, sans-serif; border: 0; box-shadow: 0 2px 0 #c99a00, 0 3px 5px #0003; padding: 0; min-height: 0; min-width: 0; user-select: none; }
+.bg-grid .bg-tile, .bg-rack .bg-tile { width: 100%; height: 100%; }
+.bg-rack .bg-tile { width: 42px; height: 46px; font-size: 22px; }
+.bg-tile.on { outline: 3px solid var(--gold); outline-offset: 1px; transform: translateY(-2px); }
+.bg-tile.fresh { background: #fff2a8; box-shadow: 0 0 0 3px #fff6, 0 2px 0 #c99a00; }
+.bg-grid.small .bg-tile { font-size: 15px; }
+.bg-rack { display: flex; flex-wrap: wrap; gap: 6px; min-height: 52px; padding: 8px; border-radius: 14px; background: var(--line); align-items: center; }
+.bg-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.bg-actions .row { display: flex; gap: 8px; } .bg-actions .row button { flex: 1; }

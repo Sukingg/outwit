@@ -17,6 +17,7 @@ const gem = (g, n) => h('span', 'gem ' + g, String(n));
 const costs = cost => h('span', 'sp-cost', Object.entries(cost).map(([g, n]) => gem(g, n)));
 
 const DRAW = {
+  tiles: items => h('div', 'row', items.map(t => times(h('div', 'bg-tile', t.letter), t.count))),
   ncard: items => h('div', 'row', items.map(c => h('div', 'ncard', String(c.n)))),
   pcard: items => h('div', 'row', items.map(c => times(pcard(c.r), c.count))),
   suits: suits => suits.map(cards => h('div', 'row', cards.map(c => pcard(c.r, c.s)))),

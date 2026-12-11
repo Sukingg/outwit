@@ -55,7 +55,7 @@ const GUIDES = {
   'equation-light': [
     ['The goal', '<p>Crack your opponent’s secret equation before they crack yours. 2 players.</p>'],
     ['Write your secret', '<p>Exactly <b>8 characters</b> that add up, like <b>12+35=47</b>. Use digits, + − × ÷ ^, one =, and a single number after it.</p><p>^ is worked out first, then × ÷, then + −. No leading zeros.</p>', 1],
-    ['Guess together', '<p>Each round you both guess at the same time, then tap <b>Enter</b>. A guess can be any 8 characters; it doesn’t have to add up.</p>'],
+    ['Guess together', '<p>Each round you both guess at the same time, then tap <b>Enter</b>. On <b>Simple</b> a guess can be any 8 characters; it doesn’t have to add up. On <b>Hard</b> (the host picks before starting) it must be a true equation.</p>'],
     ['Read the lights', '<p>🟩 right character, right spot<br>🟨 in the equation, wrong spot<br>🟥 not in it, or no more copies of it</p><p>The keypad remembers what you’ve learned.</p>', 2],
     ['Winning', '<p>First to crack it wins. Both in the same round, or nobody after 12 rounds, is a draw.</p><p class="tip"><b>Tip:</b> early on, guess eight different characters to learn as much as possible.</p>'],
   ],
@@ -115,6 +115,14 @@ const GUIDES = {
     ['What beats what', '<p>More cards wins. Same number of cards: a set beats a run. Same type: the higher lowest number wins.</p>'],
     ['Or scout', '<p>Take a card from either end of the table set, flip it if you like, and slot it anywhere in your hand. Its owner gets 1 point.</p><p>Once a round you may <b>Scout &amp; Show</b> in one turn.</p>', 2],
     ['Round end', '<p>It ends when someone empties their hand, or everyone else scouts and play returns to the set’s owner. Lose 1 point per card still in hand (that owner doesn’t).</p><p>Play one round per player.</p>'],
+  ],
+  bananagrams: [
+    ['The goal', '<p>A word race. Build your own crossword from letter tiles, and be the first to use <b>every tile</b> once the bag runs low.</p><p>There are no turns: everyone builds at the same time.</p>'],
+    ['Build your board', '<p>Tap one of your tiles, then tap a square to place it. Tap a placed tile to move it, or send it back to your tiles. Your board is private to you.</p>', 1],
+    ['Make real words', '<p>Every run of letters, across and down, must be a word, and all your tiles must <b>join up in one piece</b>.</p>', 2],
+    ['Peel', '<p>When every tile is on the board, tap <b>Peel</b>. If your words are valid, <b>everyone takes one new tile</b>. If not, you’re told which word is wrong.</p>'],
+    ['Dump', '<p>Stuck with an awkward letter? Tap it, then <b>Swap</b>: it goes back in the bag and you take three new tiles.</p>'],
+    ['Winning', '<p>When the bag has fewer tiles than there are players, nobody can peel. The first to use every tile (<b>Bananas!</b>) wins.</p><p class="tip"><b>Tip:</b> rebuild freely. The best boards are often reshuffled several times.</p>'],
   ],
   dixit: [
     ['The goal', '<p>First to <b>30 points</b>. Give clues that <b>some</b> people understand, but not everyone.</p>'],

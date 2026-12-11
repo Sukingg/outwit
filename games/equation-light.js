@@ -65,19 +65,24 @@ module.exports = {
   id: 'equation-light', order: 6,
   name: 'Equation Traffic Light',
   minPlayers: 2, maxPlayers: 2,
+  options: { label: 'Guesses', choices: [
+    { id: 'simple', name: 'Simple', note: 'A guess can be any 8 characters' },
+    { id: 'hard', name: 'Hard', note: 'A guess must be a true equation, like a secret' },
+  ] },
   blurb: 'Write a secret equation. Crack your opponent’s first using green, yellow and red lights.',
   rules: `<p>Each player writes a secret <b>${LEN}-character equation</b>, like <code>12+35=47</code> or <code>2^0+9=10</code>.</p>
 <ul><li>Digits and <b>+ − × ÷ ^</b> on the left, exactly one <b>=</b>, and a single whole number on the right.</li>
 <li>Normal math order: ^ first, then × ÷, then + −. No leading zeros.</li></ul>
-<p>Then both players guess the other's equation <b>at the same time</b> each round. A guess can be any ${LEN} characters; it doesn't have to be a true equation. Each character lights up:</p>
+<p>Then both players guess the other's equation <b>at the same time</b> each round. On <b>Simple</b> a guess can be any ${LEN} characters and doesn't have to add up; on <b>Hard</b> (the host chooses before starting) every guess must be a true equation too. Each character lights up:</p>
 <p>🟩 <b>green</b>: right character, right spot · 🟨 <b>yellow</b>: in the equation, wrong spot · 🟥 <b>red</b>: not in the equation (or no more copies of it).</p>
 <p>First to crack the other's equation wins. Both in the same round is a draw. After ${MAX_ROUNDS} rounds with no winner, it's a draw.</p>`,
-  create(players, opts) { return new EqLight(players, opts); },
+  create(players, opts = {}) { return new EqLight(players, opts.option === 'hard'); },
   _validate: validate, _feedback: feedback,
 };
 
 class EqLight {
-  constructor(players) {
+  constructor(players, hard = false) {
+    this.hard = hard;
     this.order = players.map(p => p.id);
     this.secret = {}; this.guesses = Object.fromEntries(this.order.map(id => [id, []]));
     this.pending = {}; this.phase = 'setup'; this.round = 0; this.result = null;
@@ -94,7 +99,7 @@ class EqLight {
     if (this.phase === 'guess') {
       assert(d.type === 'guess', 'Make a guess');
       assert(!this.pending[id], 'Already guessed this round');
-      this.pending[id] = clean(d.eq);
+      this.pending[id] = this.hard ? validate(d.eq) : clean(d.eq); // on Hard a guess has to make sense, like a secret
       if (this.order.every(x => this.pending[x])) {
         const solved = [];
         for (const x of this.order) {
@@ -113,7 +118,7 @@ class EqLight {
   view(me) {
     const opp = this.opp(me);
     return {
-      phase: this.phase, round: this.round, len: LEN, maxRounds: MAX_ROUNDS,
+      phase: this.phase, hard: this.hard, round: this.round, len: LEN, maxRounds: MAX_ROUNDS,
       mySecret: this.secret[me] || null, oppReady: !!this.secret[opp],
       oppSecret: this.phase === 'over' ? this.secret[opp] : null,
       opp, myGuesses: this.guesses[me] || [], oppGuesses: this.guesses[opp] || [],

@@ -48,6 +48,7 @@ GameUI['equation-light'] = (v, ctx) => {
 
   const mine = h('div', null, h('h3', null, `Your guesses at ${ctx.nameOf(v.opp)}'s equation`),
     v.myGuesses.map(g => row(g.eq, g.fb)),
+    v.phase === 'guess' && v.hard && !v.myPending ? h('p', { class: 'muted small' }, 'Hard: your guess must be a true equation, like 12+35=47.') : null,
     v.phase === 'guess' ? (v.myPending ? h('div', null, row(v.myPending), h('p', { class: 'muted' }, `Locked in. Waiting for ${ctx.nameOf(v.opp)}…`)) : h('div', null, row(L.buf), keypad)) : null,
     v.oppSecret ? h('div', null, h('p', null, 'Their equation was:'), row(v.oppSecret, 'g'.repeat(v.len))) : null);
 

@@ -10,6 +10,7 @@ _Generated from the in-app rules by `npm run docs`. Edit the rules in `games/`, 
 - [Clue Me Not](#clue-me-not) (2–8 players)
 - [Equation Traffic Light](#equation-traffic-light) (2 players)
 - [Color Link](#color-link) (2 players)
+- [Bananagrams](#bananagrams) (2–8 players)
 - [Secret Hitler](#secret-hitler) (5–10 players)
 - [Avalon](#avalon) (5–10 players)
 - [Code Names](#code-names) (4–12 players)
@@ -135,7 +136,7 @@ Each player writes a secret **8-character equation**, like `12+35=47` or `2^0+9=
 - Digits and **+ − × ÷ ^** on the left, exactly one **=**, and a single whole number on the right.
 - Normal math order: ^ first, then × ÷, then + −. No leading zeros.
 
-Then both players guess the other's equation **at the same time** each round. A guess can be any 8 characters; it doesn't have to be a true equation. Each character lights up:
+Then both players guess the other's equation **at the same time** each round. On **Simple** a guess can be any 8 characters and doesn't have to add up; on **Hard** (the host chooses before starting) every guess must be a true equation too. Each character lights up:
 
 🟩 **green**: right character, right spot · 🟨 **yellow**: in the equation, wrong spot · 🟥 **red**: not in the equation (or no more copies of it).
 
@@ -159,6 +160,23 @@ When challenged, the opponent has **3 minutes** to draw all the links. If they d
 So place pairs that still work, but leave your opponent nowhere safe to go. If there's no room left for a pair, you must challenge. First to **2 rounds** wins.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/color-link-1.jpg" width="300" alt="Color Link: Add a pair of dots, or challenge that the links can’t all be drawn."><br><sub>Add a pair of dots, or challenge that the links can’t all be drawn.</sub></td><td width="320" valign="top"><img src="../public/guide/color-link-2.jpg" width="300" alt="Color Link: When challenged, draw every link to prove it can be done."><br><sub>When challenged, draw every link to prove it can be done.</sub></td></tr></table>
+
+## Bananagrams
+
+*2–8 players.* A word race. Build your own crossword from letter tiles, and grab a new tile whenever someone finishes.
+
+Everyone builds their **own crossword** from the same bag of letter tiles. Nobody waits for a turn: it's a race.
+
+- Everyone starts with the same number of tiles (21 for up to 4 players, 15 for 5–6, 11 for 7–8).
+- Place your tiles on your board so they **all join up** and every run of letters, across and down, is a real word.
+- When all your tiles are used, tap **Peel**. If your board is right, **everyone takes one more tile** from the bag, and you all keep building. If a word isn't valid, you're told which one.
+- Stuck with a hard letter? **Dump** it: put one tile back and take three. Rearranging your board is always allowed.
+
+**Winning:** once the bag has fewer tiles than there are players, nobody can peel any more. The first player to use **every tile** in a valid board wins.
+
+Words are checked against the ENABLE word list (public domain). Proper names and abbreviations aren't words.
+
+<table><tr><td width="320" valign="top"><img src="../public/guide/bananagrams-1.jpg" width="300" alt="Bananagrams: Tap a tile, then a square, to build your own crossword."><br><sub>Tap a tile, then a square, to build your own crossword.</sub></td><td width="320" valign="top"><img src="../public/guide/bananagrams-2.jpg" width="300" alt="Bananagrams: Every word must be real. Place all your tiles, then Peel."><br><sub>Every word must be real. Place all your tiles, then Peel.</sub></td></tr></table>
 
 ## Secret Hitler
 

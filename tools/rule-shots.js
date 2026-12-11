@@ -135,6 +135,15 @@ const SCENES = {
     g.action(g.turn, { type: 'show', from: 0, count: 1 });
     return [first, shot('Show something stronger, or scout a card from the table.', g, g.turn)];
   },
+  bananagrams() {
+    const g = make('bananagrams', 3);
+    g.hand.a = 'ABDENNORSTA'.split('').concat('A').sort(); // a hand to build BANANAS and TEN from
+    const first = shot('Tap a tile, then a square, to build your own crossword.', g, 'a');
+    const grid = {}; // BANANAS across, TEN down through its first N; R, D and O still to place
+    [...'BANANAS'].forEach((l, i) => { grid['5,' + (3 + i)] = l; });
+    grid['3,5'] = 'T'; grid['4,5'] = 'E';
+    return [first, shot('Every word must be real. Place all your tiles, then Peel.', g, 'a', { grid, sel: { rack: 'R' }, sx: 30, sy: 40 })];
+  },
   dixit() {
     const g = make('dixit', 4);
     const first = shot('The storyteller picks a card and gives a clue.', g, 'a');
