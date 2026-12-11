@@ -48,6 +48,7 @@ api/room.js, api/qr.js   Vercel functions (thin wrappers over lib/)
 lib/hub.js           rooms: create/join/poll/actions, locking, (de)serialising game state
 lib/store.js         room storage: memory locally, Upstash Redis when configured
 lib/judge.js         Clue Me Not scoring (word vectors in lib/data/)
+lib/clues.js         Clue Me Not: the computer’s hand-written clues
 games/*.js           one module per game: rules + server-side state (hidden info never leaves the server)
 public/app.js        lobby, rooms, polling, QR join, shared UI helpers
 public/games/*.js    one renderer per game

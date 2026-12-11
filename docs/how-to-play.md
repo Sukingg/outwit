@@ -115,14 +115,14 @@ Everyone gets an **envelope of 5 words** and secretly picks one as their **Hidde
 Players take turns as the **clue-giver**:
 
 - **Give clues** (2 minutes): up to 10 single words, one at a time. Any word is allowed, even a synonym. Each clue is scored for how close its meaning is to your word, and **everyone sees every clue and its score**. A clue at **90% or more** ends the clue phase at once.
-- If no clue reaches 90% after 10 clues, 2 minutes, or when you stop early, **the computer adds its own strong clue**, which often gives the word away.
+- If no clue reaches 90% after 10 clues, 2 minutes, or when you stop early, **the computer adds its own strong clue** (95% or more), which often gives the word away.
 - **Guess** (2 minutes): everyone else makes one guess. Guesses are revealed together.
 
 Refused clues don't count: your word, its forms or derived words, and repeats.
 
 **Scoring:** each player who guesses right scores **+1** and the word ends. If nobody does, the clue-giver scores **+1** and gets a second attempt (earlier clues stay on the board); nobody again gives **+2** more. **Round 2 doubles** all points.
 
-Scores come from ConceptNet Numberbatch word vectors (CC BY-SA 4.0). Guesses ignore capitals and plurals; a synonym is still wrong.
+Scores come from ConceptNet Numberbatch word vectors (CC BY-SA 4.0), plus a hand-written list of give-away words that score 96% or more. Guesses ignore capitals and plurals; a synonym is still wrong.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/word-clue-1.jpg" width="300" alt="Clue Me Not: Pick the secret word you will give clues for."><br><sub>Pick the secret word you will give clues for.</sub></td><td width="320" valign="top"><img src="../public/guide/word-clue-2.jpg" width="300" alt="Clue Me Not: Everyone sees each clue and how close it is."><br><sub>Everyone sees each clue and how close it is.</sub></td></tr></table>
 

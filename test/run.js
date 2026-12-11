@@ -364,6 +364,18 @@ test('Code Names: teams, hidden key, clues and the assassin', () => {
 });
 
 const judgeTest = (async () => {
+  // the computer's clue: every hidden word has give-aways that are legal clues and score 95% or more
+  const J2 = require('../lib/judge'), WC = require('../games/word-clue');
+  for (const word of WC._data.WORDS) {
+    const inst = Object.assign(Object.create(WC.Class.prototype), { word, clues: [] }), used = [];
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const c = await J2.aiClue(word, used);
+      inst.checkClue(c.clue);
+      assert.ok(c.score >= 95, `${word}: ${c.clue} ${c.score}`);
+      assert.equal((await J2.judgeClue(word, c.clue)).score, c.score, 'a player saying it scores the same');
+      used.push(c.clue); inst.clues.push({ text: c.clue });
+    }
+  }
   const J = require('../lib/judge');
   const score = async (w, c) => (await J.judgeClue(w, c)).score;
   assert.ok(await score('ocean', 'sea') >= 95); assert.ok(await score('doctor', 'physician') >= 95);

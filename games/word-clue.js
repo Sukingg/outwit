@@ -31,11 +31,11 @@ module.exports = {
   rules: `<p>Everyone gets an <b>envelope of ${ENVELOPE} words</b> and secretly picks one as their <b>Hidden Word</b> (round 2 uses another word from the same envelope).</p>
 <p>Players take turns as the <b>clue-giver</b>:</p>
 <ol><li><b>Give clues</b> (2 minutes): up to ${MAX_CLUES} single words, one at a time. Any word is allowed, even a synonym. Each clue is scored for how close its meaning is to your word, and <b>everyone sees every clue and its score</b>. A clue at <b>${THRESHOLD}% or more</b> ends the clue phase at once.</li>
-<li>If no clue reaches ${THRESHOLD}% after ${MAX_CLUES} clues, 2 minutes, or when you stop early, <b>the computer adds its own strong clue</b>, which often gives the word away.</li>
+<li>If no clue reaches ${THRESHOLD}% after ${MAX_CLUES} clues, 2 minutes, or when you stop early, <b>the computer adds its own strong clue</b> (95% or more), which often gives the word away.</li>
 <li><b>Guess</b> (2 minutes): everyone else makes one guess. Guesses are revealed together.</li></ol>
 <p>Refused clues don't count: your word, its forms or derived words, and repeats.</p>
 <p><b>Scoring:</b> each player who guesses right scores <b>+1</b> and the word ends. If nobody does, the clue-giver scores <b>+1</b> and gets a second attempt (earlier clues stay on the board); nobody again gives <b>+2</b> more. <b>Round 2 doubles</b> all points.</p>
-<p class="muted">Scores come from ConceptNet Numberbatch word vectors (CC BY-SA 4.0). Guesses ignore capitals and plurals; a synonym is still wrong.</p>`,
+<p class="muted">Scores come from ConceptNet Numberbatch word vectors (CC BY-SA 4.0), plus a hand-written list of give-away words that score 96% or more. Guesses ignore capitals and plurals; a synonym is still wrong.</p>`,
   create(players, opts) { return new WordClue(players, opts); },
 
   // Server-side async steps (AI calls) run before an action. Never trusts client-sent scores.
