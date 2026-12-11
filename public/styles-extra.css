@@ -23,11 +23,6 @@ button.face small { font-size: 11px; font-weight: 600; line-height: 1.2; }
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 button.sw { width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid rgb(0 0 0 / .25); }
 button.sw.on { outline: 3px solid var(--text); outline-offset: 2px; }
-.roster { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 12px; }
-.roster .who { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
-.roster .who.me { border-color: var(--gold); }
-.roster .who.off { opacity: .45; }
-.roster .avatar { width: 32px; height: 32px; border-width: 2px; }
 .chip .avatar { width: 32px; height: 32px; border-width: 2px; }
 
 /* winner moment */
@@ -140,12 +135,12 @@ button.guide-x { min-height: 0; padding: 4px 8px; font-size: 18px; color: var(--
 .modal .guide-foot .row { margin-top: 0; flex-wrap: nowrap; }
 
 /* whose move it is, pinned under the header */
-.turnbar { position: sticky; top: calc(var(--top, 64px) + 6px); z-index: 15; display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 14px; border-radius: 10px; text-align: center; font-size: 14px; font-weight: 600; background: light-dark(#fff, #262046); color: var(--muted); border-left: 4px solid var(--line); box-shadow: 0 3px 10px rgb(0 0 0 / .12); pointer-events: none; }
-.turnbar.mine { color: var(--text); border-left-color: var(--gold); background: color-mix(in srgb, var(--gold) 16%, light-dark(#fff, #262046)); }
-.turnbar.mine b::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--gold); }
-.turnbar small { font-weight: 500; font-size: 13px; opacity: .75; }
+.turnbar { position: sticky; top: calc(var(--top, 64px) + 6px); z-index: 15; margin: 0 0 10px; padding: 11px 16px; border-radius: 14px; font-size: 15px; background: light-dark(#fff, #262046); color: var(--text); border: 1px solid var(--line); box-shadow: 0 4px 14px rgb(0 0 0 / .14); pointer-events: none; }
+.turnbar b { font-weight: 700; }
+.turnbar small { display: block; font-size: 12px; font-weight: 600; opacity: .85; }
+.turnbar.mine { background: linear-gradient(100deg, #d6336c, #e8590c); color: #fff; border-color: transparent; }
 .turnbar.arrived { animation: arrive .6s ease-out; }
-@keyframes arrive { 0% { transform: scale(.92); } 55% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes arrive { 0% { transform: scale(.94); } 55% { transform: scale(1.03); } 100% { transform: scale(1); } }
 
 /* comfortable tap targets: at least 44px */
 button, button.link, .code-pill button, button.tiny, button.face-tab, button.guide-x { min-height: 44px; }
@@ -160,3 +155,20 @@ button.start-how { display: block; padding: 0; text-align: left; text-decoration
 .guide-bar button.on::before { background: var(--gold); }
 html[data-look=sticker] .guide-bar button { border: 0; box-shadow: none; }
 .dx-card button.dx-zoom { width: 44px; height: 44px; min-height: 44px; }
+
+/* one-row game header */
+.game-head { flex-wrap: nowrap; justify-content: flex-start; gap: 10px; margin-bottom: 6px; padding: 6px 6px 6px 10px; }
+.game-head .tile-art { width: 32px; height: 32px; border-radius: 9px; flex: none; }
+.game-head h2 { flex: 1; min-width: 0; font-size: 17px; line-height: 1.2; }
+.game-head button.head-btn { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 19px; }
+.menu-list { display: grid; gap: 10px; }
+
+/* who is playing, and whose move it is */
+.roster { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 6px; padding: 6px 4px; }
+.roster .who { position: relative; flex: 1 0 66px; max-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 4px; border-radius: 14px; background: var(--panel); border: 2px solid transparent; font-size: 12px; font-weight: 600; }
+.roster .who > span:not(.avatar) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roster .avatar { width: 32px; height: 32px; border-width: 2px; }
+.roster .who.me > span:not(.avatar) { text-decoration: underline; text-underline-offset: 2px; }
+.roster .who.up { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent); }
+.roster .who.idle, .roster .who.off { opacity: .5; }
+.roster .tick { position: absolute; top: 2px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: #1f8a55; color: #fff; font-size: 11px; font-style: normal; line-height: 18px; text-align: center; }

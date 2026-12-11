@@ -218,34 +218,72 @@ function renderInner() {
   const ctx = { me: st.you, room: r, nameOf, lookOf, send: act, isHost, local: (S.local[st.game.id] ||= {}), rerender: render };
   const wrap = h('div', { class: 'game' },
     h('div', { class: 'game-head' },
-      h('div', { class: 'row', style: { gap: '12px' } }, h('div', { class: 'tile-art art-' + def.id }), h('h2', null, def.name)),
-      h('div', { class: 'row' },
-        h('button', { class: 'link', onclick: () => showRules(def) }, 'How to play'),
-        isHost ? h('button', { class: 'ghost', onclick: () => confirmDialog('Restart this game?', 'A fresh game starts for everyone here and the current scores are lost.', 'Restart', () => sendRaw({ type: 'restart' })) }, 'Restart') : null,
-        isHost ? h('button', { class: 'ghost', onclick: () => confirmDialog('End this game?', 'Everyone goes back to the lobby and the scores are lost.', 'End game', () => sendRaw({ type: 'end' })) }, 'End game') : null)));
-  wrap.append(h('div', { class: 'roster' }, r.players.filter(p => p.inGame).map(p => h('span', { class: 'who' + (p.id === st.you ? ' me' : '') + (p.connected ? '' : ' off') }, avatar(p.look), h('span', null, p.name)))));
-  const bar = turnBar(st.game.turn, nameOf);
-  if (bar) wrap.append(bar);
+      h('div', { class: 'tile-art art-' + def.id }), h('h2', null, def.name),
+      h('button', { class: 'ghost head-btn', 'aria-label': 'How to play', title: 'How to play', onclick: () => showRules(def) }, '?'),
+      isHost ? h('button', { class: 'ghost head-btn', 'aria-label': 'Game menu', title: 'Restart or end the game', onclick: gameMenu }, '⋯') : null));
+  const turn = st.game.turn;
+  wrap.append(playerStrip(r.players.filter(p => p.inGame), st.you, turn));
   const ui = GameUI[st.game.id];
   const v = st.game.view;
   if (v && v.error) wrap.append(h('p', { class: 'err' }, v.error));
   else if (!st.room.players.find(p => p.id === st.you).inGame) wrap.append(UI.banner('A game is in progress. You’ll join the next one.'), ui ? ui(v, ctx) : '');
   else wrap.append(ui ? ui(v, ctx) : h('p', null, 'No UI for this game.'));
+  // one message about the turn: the game's own instruction moves up into the pinned bar
+  const playing = r.players.some(p => p.id === st.you && p.inGame);
+  const bar = turnBar(turn, nameOf, playing ? wrap.querySelector('.banner') : null);
+  if (bar) wrap.querySelector('.roster').after(bar);
   app.append(wrap);
+  showWhoIsUp(wrap.querySelector('.roster'), turn);
+}
+
+function gameMenu() {
+  const ask = (title, text, ok, type) => () => { bg.remove(); confirmDialog(title, text, ok, () => sendRaw({ type })); };
+  const bg = modal(h('h3', null, 'Game menu'),
+    h('div', { class: 'menu-list' },
+      h('button', { class: 'secondary', onclick: ask('Restart this game?', 'A fresh game starts for everyone here and the current scores are lost.', 'Restart', 'restart') }, 'Restart game'),
+      h('button', { class: 'secondary', onclick: ask('End this game?', 'Everyone goes back to the lobby and the scores are lost.', 'End game', 'end') }, 'End game for everyone')),
+    h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => bg.remove() }, 'Close')));
+}
+
+// The players, with a ring on whoever is up, a tick on those who have moved and the rest faded.
+function playerStrip(players, you, turn) {
+  const up = new Set(turn && !turn.secret ? [...turn.others, ...(turn.you ? [you] : [])] : []);
+  const done = new Set(turn ? turn.done : []);
+  return h('div', { class: 'roster' }, players.map(p => {
+    const state = up.has(p.id) ? ' up' : done.has(p.id) ? ' done' : up.size ? ' idle' : '';
+    return h('span', { class: 'who' + state + (p.id === you ? ' me' : '') + (p.connected ? '' : ' off'), title: p.name },
+      avatar(p.look), h('span', null, p.id === you ? 'You' : p.name),
+      done.has(p.id) ? h('i', { class: 'tick', 'aria-label': 'has moved' }, '✓') : null);
+  }));
+}
+// Big groups don't fit in one row: it swipes, and jumps to whoever is up when that changes.
+function showWhoIsUp(strip, turn) {
+  const key = turn ? [turn.you, ...turn.others].join() : '';
+  const moved = key !== S.upKey;
+  S.upKey = key;
+  const target = strip.querySelector('.who.up');
+  if (moved && target) S.stripX = Math.max(0, target.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + target.offsetWidth / 2);
+  strip.scrollLeft = S.stripX || 0;
+  strip.addEventListener('scroll', () => { S.stripX = strip.scrollLeft; }, { passive: true });
 }
 
 // A bar that stays on screen saying whose move it is. Buzzes (where the phone allows it) when it becomes yours.
-function turnBar(turn, nameOf) {
+// `banner` is the game's own instruction, if it has one; it is shown here instead of further down.
+function turnBar(turn, nameOf, banner) {
   const mine = !!(turn && turn.you);
   const arrived = mine && !S.myTurn;
   S.myTurn = mine;
   if (!turn) return null;
   if (arrived) { try { if (navigator.vibrate) navigator.vibrate(120); } catch {} }
+  document.documentElement.style.setProperty('--top', document.querySelector('.topbar').offsetHeight + 'px');
   const names = turn.others.map(nameOf);
   const who = turn.secret || (names.length > 2 ? `${names.length} players` : names.join(' and '));
-  document.documentElement.style.setProperty('--top', document.querySelector('.topbar').offsetHeight + 'px');
-  return h('div', { class: 'turnbar' + (mine ? ' mine' : '') + (arrived ? ' arrived' : ''), role: 'status' },
-    mine ? [h('b', null, 'Your turn'), names.length ? h('small', null, `${who} too`) : null] : h('span', null, `Waiting for ${who}…`));
+  let message;
+  if (banner) {
+    message = h('div', null, mine && !/^(your|you)/i.test(banner.textContent) ? h('small', null, 'Your turn') : null, h('b', null, ...banner.childNodes));
+    banner.remove();
+  } else message = h('div', null, mine ? [h('b', null, 'Your turn'), names.length ? h('small', null, `${who} too`) : null] : h('b', null, `Waiting for ${who}…`));
+  return h('div', { class: 'turnbar' + (mine ? ' mine' : '') + (arrived ? ' arrived' : ''), role: 'status' }, message);
 }
 
 // Stop phones dimming and locking while a game is on.

@@ -512,10 +512,12 @@ test('Winners: every game can name one, teams win together', () => {
 test('Turn bar: names who is up without giving away the Assassin', () => {
   assert.equal(seen.size, require('../games').list.length, 'every game was checked');
   const g = G('wall-go').create(players(2), fakeApi);
-  assert.deepEqual(turnFor('wall-go', g, g.turn), { you: true, others: [], secret: null });
+  assert.deepEqual(turnFor('wall-go', g, g.turn), { you: true, others: [], done: [], secret: null });
+  const sg = G('sushi-go').create(players(3), fakeApi); sg.action('b', { type: 'pick', cards: [0] });
+  assert.deepEqual(turnFor('sushi-go', sg, 'a'), { you: true, others: ['c'], done: ['b'], secret: null });
   const av = G('avalon').create(players(5), fakeApi); av.phase = 'assassinate';
   const killer = av.order.find(id => av.role[id] === 'assassin'), other = av.order.find(id => id !== killer);
-  assert.deepEqual(turnFor('avalon', av, other), { you: false, others: [], secret: 'the Assassin' });
+  assert.deepEqual(turnFor('avalon', av, other), { you: false, others: [], done: [], secret: 'the Assassin' });
   assert.equal(turnFor('avalon', av, killer).you, true);
   g.phase = 'over'; assert.equal(turnFor('wall-go', g, 'a'), null);
 });
