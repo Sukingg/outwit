@@ -5,29 +5,75 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Outwit admin</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <style>
-  :root { color-scheme: light dark; --line: light-dark(#ddd, #333); --muted: light-dark(#666, #aaa); }
-  body { font: 15px/1.45 system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px 14px 60px; }
-  h1 { font-size: 24px; } h2 { font-size: 17px; margin-top: 28px; }
-  input, button { font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); }
-  button { cursor: pointer; }
-  .scroll { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { font-size: 13px; color: var(--muted); }
-  td.wrap { white-space: normal; overflow-wrap: anywhere; }
+  /* the same look as the game: loud colour behind, calm glass in front */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f3eefc, #0c0a1d); --text: light-dark(#16132b, #fff); --muted: light-dark(#5d5878, #b4aed3);
+    --glass: light-dark(rgb(255 255 255 / .62), rgb(255 255 255 / .08)); --line: light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .14));
+    --track: light-dark(rgb(22 19 43 / .08), rgb(255 255 255 / .1)); --pink: #ff5c8a; --orange: #ff9248; --violet: #8b6bff; --cyan: #35c9e8;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; font: 15px/1.45 Outfit, system-ui, sans-serif; color: var(--text); background: var(--bg); }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; opacity: .55;
+    background: radial-gradient(60vmax 50vmax at 0 0, #ff9fc6, transparent 70%), radial-gradient(55vmax 55vmax at 100% 15%, #b6a2ff, transparent 70%), radial-gradient(60vmax 50vmax at 80% 100%, #8fe3ff, transparent 70%), radial-gradient(40vmax 40vmax at 0 90%, #ffe08a, transparent 70%); }
+  @media (prefers-color-scheme: dark) { body::before { opacity: .22; } }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 22px 14px 60px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 26px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  h1::before { content: ""; width: 16px; height: 16px; border-radius: 5px; transform: rotate(45deg); background: linear-gradient(135deg, var(--pink), var(--orange)); }
+  .actions { display: flex; gap: 8px; }
+  button, input { font: inherit; border-radius: 99px; min-height: 44px; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--glass); color: var(--text); font-weight: 600; padding: 8px 18px; transition: transform .15s; }
+  button:active { transform: scale(.96); }
+  button.primary { border: 0; color: #fff; background: linear-gradient(135deg, var(--pink), var(--orange)); }
+  button.del { flex: none; font-size: 13px; padding: 6px 14px; color: light-dark(#b3261e, #ff9d94); }
+  .panel { background: var(--glass); border: 1px solid var(--line); border-radius: 24px; padding: 18px; box-shadow: 0 10px 34px rgb(40 20 90 / .1); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%); }
+  #login { max-width: 380px; margin: 12vh auto 0; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+  input { border: 1px solid var(--track); background: light-dark(#fff, #17142e); color: var(--text); padding: 8px 18px; text-align: center; font-size: 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .tile { border-radius: 22px; padding: 14px 16px; color: #fff; box-shadow: 0 10px 26px rgb(40 20 90 / .16); }
+  .tile b { display: block; font-size: 34px; font-weight: 800; line-height: 1.1; }
+  .tile span { font-weight: 600; font-size: 13px; }
+  .tile:nth-child(1) { background: linear-gradient(135deg, #e8336d, #ff7a45); }
+  .tile:nth-child(2) { background: linear-gradient(135deg, #6d4aff, #a24bdb); }
+  .tile:nth-child(3) { background: linear-gradient(135deg, #0a7fb0, #2f5fe0); }
+  .tile:nth-child(4) { background: linear-gradient(135deg, #0b8a6a, #12808f); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  h2 { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
+  .item { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--track); overflow-wrap: anywhere; }
+  .item .grow { flex: 1; min-width: 0; }
+  .code { flex: none; min-width: 76px; text-align: center; font-weight: 800; letter-spacing: .08em; padding: 8px 10px; border-radius: 12px; background: var(--track); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--muted); opacity: .5; }
+  .dot.on { background: #1fbf75; opacity: 1; }
+  .face { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 17px; }
+  .tag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: rgb(255 92 138 / .2); }
+  .bar { height: 7px; border-radius: 99px; background: var(--track); margin-top: 5px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--violet), var(--pink)); }
+  .game { padding: 9px 0; border-top: 1px solid var(--track); }
+  .game div:first-child { display: flex; justify-content: space-between; gap: 10px; }
   .muted { color: var(--muted); font-size: 13px; }
-  .room { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-  button.del { flex: none; padding: 9px 12px; color: light-dark(#b3261e, #ff8a80); }
+  p.muted { margin: 10px 0 0; }
+  @media (max-width: 720px) { .tiles { grid-template-columns: 1fr 1fr; } .grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<h1>Outwit admin</h1>
-<form id="login">
-  <input type="password" id="key" placeholder="Admin password" autocomplete="current-password" required>
-  <button>Open</button>
-  <p id="msg" class="muted"></p>
-</form>
-<main id="out" hidden></main>
+<div class="wrap">
+  <header>
+    <h1>Outwit admin</h1>
+    <div class="actions" id="actions" hidden><button id="reload">Refresh</button><button id="lock">Lock</button></div>
+  </header>
+  <form id="login" class="panel">
+    <input type="password" id="key" placeholder="Admin password" autocomplete="current-password" required>
+    <button class="primary">Open</button>
+    <div id="msg" class="muted"></div>
+  </form>
+  <main id="out" hidden></main>
+</div>
 <script src="/admin.js"></script>
 </body>
 </html>
