@@ -138,3 +138,25 @@ button.guide-x { min-height: 0; padding: 4px 8px; font-size: 18px; color: var(--
 .guide-pic { display: block; width: 100%; max-width: 320px; height: auto; margin: 10px auto 0; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); }
 .guide-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .modal .guide-foot .row { margin-top: 0; flex-wrap: nowrap; }
+
+/* whose move it is, pinned under the header */
+.turnbar { position: sticky; top: calc(var(--top, 64px) + 6px); z-index: 15; display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 14px; border-radius: 10px; text-align: center; font-size: 14px; font-weight: 600; background: light-dark(#fff, #262046); color: var(--muted); border-left: 4px solid var(--line); box-shadow: 0 3px 10px rgb(0 0 0 / .12); pointer-events: none; }
+.turnbar.mine { color: var(--text); border-left-color: var(--gold); background: color-mix(in srgb, var(--gold) 16%, light-dark(#fff, #262046)); }
+.turnbar.mine b::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--gold); }
+.turnbar small { font-weight: 500; font-size: 13px; opacity: .75; }
+.turnbar.arrived { animation: arrive .6s ease-out; }
+@keyframes arrive { 0% { transform: scale(.92); } 55% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+/* comfortable tap targets: at least 44px */
+button, button.link, .code-pill button, button.tiny, button.face-tab, button.guide-x { min-height: 44px; }
+#style-btn, button.guide-x { min-width: 44px; }
+.brand { min-height: 44px; min-width: 24px; }
+button.me-face, .entry .me-row button.me-face, .players button.me-face { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+button.start-how { display: block; padding: 0; text-align: left; text-decoration: underline; }
+/* the guide's progress bar stays thin but is easy to hit */
+.guide-bar button { height: 28px; min-height: 28px; background: none; position: relative; }
+.guide-bar button::before { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 16%, transparent); }
+.guide-bar button.on { background: none; }
+.guide-bar button.on::before { background: var(--gold); }
+html[data-look=sticker] .guide-bar button { border: 0; box-shadow: none; }
+.dx-card button.dx-zoom { width: 44px; height: 44px; min-height: 44px; }

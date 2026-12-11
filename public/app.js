@@ -198,6 +198,8 @@ function renderInner() {
   if (S.screen !== screen && S.catalog.length) { S.screen = screen; app.classList.add('deal'); setTimeout(() => app.classList.remove('deal'), 900); }
   document.body.dataset.screen = screen;
   celebrate(st, !!st && st.room.hostId === st.you);
+  keepAwake(screen === 'game');
+  if (screen !== 'game') S.myTurn = false;
   if (!st) { app.append(homeView()); return; }
   const r = st.room;
   const isHost = r.hostId === st.you;
@@ -222,6 +224,8 @@ function renderInner() {
         isHost ? h('button', { class: 'ghost', onclick: () => confirmDialog('Restart this game?', 'A fresh game starts for everyone here and the current scores are lost.', 'Restart', () => sendRaw({ type: 'restart' })) }, 'Restart') : null,
         isHost ? h('button', { class: 'ghost', onclick: () => confirmDialog('End this game?', 'Everyone goes back to the lobby and the scores are lost.', 'End game', () => sendRaw({ type: 'end' })) }, 'End game') : null)));
   wrap.append(h('div', { class: 'roster' }, r.players.filter(p => p.inGame).map(p => h('span', { class: 'who' + (p.id === st.you ? ' me' : '') + (p.connected ? '' : ' off') }, avatar(p.look), h('span', null, p.name)))));
+  const bar = turnBar(st.game.turn, nameOf);
+  if (bar) wrap.append(bar);
   const ui = GameUI[st.game.id];
   const v = st.game.view;
   if (v && v.error) wrap.append(h('p', { class: 'err' }, v.error));
@@ -229,6 +233,37 @@ function renderInner() {
   else wrap.append(ui ? ui(v, ctx) : h('p', null, 'No UI for this game.'));
   app.append(wrap);
 }
+
+// A bar that stays on screen saying whose move it is. Buzzes (where the phone allows it) when it becomes yours.
+function turnBar(turn, nameOf) {
+  const mine = !!(turn && turn.you);
+  const arrived = mine && !S.myTurn;
+  S.myTurn = mine;
+  if (!turn) return null;
+  if (arrived) { try { if (navigator.vibrate) navigator.vibrate(120); } catch {} }
+  const names = turn.others.map(nameOf);
+  const who = turn.secret || (names.length > 2 ? `${names.length} players` : names.join(' and '));
+  document.documentElement.style.setProperty('--top', document.querySelector('.topbar').offsetHeight + 'px');
+  return h('div', { class: 'turnbar' + (mine ? ' mine' : '') + (arrived ? ' arrived' : ''), role: 'status' },
+    mine ? [h('b', null, 'Your turn'), names.length ? h('small', null, `${who} too`) : null] : h('span', null, `Waiting for ${who}…`));
+}
+
+// Stop phones dimming and locking while a game is on.
+let wakeLock = null, wantAwake = false;
+async function keepAwake(on) {
+  wantAwake = on;
+  if (!navigator.wakeLock) return;
+  try {
+    if (on && !wakeLock && !document.hidden) {
+      wakeLock = 'asking';
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+      if (!wantAwake) await wakeLock.release();
+    } else if (!on && wakeLock && wakeLock.release) await wakeLock.release();
+  } catch { wakeLock = null; /* refused, e.g. low battery */ }
+}
+// the browser drops the lock whenever the page is hidden
+document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(wantAwake); });
 
 function modal(...content) {
   const bg = h('div', { class: 'modal-bg', onclick: e => { if (e.target === bg) bg.remove(); } }, h('div', { class: 'modal', role: 'dialog' }, ...content));
@@ -378,7 +413,7 @@ function roomView(st, isHost) {
         onclick: () => (isHost ? sendRaw({ type: 'select', gameId: g.id }) : showRules(g)) },
         h('span', { class: 'tile-art art-' + g.id }), h('span', null, h('b', null, g.name), h('small', null, g.blurb)), h('span', { class: 'players-n' }, players(g)))))]),
       sel ? h('div', { class: 'start-bar' },
-        h('div', null, h('b', null, sel.name), h('div', { class: 'muted small' }, need, ' · ', h('button', { class: 'link', style: { padding: 0, minHeight: 0 }, onclick: () => showRules(sel) }, 'How to play'))),
+        h('div', null, h('b', null, sel.name), h('div', { class: 'muted small' }, need), h('button', { class: 'link start-how', onclick: () => showRules(sel) }, 'How to play')),
         isHost ? h('button', { class: 'big', disabled: !fits(sel), onclick: () => sendRaw({ type: 'start' }) }, 'Start game')
           : h('span', { class: 'muted small' }, `${hostName} will start the game`)) : null,
       suggestButton()));

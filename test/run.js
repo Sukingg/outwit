@@ -8,6 +8,23 @@ const players = n => ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].slice(0, n).map(id
 let passed = 0;
 function test(name, fn) { try { fn(); passed++; console.log('✓', name); } catch (e) { console.error('✗', name, '\n ', e.stack); process.exitCode = 1; } }
 
+// Every successful move in every test below must come from someone the "Your turn" bar was pointing at,
+// and a game that still needs a move must be waiting on someone.
+const { turns, turnFor } = require('../lib/turns');
+const BETWEEN = { 'lowest-unique': ['result'], 'memory-poker': ['memorize', 'result'], 'sniper-holdem': ['result'], 'hit-stay': ['result'], 'word-clue': ['turnEnd', 'aiClue'], 'color-link': ['roundEnd'], 'code-names': ['teams'], 'sushi-go': ['roundEnd'], scout: ['roundEnd'], dixit: ['reveal'] };
+const ANYONE = ['next', 'skipMemo', 'seat', 'begin'];
+const seen = new Set();
+for (const def of require('../games').list) {
+  const real = def.Class.prototype.action;
+  def.Class.prototype.action = function (id, data) {
+    const waiting = turns(def.id, this);
+    const out = real.call(this, id, data);
+    if (!ANYONE.includes(data.type)) { assert.ok(waiting.includes(id), `${def.id}: ${data.type} by someone not shown as up`); seen.add(def.id); }
+    if (this.phase !== 'over' && !(BETWEEN[def.id] || []).includes(this.phase)) assert.ok(turns(def.id, this).length, `${def.id}: nobody up in ${this.phase}`);
+    return out;
+  };
+}
+
 test('Lowest Unique: full games with random bots', () => {
   for (let t = 0; t < 100; t++) {
     const n = 2 + (t % 6); const g = G('lowest-unique').create(players(n), fakeApi);
@@ -490,6 +507,17 @@ test('Winners: every game can name one, teams win together', () => {
   assert.equal(winners('secret-hitler', sh).length, 2);
   const lu = G('lowest-unique').create(players(3), fakeApi); lu.p.b.score = 9;
   assert.deepEqual(winners('lowest-unique', lu), ['b']);
+});
+
+test('Turn bar: names who is up without giving away the Assassin', () => {
+  assert.equal(seen.size, require('../games').list.length, 'every game was checked');
+  const g = G('wall-go').create(players(2), fakeApi);
+  assert.deepEqual(turnFor('wall-go', g, g.turn), { you: true, others: [], secret: null });
+  const av = G('avalon').create(players(5), fakeApi); av.phase = 'assassinate';
+  const killer = av.order.find(id => av.role[id] === 'assassin'), other = av.order.find(id => id !== killer);
+  assert.deepEqual(turnFor('avalon', av, other), { you: false, others: [], secret: 'the Assassin' });
+  assert.equal(turnFor('avalon', av, killer).you, true);
+  g.phase = 'over'; assert.equal(turnFor('wall-go', g, 'a'), null);
 });
 
 test('Serialization round trip keeps classes, Sets and timers working', () => {
