@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Outwit player map</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; color: #fff; font: 15px/1.4 Outfit, system-ui, sans-serif;
+    background: radial-gradient(90vmax 70vmax at 20% 10%, #2c1650, transparent 70%), radial-gradient(80vmax 70vmax at 90% 90%, #0b3350, transparent 70%), #090718; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  header { position: fixed; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px; pointer-events: none; }
+  h1 { margin: 0; font-size: 22px; font-weight: 800; }
+  #sum { color: #b4aed3; font-size: 13px; }
+  a, button { pointer-events: auto; font: inherit; font-weight: 600; color: #fff; text-decoration: none; border: 1px solid rgb(255 255 255 / .18); background: rgb(255 255 255 / .09); border-radius: 99px; min-height: 44px; padding: 9px 16px; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+  #card { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 360px; max-height: 42vh; overflow: auto; padding: 16px; border-radius: 22px; background: rgb(25 20 52 / .82); border: 1px solid rgb(255 255 255 / .16); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  #card h2 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+  .muted { color: #b4aed3; font-size: 13px; }
+  .mate { width: 100%; justify-content: space-between; gap: 10px; margin-top: 8px; border-radius: 14px; }
+  #msg { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 20px; text-align: center; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-label="A map of players, with lines between people who have played together"></canvas>
+<header><div><h1>Player map</h1><div id="sum"></div></div><a href="/admin">Back</a></header>
+<div id="card" hidden></div>
+<div id="msg">Loading…</div>
+<script src="/avatars.js"></script>
+<script src="/map.js"></script>
+</body>
+</html>

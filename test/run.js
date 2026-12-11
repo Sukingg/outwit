@@ -662,6 +662,13 @@ async function e2e() {
   for (const key of listed) assert.ok(art.src(key).startsWith('data:image/svg+xml,'));
   for (const [id, prefix] of [['secret-hitler', 'sh-'], ['avalon', 'av-']]) for (let n = 5; n <= 10; n++)
     for (const role of Object.values(require('../games').GAMES[id].create(Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i }))).role)) assert.ok(art.keys.includes(prefix + role), role);
+  // the player map: people who sat at the same game are linked, and only the admin gets it
+  assert.equal((await post({ op: 'admin', key: 'wrong', map: true })).status, 403);
+  const map = (await adm({ map: true })).map;
+  const ada = map.players.find(p => p.name === 'Ada');
+  assert.deepEqual([ada.games, ada.favourite], [1, "Sniper Hold'em"]);
+  assert.deepEqual(map.links.filter(l => l.a === 'ada' || l.b === 'ada'), [{ a: 'ada', b: 'bo', n: 1 }]);
+  assert.ok(!JSON.stringify(map).includes(a1), 'no player ids');
   delete process.env.ADMIN_KEY;
   // presence: frequent polls don't each write, and a quiet player still counts as here
   const st2 = require('../lib/store').getStore(), realTouch = st2.touch;
