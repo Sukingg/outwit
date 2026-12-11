@@ -655,6 +655,13 @@ async function e2e() {
   assert.equal(items('dixit', 0).length + items('dixit', 1).length, 126);
   assert.deepEqual([0, 1, 2].map(i => items('splendor', i).length), [40, 30, 20]);
   assert.equal(items('scout').length, 45);
+  // every role the two hidden-role games can deal has a drawn card, and so does everything the gallery lists
+  const art = require('vm').runInNewContext(require('fs').readFileSync(require('path').join(__dirname, '../public/role-art.js'), 'utf8') + ';ROLE_ART', { encodeURIComponent });
+  const listed = ['secret-hitler', 'avalon'].flatMap(id => shown.find(g => g.id === id).groups.filter(g => g.type === 'art').flatMap(g => g.items.map(x => x.art)));
+  assert.deepEqual([...listed].sort(), [...art.keys].sort());
+  for (const key of listed) assert.ok(art.src(key).startsWith('data:image/svg+xml,'));
+  for (const [id, prefix] of [['secret-hitler', 'sh-'], ['avalon', 'av-']]) for (let n = 5; n <= 10; n++)
+    for (const role of Object.values(require('../games').GAMES[id].create(Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i }))).role)) assert.ok(art.keys.includes(prefix + role), role);
   delete process.env.ADMIN_KEY;
   // presence: frequent polls don't each write, and a quiet player still counts as here
   const st2 = require('../lib/store').getStore(), realTouch = st2.touch;

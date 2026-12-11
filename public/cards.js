@@ -22,6 +22,11 @@ const DRAW = {
   suits: suits => suits.map(cards => h('div', 'row', cards.map(c => pcard(c.r, c.s)))),
   words: items => h('div', 'words', items.map(w => h('span', null, w))),
   keys: items => h('div', 'row', items.map(k => h('div', 'key', k))),
+  art: items => h('div', 'row art', items.map(c => {
+    const card = ROLE_ART.img(c.art);
+    card.onclick = () => zoom(card.src);
+    return h('figure', null, card, c.text ? h('figcaption', null, c.text) : null);
+  })),
   roles: items => h('div', 'row', items.map(r => times(h('div', 'role ' + r.side, h('b', null, r.name), r.text ? h('small', null, r.text) : null), r.count))),
   table: rows => h('div', 'scroll', h('table', null, rows.map((row, i) => h('tr', null, row.map(c => h(i ? 'td' : 'th', null, String(c))))))),
   sushi: items => h('div', 'row', items.map(({ card, count }) => times(h('button', 'sg-card', h('span', 'sg-pic', SUSHI[card][0]), h('b', null, SUSHI[card][1]), h('small', null, SUSHI[card][2])), count))),

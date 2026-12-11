@@ -25,6 +25,8 @@
   .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
   .words span { padding: 10px 4px; text-align: center; border-radius: 10px; background: var(--paper); color: var(--card-ink); font-weight: 700; font-size: 13px; }
   .key { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--paper); color: var(--card-ink); font-weight: 700; font-size: 20px; }
+  .row.art { align-items: flex-start; } .art figure { margin: 0; width: 112px; } .art figcaption { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .art img { cursor: zoom-in; } .zoom img[src^="data:"] { width: min(100%, 400px); object-fit: contain; }
   .role { width: 150px; padding: 12px; border-radius: 14px; color: #fff; background: #2457c5; }
   .role.bad { background: #b3261e; } .role b { display: block; } .role small { opacity: .9; }
   .scroll { overflow-x: auto; } .gal table { border-collapse: collapse; font-size: 14px; } .gal th, .gal td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; }
@@ -46,6 +48,7 @@
 </div>
 <script>const GameUI = {};</script>
 <script src="/games/sushi-go.js"></script>
+<script src="/role-art.js"></script>
 <script src="/cards.js"></script>
 </body>
 </html>

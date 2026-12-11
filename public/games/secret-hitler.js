@@ -15,10 +15,11 @@ GameUI['secret-hitler'] = (v, ctx) => {
 
   if (v.me) {
     const knows = Object.entries(v.me.knows);
-    root.append(UI.secret(ctx,
+    const line = (card, text) => h('p', { class: 'role-line' }, ROLE_ART.img(card, 'mini'), h('span', null, text));
+    root.append(UI.secret(ctx, h('div', { class: 'role-hand' }, ROLE_ART.img('sh-' + v.me.role), h('div', null,
       h('p', null, 'You are ', h('b', null, v.me.role === 'hitler' ? 'Hitler' : 'a ' + NAMES[v.me.role]), v.dead.includes(ctx.me) ? ' (executed)' : ''),
-      knows.map(([id, r]) => h('p', null, `${ctx.nameOf(id)} is ${r === 'hitler' ? 'Hitler' : 'a Fascist'}`)),
-      v.me.notes.map(n => h('p', null, `Investigation: ${ctx.nameOf(n.target)} is in the ${n.party} party`))));
+      knows.map(([id, r]) => line('sh-' + r, `${ctx.nameOf(id)} is ${r === 'hitler' ? 'Hitler' : 'a Fascist'}`)),
+      v.me.notes.map(n => line('sh-party-' + n.party.toLowerCase(), `Investigation: ${ctx.nameOf(n.target)} is in the ${n.party} party`))))));
   }
 
   // What is happening now, and who can pick a player
@@ -51,6 +52,8 @@ GameUI['secret-hitler'] = (v, ctx) => {
       ? confirmDialog(`Execute ${ctx.nameOf(id)}?`, 'This can’t be undone.', 'Execute', () => ctx.send({ type: pick, target: id }))
       : ctx.send({ type: pick, target: id })) : null,
   }));
+
+  if (v.roles) root.append(h('div', { class: 'role-reveal' }, v.order.map(id => h('figure', null, ROLE_ART.img('sh-' + v.roles[id]), h('figcaption', null, ctx.nameOf(id))))));
 
   const act = h('div', { class: 'row' });
   if (v.phase === 'vote' && alive) {

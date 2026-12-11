@@ -9,7 +9,7 @@ const gameFiles = fs.readdirSync(path.join(root, 'games')).filter(f => f.endsWit
 const gameNames = gameFiles.filter(f => !f.startsWith('_') && f !== 'index.js').map(f => f.replace(/\.js$/, ''));
 const modules = gameFiles.map(f => `__def('./${f.replace(/\.js$/, '')}', function (module, exports, require) {\n${read('games/' + f)}\n});`).join('\n');
 
-let app = read('public/avatars.js') + read('public/guides.js') + read('public/app.js');
+let app = read('public/avatars.js') + read('public/guides.js') + read('public/role-art.js') + read('public/app.js');
 const cut = app.indexOf('\n// --- boot');
 if (cut < 0) throw new Error('boot marker not found in app.js');
 app = app.slice(0, cut);

@@ -10,9 +10,13 @@ GameUI['avalon'] = (v, ctx) => {
     i < v.results.length ? (v.results[i] ? 'Won' : 'Failed') : `${n} go${i === 3 && v.twoFails ? ' · 2 fails' : ''}`))),
   h('div', { class: 'status' }, `Rejected teams in a row: ${v.rejects} of ${v.maxRejects} · In play: ${v.rolesInPlay.map(r => NAMES[r]).join(', ')}`));
 
-  if (v.me) root.append(UI.secret(ctx,
+  const line = (cards, text) => h('p', { class: 'role-line' }, cards.map(c => ROLE_ART.img(c, 'mini')), h('span', null, text));
+  if (v.me) root.append(UI.secret(ctx, h('div', { class: 'role-hand' }, ROLE_ART.img('av-' + v.me.role), h('div', null,
     h('p', null, 'You are ', h('b', null, NAMES[v.me.role]), ` (${v.me.evil ? 'Evil' : 'Good'})`),
-    Object.entries(v.me.knows).map(([id, what]) => h('p', null, what === 'Merlin?' ? `${ctx.nameOf(id)} is Merlin or Morgana` : `${ctx.nameOf(id)} is Evil`))));
+    line([v.me.evil ? 'av-evil' : 'av-good'], `Your loyalty: ${v.me.evil ? 'Evil' : 'Good'}`),
+    Object.entries(v.me.knows).map(([id, what]) => (what === 'Merlin?'
+      ? line(['av-merlin', 'av-morgana'], `${ctx.nameOf(id)} is Merlin or Morgana`)
+      : line(['av-evil'], `${ctx.nameOf(id)} is Evil`)))))));
 
   const lead = ctx.me === v.leader, Ld = ctx.nameOf(v.leader), onTeam = v.team.includes(ctx.me);
   const teamNames = v.team.map(ctx.nameOf).join(', ');
@@ -38,6 +42,8 @@ GameUI['avalon'] = (v, ctx) => {
     ].filter(Boolean).join(' · '),
     selected: id => L.sel.includes(id), enabled, onPick,
   }));
+
+  if (v.roles) root.append(h('div', { class: 'role-reveal' }, v.order.map(id => h('figure', null, ROLE_ART.img('av-' + v.roles[id]), h('figcaption', null, ctx.nameOf(id))))));
 
   const act = h('div', { class: 'row' });
   if (v.phase === 'propose' && lead) act.append(h('button', { class: 'big', disabled: L.sel.length !== v.teamSize, onclick: () => ctx.send({ type: 'propose', team: L.sel }) }, 'Propose team'));
