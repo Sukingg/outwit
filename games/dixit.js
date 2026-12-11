@@ -1,13 +1,27 @@
 // Dixit: give a clue for one of your pictures; not so obvious that everyone finds it, not so obscure that no one does.
-// The pictures are public domain artworks (see docs/dixit-art.md), not the published game's cards.
+// The pictures are public domain artworks and our own drawings (see docs/dixit-art.md), not the published game's cards.
 const { shuffle, assert } = require('./_util');
 
-const CARDS = 84, GOAL = 30;
+const GOAL = 30;
+// public/dixit/1-84 are public domain paintings; 85-126 are drawings made for Outwit (tools/draw-dixit.py)
+const PAINTINGS = 84, DRAWINGS = 42;
+const range = (from, n) => Array.from({ length: n }, (_, i) => from + i);
+const PACKS = {
+  both: range(1, PAINTINGS + DRAWINGS),
+  dreams: range(PAINTINGS + 1, DRAWINGS),
+  paintings: range(1, PAINTINGS),
+};
 
 module.exports = {
   id: 'dixit', order: 15,
   name: 'Dixit',
   minPlayers: 3, maxPlayers: 8,
+  // picked by the host in the lobby; the first is the default
+  options: { label: 'Card pack', choices: [
+    { id: 'both', name: 'Both', note: '126 cards' },
+    { id: 'dreams', name: 'Dreams', note: '42 drawings, up to 6 players', maxPlayers: 6 },
+    { id: 'paintings', name: 'Paintings', note: '84 artworks' },
+  ] },
   blurb: 'Give a dreamy clue for your picture. Be understood by some of your friends, but not all of them.',
   rules: `<p>Everyone holds picture cards. Players take turns as the <b>storyteller</b>.</p>
 <ul><li>The storyteller secretly picks a card and gives a <b>clue</b>: a word, a phrase, a song line, anything.</li>
@@ -15,14 +29,15 @@ module.exports = {
 <li>The cards are shuffled and shown. Everyone but the storyteller <b>votes</b> for the storyteller's card, never their own.</li></ul>
 <p><b>Scoring:</b> if everyone or no one finds the storyteller's card, the storyteller gets nothing and everyone else gets 2. Otherwise the storyteller and each correct voter get 3. Each vote your own card attracts is worth 1 more (up to 3).</p>
 <p>The first to <b>${GOAL} points</b> wins.</p>
-<p class="muted">Pictures are public domain artworks from the Cleveland Museum of Art.</p>`,
-  create(players) { return new Dixit(players); },
+<p class="muted">The host picks a card pack: <b>Dreams</b> (drawings made for Outwit), <b>Paintings</b> (public domain art from the Art Institute of Chicago and the Cleveland Museum of Art) or both.</p>`,
+  create(players, api) { return new Dixit(players, api && api.option); },
+  _packs: PACKS,
 };
 
 class Dixit {
-  constructor(players) {
+  constructor(players, pack) {
     this.order = players.map(p => p.id);
-    this.deck = shuffle(Array.from({ length: CARDS }, (_, i) => i + 1));
+    this.deck = shuffle((PACKS[pack] || PACKS.both).slice());
     this.discard = [];
     this.handSize = this.order.length === 3 ? 7 : 6;
     this.each = this.order.length === 3 ? 2 : 1; // cards each non-storyteller adds

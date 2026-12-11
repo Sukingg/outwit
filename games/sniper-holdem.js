@@ -36,7 +36,7 @@ module.exports = {
 <ol><li>Everyone antes ${ANTE} chip. Two shared cards are shown. <b>Betting round.</b></li>
 <li>The other two shared cards are shown. <b>Betting round.</b></li>
 <li><b>Sniping:</b> in turn, each player still in may name one exact hand, like <i>"Straight to 8"</i> or <i>"Pair of 9s"</i>, or pass. Snipes are public.</li>
-<li><b>Showdown:</b> any hand that matches a snipe is <b>disqualified</b>. The best remaining hand takes the pot. If every hand is sniped, the pot carries over.</li></ol>
+<li><b>Showdown:</b> any hand that matches <b>someone else’s</b> snipe is <b>disqualified</b>; your own snipe never hits you. The best remaining hand takes the pot. If every hand is sniped, the pot carries over.</li></ol>
 <p>A hand is named by its type and its key number: the four/three/pair number, the top of a straight, the higher pair, or the top card.</p>
 <p>Betting is kept simple: you can never bet more than the shortest stack still in the hand, so there are no side pots. You start with ${START} chips. The game ends after ${MAX_HANDS} hands or when one player has all the chips. Most chips wins.</p>`,
   create(players, opts) { return new Sniper(players, opts); },
@@ -132,7 +132,7 @@ class Sniper {
     const hands = {};
     for (const id of this.in) {
       const b = best([...this.hole[id], ...this.board]);
-      b.sniped = this.snipes.some(s => !s.pass && s.cat === b.cat && s.rank === b.rank);
+      b.sniped = this.snipes.some(s => !s.pass && s.by !== id && s.cat === b.cat && s.rank === b.rank); // your own snipe never hits you
       hands[id] = b;
     }
     const live = this.in.filter(id => !hands[id].sniped);

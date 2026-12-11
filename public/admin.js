@@ -25,12 +25,41 @@ function logins(devices) {
   return [...byName.values()].sort((a, b) => b.last - a.last);
 }
 
+const ago = t => {
+  const m = Math.floor((Date.now() - t) / 60000);
+  return !t ? 'never' : m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`;
+};
+
+// Cards rather than a table, so the Delete button stays on screen on a phone.
+function roomList(rooms) {
+  if (!rooms.length) return el('p', 'No rooms right now.', 'muted');
+  const box = el('div');
+  for (const r of rooms) {
+    const card = el('div', null, 'room'), info = el('div'), del = el('button', 'Delete', 'del');
+    info.append(el('b', r.code), document.createTextNode('  ' + (r.game ? r.game + (r.over ? ' (finished)' : '') : 'In the lobby')),
+      el('div', r.players.join(', ') || 'empty'),
+      el('div', `${r.online} online · last active ${ago(r.lastSeen)}`, 'muted'));
+    del.onclick = () => {
+      const warn = r.online ? `\n\n${r.online} ${r.online === 1 ? 'person is' : 'people are'} in it right now and will be sent out.` : '';
+      if (confirm(`Delete room ${r.code}?${warn}`)) load(store.get('adminKey'), r.code);
+    };
+    card.append(info, del); box.append(card);
+  }
+  return box;
+}
+
 function show(data) {
   const out = $('out'); out.innerHTML = '';
   const people = logins(data.devices);
   const reload = el('button', 'Refresh'); reload.onclick = () => load(store.get('adminKey'));
   const lock = el('button', 'Lock'); lock.onclick = () => { store.set('adminKey', ''); location.reload(); };
-  out.append(el('h2', `Unique logins: ${people.length}`),
+  const total = data.games.reduce((n, g) => n + g.finished, 0);
+  out.append(el('h2', `Active rooms: ${data.rooms.length}`), roomList(data.rooms),
+    el('p', 'Rooms close on their own after 6 hours with nobody in them.', 'muted'),
+    el('h2', `Games played: ${total}`),
+    table(['Game', 'Finished', 'Started'], data.games.map(g => [g.name, String(g.finished), String(g.started)])),
+    el('p', 'One game is counted once, however many hands or rounds it has. “Started” also includes games ended early or still going. Counting began when this was added.', 'muted'),
+    el('h2', `Unique logins: ${people.length}`),
     people.length ? table(['Name', 'Devices', 'First seen', 'Last seen'], people.map(p => [
       p.name + (p.here ? '  ← you' : ''), (p.devices > 1 ? `${p.devices}: ` : '') + [...p.types].join(', '), when(p.first), when(p.last)])) : el('p', 'Nobody has played yet.', 'muted'),
     el('p', 'Each name is listed once, however many devices or visits it has. Two people using the same name show as one.', 'muted'),
@@ -40,10 +69,10 @@ function show(data) {
   out.hidden = false; $('login').hidden = true;
 }
 
-async function load(key) {
+async function load(key, remove) {
   $('msg').textContent = 'Loading…';
   try {
-    const res = await fetch('/api/room', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'admin', key }) });
+    const res = await fetch('/api/room', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'admin', key, remove }) });
     const data = await res.json();
     if (!res.ok) { if (res.status === 403) store.set('adminKey', ''); throw new Error(data.error); }
     store.set('adminKey', key); $('msg').textContent = ''; show(data);

@@ -172,3 +172,14 @@ html[data-look=sticker] .guide-bar button { border: 0; box-shadow: none; }
 .roster .who.up { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent); }
 .roster .who.idle, .roster .who.off { opacity: .5; }
 .roster .tick { position: absolute; top: 2px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: #1f8a55; color: #fff; font-size: 11px; font-style: normal; line-height: 18px; text-align: center; }
+
+/* a little colour lift for the old paintings */
+.dx-pic img.lift, img.dx-big.lift { filter: saturate(1.35) brightness(1.07) contrast(1.04); }
+
+/* choices made before a game starts */
+.start-bar:has(.opts) { flex-wrap: wrap; }
+.start-bar .opts { flex-basis: 100%; }
+.opts-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.opts-row > span { margin-right: 4px; }
+button.opt { padding: 6px 14px; font-size: 14px; background: var(--panel2); color: var(--text); box-shadow: none; }
+button.opt.on { background: var(--text); color: var(--bg); }

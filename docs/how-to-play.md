@@ -63,7 +63,7 @@ Hand ranks, best first: **Four of a kind, Full house, Straight, Three of a kind,
 - Everyone antes 1 chip. Two shared cards are shown. **Betting round.**
 - The other two shared cards are shown. **Betting round.**
 - **Sniping:** in turn, each player still in may name one exact hand, like "Straight to 8" or "Pair of 9s", or pass. Snipes are public.
-- **Showdown:** any hand that matches a snipe is **disqualified**. The best remaining hand takes the pot. If every hand is sniped, the pot carries over.
+- **Showdown:** any hand that matches **someone else’s** snipe is **disqualified**; your own snipe never hits you. The best remaining hand takes the pot. If every hand is sniped, the pot carries over.
 
 A hand is named by its type and its key number: the four/three/pair number, the top of a straight, the higher pair, or the top card.
 
@@ -278,6 +278,6 @@ Everyone holds picture cards. Players take turns as the **storyteller**.
 
 The first to **30 points** wins.
 
-Pictures are public domain artworks from the Cleveland Museum of Art.
+The host picks a card pack: **Dreams** (drawings made for Outwit), **Paintings** (public domain art from the Art Institute of Chicago and the Cleveland Museum of Art) or both.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/dixit-1.jpg" width="300" alt="Dixit: The storyteller picks a card and gives a clue."><br><sub>The storyteller picks a card and gives a clue.</sub></td><td width="320" valign="top"><img src="../public/guide/dixit-2.jpg" width="300" alt="Dixit: After the vote you see whose card was whose."><br><sub>After the vote you see whose card was whose.</sub></td></tr></table>

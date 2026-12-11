@@ -59,7 +59,7 @@ GameUI['sniper-holdem'] = (v, ctx) => {
       L.cat = L.cat ?? 4; L.rank = L.rank ?? 7;
       const catSel = h('select', { onchange: e => { L.cat = +e.target.value; } }, v.cats.map((c, i) => h('option', { value: i, selected: i === L.cat }, c)));
       const rankSel = h('select', { onchange: e => { L.rank = +e.target.value; } }, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => h('option', { value: n, selected: n === L.rank }, n)));
-      root.append(h('p', null, h('b', null, 'Snipe a hand?'), ' Any hand matching it is disqualified. Careful: that includes yours.'),
+      root.append(h('p', null, h('b', null, 'Snipe a hand?'), ' Anyone else holding it is disqualified. Your own hand is safe from your snipe.'),
         h('div', { class: 'row actions' }, catSel, rankSel,
           h('button', { onclick: () => ctx.send({ type: 'snipe', cat: L.cat, rank: L.rank }) }, 'Snipe'),
           h('button', { class: 'secondary', onclick: () => ctx.send({ type: 'pass' }) }, 'Pass')),

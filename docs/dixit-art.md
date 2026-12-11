@@ -1,90 +1,95 @@
 # Dixit art
 
-The 84 cards are public domain works from the [Cleveland Museum of Art Open Access](https://www.clevelandart.org/open-access) collection, released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Images are resized.
+The host picks Dreams, Paintings or both.
 
-| Card | Work | Artist |
-|---|---|---|
-| 1 | [Violette Heymann](https://clevelandart.org/art/1926.1976) | Odilon Redon (French, 1840–1916) |
-| 2 | [Orpheus](https://clevelandart.org/art/1926.25) | Odilon Redon (French, 1840–1916) |
-| 3 | [Vase of Flowers](https://clevelandart.org/art/1935.233) | Odilon Redon (French, 1840–1916) |
-| 4 | [Vase of Flowers](https://clevelandart.org/art/1958.46) | Odilon Redon (French, 1840–1916) |
-| 5 | [Quasimodo](https://clevelandart.org/art/2020.63) | Odilon Redon (French, 1840–1916) |
-| 6 | [A Woman Clothed with the Sun](https://clevelandart.org/art/1926.140.6) | Odilon Redon (French, 1840–1916) |
-| 7 | [Symbolic Head](https://clevelandart.org/art/1988.91) | Odilon Redon (French, 1840–1916) |
-| 8 | [The Marsh Flower, a Sad Human Head](https://clevelandart.org/art/1927.344.2) | Odilon Redon (French, 1840–1916) |
-| 9 | [Parsifal](https://clevelandart.org/art/1925.21) | Odilon Redon (French, 1840–1916) |
-| 10 | [Fight Between a Tiger and a Buffalo](https://clevelandart.org/art/1949.186) | Henri Rousseau (French, 1844–1910) |
-| 11 | [Outskirts of Paris](https://clevelandart.org/art/1929.951) | Henri Rousseau (French, 1844–1910) |
-| 12 | [The War](https://clevelandart.org/art/2011.10) | Henri Rousseau (French, 1844–1910) |
-| 13 | [Genesis II](https://clevelandart.org/art/1959.228) | Franz Marc (German, 1880–1916) |
-| 14 | [The third suitor, who is an archer, shoots the wicked fairy who has imprisoned Zuhra. He rides on a magic horse prepared by the second suitor and is led to the spot by the divining prowess of the first, from a Tuti-nama (Tales of a Parrot): Thirty-fourth Night](https://clevelandart.org/art/1962.279.226.a) | Unknown artist |
-| 15 | [Study for “In the Woods, Evening”](https://clevelandart.org/art/2019.77) | Alexandre Séon (French, 1855–1917) |
-| 16 | [The parrot addresses Khujasta at the beginning of the thirty-fourth night, from a Tuti-nama (Tales of a Parrot)](https://clevelandart.org/art/1962.279.223.b) | Unknown artist |
-| 17 | [The Wren and the Bear](https://clevelandart.org/art/1946.8) | Arthur Rackham (British, 1867–1939) |
-| 18 | [The three young men present themselves as suitors for the hand of Zuhra, the daughter of the merchant of Kabul, from a Tuti-nama (Tales of a Parrot): Thirty-fourth Night](https://clevelandart.org/art/1962.279.225.a) | Unknown artist |
-| 19 | [A Eunuch's Dream](https://clevelandart.org/art/1991.173) | Jean Lecomte du Nouÿ (French, 1842–1923) |
-| 20 | [Jacob's Dream](https://clevelandart.org/art/1970.362) | Joseph Goupy (British, 1686–before.1770) |
-| 21 | [The dream of Zulaykha, from the Amber Album](https://clevelandart.org/art/2013.332) | Unknown artist |
-| 22 | [In My Dream I Saw in the Sky a Face of Mystery](https://clevelandart.org/art/1927.344.1) | Odilon Redon (French, 1840–1916) |
-| 23 | [Queen Mab's Cave](https://clevelandart.org/art/1916.1036) | Joseph Mallord William Turner (British, 1775–1851) |
-| 24 | [The Contemplator](https://clevelandart.org/art/1946.283) | Eugène Carrière (French, 1849–1906) |
-| 25 | [The Good Samaritan](https://clevelandart.org/art/2024.32) | Gustave Moreau (French, 1826–1898) |
-| 26 | [St. Matthew](https://clevelandart.org/art/2017.4) | William Blake (British, 1757–1827) |
-| 27 | [Noah:  The Eve of the Deluge](https://clevelandart.org/art/1972.119) | John Linnell (British, 1792–1882) |
-| 28 | [A floral fantasy of animals and birds (Waq-waq)](https://clevelandart.org/art/2013.319) | Unknown artist |
-| 29 | [Declaration of Love](https://clevelandart.org/art/1944.86) | Nicolas Lancret (French, 1690–1743) |
-| 30 | [Alarums and Excursions](https://clevelandart.org/art/1940.723) | Maxfield Parrish (American, 1870–1966) |
-| 31 | [Samantabhadra on an Elephant with Two Attendants](https://clevelandart.org/art/1915.219) | Unknown artist |
-| 32 | [Daoist Immortal on a Qilin and Two Attendants](https://clevelandart.org/art/1915.221) | Unknown artist |
-| 33 | [Daoist Immortal on a Qilin and Two Attendants](https://clevelandart.org/art/1915.220) | Unknown artist |
-| 34 | [Ōmori, from the series Famous Places in the Eastern Capital](https://clevelandart.org/art/1985.335) | Utagawa Kuniyoshi (Japanese, 1797–1861) |
-| 35 | [New Yoshiwara (Shin Yoshiwara), from the series Famous Places in the Eastern Capital](https://clevelandart.org/art/1930.202) | Utagawa Kuniyoshi (Japanese, 1797–1861) |
-| 36 | [The Strange Occurrence of Ukiyo Matahei and his Famous Paintings](https://clevelandart.org/art/1916.1160.b) | Utagawa Kuniyoshi (Japanese, 1797–1861) |
-| 37 | [South Wind, Clear Sky, from Thirty-Six Views of Mount Fuji](https://clevelandart.org/art/1930.189) | Katsushika Hokusai (Japanese, 1760–1849) |
-| 38 | [Poem by Minamoto no Muneyuki from the series One Hundred Poems by One Hundred Poets Explained by the Nurse](https://clevelandart.org/art/1985.327) | Katsushika Hokusai (Japanese, 1760–1849) |
-| 39 | [Poem by Emperor Sanjo, from the series One Hundred Poems by One Hundred Poets Explained by an Old Nurse](https://clevelandart.org/art/1985.326) | Katsushika Hokusai (Japanese, 1760–1849) |
-| 40 | [Rain Below the Mountain (from the series Thirty-six Views of Mt. Fuji)](https://clevelandart.org/art/1940.1002) | Katsushika Hokusai (Japanese, 1760–1849) |
-| 41 | [Poem by Kakinomoto no Hitomaro, from One Hundred Poems by One Hundred Poets Explained by an Old Nurse](https://clevelandart.org/art/1930.190) | Katsushika Hokusai (Japanese, 1760–1849) |
-| 42 | [The Minister Toru Daijin Standing by a Lake Beneath a Crescent Moon, from the series A True Mirror of Chinese and Japanese Poetry](https://clevelandart.org/art/1916.1142) | Katsushika Hokusai (Japanese, 1760–1849) |
-| 43 | [Poem by Emperor Tenchi, from the series One Hundred Poems by One Hundred Poets Explained by the Nurse](https://clevelandart.org/art/1916.1164) | Katsushika Hokusai (Japanese, 1760–1849) |
-| 44 | [The Rush Gatherer, from the series A True Mirror of Chinese and Japanese Poetry](https://clevelandart.org/art/1916.1145) | Katsushika Hokusai (Japanese, 1760–1849) |
-| 45 | [Thirty-Six Views of Mt. Fuji:  The Surface of Lake Misaka in Kai Province](https://clevelandart.org/art/1985.325) | Katsushika Hokusai (Japanese, 1760–1849) |
-| 46 | [The Brocade Bridge in Suo Province (from the series Curious Views of Famous Bridges in the Provinces)](https://clevelandart.org/art/1924.965) | Katsushika Hokusai (Japanese, 1760–1849) |
-| 47 | [The Moon-Viewing Promontory, from One Hundred Views of Famous Places in Edo](https://clevelandart.org/art/1985.320) | Utagawa Hiroshige (Japanese, 1797–1858) |
-| 48 | [Full Moon on Kanazawa, Musashi](https://clevelandart.org/art/1924.967.b) | Utagawa Hiroshige (Japanese, 1797–1858) |
-| 49 | [The Whirlpools of Awa](https://clevelandart.org/art/1930.183.b) | Utagawa Hiroshige (Japanese, 1797–1858) |
-| 50 | [The Circus](https://clevelandart.org/art/1958.56) | Suzanne Valadon (French, 1865–1938) |
-| 51 | [Circus Horses](https://clevelandart.org/art/1980.302) | Clarence Holbrook Carter (American, 1904–2000) |
-| 52 | [The Circus](https://clevelandart.org/art/1958.13) | Henri Gabriel Ibels (French, 1867–1936) |
-| 53 | [Circus, No. 1](https://clevelandart.org/art/1930.164) | Augustus Peck (American, 1906–1975) |
-| 54 | [Circus, No. 2](https://clevelandart.org/art/1930.165) | Augustus Peck (American, 1906–1975) |
-| 55 | [And Now They Never Meet in Grove or Green](https://clevelandart.org/art/1954.651) | Arthur Rackham (British, 1867–1939) |
-| 56 | [The Green Dragon](https://clevelandart.org/art/1954.652) | Arthur Rackham (British, 1867–1939) |
-| 57 | [The Parrot and the Cat (Sketch for "Good-Night" by Eleanor Gates)](https://clevelandart.org/art/1946.158) | Arthur Rackham (British, 1867–1939) |
-| 58 | [A Squirrel and a Crow](https://clevelandart.org/art/1954.653) | Arthur Rackham (British, 1867–1939) |
-| 59 | [The Poet Lin Bu Wandering in the Moonlight](https://clevelandart.org/art/1954.582) | Du Jin (Chinese, 1446–c. 1519) |
-| 60 | [Bamboo in Moonlight](https://clevelandart.org/art/1987.186) | Unknown artist |
-| 61 | [Point Judith, Rhode Island](https://clevelandart.org/art/1970.161) | Martin Johnson Heade (American, 1819–1904) |
-| 62 | [The heroine who waits anxiously for her absent lover (Utka Nayika)](https://clevelandart.org/art/1932.118) | Unknown artist |
-| 63 | [Drying the Linen, or Moonrise at the Priory](https://clevelandart.org/art/2020.109) | Maurice Denis (French, 1870–1943) |
-| 64 | [Moonlight, Bermuda](https://clevelandart.org/art/1928.219) | Gifford Beal (American, 1879–1956) |
-| 65 | [God of War](https://clevelandart.org/art/1992.278) | Paul Klee (German, 1879–1940) |
-| 66 | [Tightrope Walker](https://clevelandart.org/art/1961.154) | Paul Klee (German, 1879–1940) |
-| 67 | [With the Dot](https://clevelandart.org/art/1961.50) | Paul Klee (German, 1879–1940) |
-| 68 | [Carnival in the Snow](https://clevelandart.org/art/1969.46) | Paul Klee (German, 1879–1940) |
-| 69 | [The Garden of the Rousseau Family](https://clevelandart.org/art/1950.582) | James Ensor (Belgian, 1860–1949) |
-| 70 | [The Cathedral](https://clevelandart.org/art/2003.46) | James Ensor (Belgian, 1860–1949) |
-| 71 | [The Seven Deadly Sins](https://clevelandart.org/art/1971.108) | James Ensor (Belgian, 1860–1949) |
-| 72 | [Night Café](https://clevelandart.org/art/2006.139) | Louis Marcoussis (French, born Poland, 1883–1941) |
-| 73 | [Seated Man and Woman](https://clevelandart.org/art/2018.1064) | Célestin François Nanteuil (French, 1813–1873) |
-| 74 | [Dragon and Tiger](https://clevelandart.org/art/1959.136.1) | Sesson Shūkei (Japanese, c. 1492–c. 1577) |
-| 75 | [Nine Dragon Pool](https://clevelandart.org/art/1979.50) | Mei Qing (Chinese, 1623–1697) |
-| 76 | [Nine-Dragon Falls](https://clevelandart.org/art/1915.215) | Han Unpyeong (Korean) |
-| 77 | [Cinderella](https://clevelandart.org/art/2018.302) | Eugen Napoleon Neureuther (German, 1806–1862) |
-| 78 | [Little Briar Rose (Sleeping Beauty)](https://clevelandart.org/art/1993.133) | Eugen Napoleon Neureuther (German, 1806–1862) |
-| 79 | [Second Print from A Low Tide Pentaptych](https://clevelandart.org/art/1916.1108.b) | Utagawa Kuniyoshi (Japanese, 1797–1861) |
-| 80 | [Circus, No. 5](https://clevelandart.org/art/1930.168) | Augustus Peck (American, 1906–1975) |
-| 81 | [A Flying Angel (recto)](https://clevelandart.org/art/1938.388.a) | Giovanni Battista Piazzetta (Italian, 1682–1754) |
-| 82 | [No. 6: Fountain with Two Tritons Blowing Conch Shells](https://clevelandart.org/art/1952.518) | Gabriel Huquier (French, 1695–1772) |
-| 83 | [A Storm Behind the Isle of Wight](https://clevelandart.org/art/1948.461) | Julius Caesar Ibbetson (British, 1759–1817) |
-| 84 | [The Masquerade](https://clevelandart.org/art/1923.251) | Albrecht Dürer (German, 1471–1528) |
+**Dreams (cards 85–126):** 42 original drawings made for Outwit. Edit and redraw them with `python3 tools/draw-dixit.py`.
+
+**Paintings (cards 1–84):** the 84 cards are public domain works from the [Art Institute of Chicago](https://www.artic.edu/open-access) and the [Cleveland Museum of Art](https://www.clevelandart.org/open-access), both released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Images are resized, and the app brightens their colours slightly.
+
+| Card | Work | Artist | Style |
+|---|---|---|---|
+| 1 | [God of War](https://clevelandart.org/art/1992.278) | Paul Klee (German, 1879–1940) | Bold modern |
+| 2 | [Houses at Murnau](https://www.artic.edu/artworks/129849) | Vasily Kandinsky | Bold modern |
+| 3 | [Movement](https://www.artic.edu/artworks/65916) | Marsden Hartley | Bold modern |
+| 4 | [Painting with Troika](https://www.artic.edu/artworks/8983) | Vasily Kandinsky | Bold modern |
+| 5 | [Arlésiennes (Mistral)](https://www.artic.edu/artworks/19339) | Paul Gauguin | Bold modern |
+| 6 | [Landscape with Two Poplars](https://www.artic.edu/artworks/8980) | Vasily Kandinsky | Bold modern |
+| 7 | [Painting with Green Center](https://www.artic.edu/artworks/8987) | Vasily Kandinsky | Bold modern |
+| 8 | [The Bewitched Mill](https://www.artic.edu/artworks/9021) | Franz Marc | Bold modern |
+| 9 | [Improvisation No. 30 (Cannons)](https://www.artic.edu/artworks/8991) | Vasily Kandinsky | Bold modern |
+| 10 | [Madam Pompadour](https://www.artic.edu/artworks/27281) | Amedeo Modigliani | Bold modern |
+| 11 | [Mahana no atua (Day of the God)](https://www.artic.edu/artworks/27943) | Paul Gauguin | Painterly |
+| 12 | [Polynesian Woman with Children](https://www.artic.edu/artworks/34461) | Paul Gauguin | Painterly |
+| 13 | [Merahi metua no Tehamana (Tehamana Has Many Parents or The Ancestors of Tehamana)](https://www.artic.edu/artworks/60812) | Paul Gauguin | Painterly |
+| 14 | [No te aha oe riri (Why Are You Angry?)](https://www.artic.edu/artworks/16496) | Paul Gauguin | Painterly |
+| 15 | [Acrobats at the Cirque Fernando (Francisca and Angelina Wartenberg)](https://www.artic.edu/artworks/81558) | Pierre-Auguste Renoir | Painterly |
+| 16 | [Woman at the Piano](https://www.artic.edu/artworks/25825) | Pierre-Auguste Renoir | Painterly |
+| 17 | [Les Andelys, Côte d'Aval](https://www.artic.edu/artworks/122130) | Paul Signac | Painterly |
+| 18 | [The Bedroom](https://www.artic.edu/artworks/28560) | Vincent van Gogh | Painterly |
+| 19 | [Vase of Flowers](https://clevelandart.org/art/1958.46) | Odilon Redon (French, 1840–1916) | Painterly |
+| 20 | [Sita](https://www.artic.edu/artworks/80594) | Odilon Redon | Painterly |
+| 21 | [Violette Heymann](https://clevelandart.org/art/1926.1976) | Odilon Redon (French, 1840–1916) | Painterly |
+| 22 | [Madame Roulin Rocking the Cradle (La berceuse)](https://www.artic.edu/artworks/27949) | Vincent van Gogh | Painterly |
+| 23 | [Water Lilies](https://www.artic.edu/artworks/16568) | Claude Monet | Painterly |
+| 24 | [Grapes, Lemons, Pears, and Apples](https://www.artic.edu/artworks/64957) | Vincent van Gogh | Painterly |
+| 25 | [Bordighera](https://www.artic.edu/artworks/81537) | Claude Monet | Painterly |
+| 26 | [Oil Sketch for "A Sunday on La Grande Jatte — 1884"](https://www.artic.edu/artworks/61616) | Georges Seurat | Painterly |
+| 27 | [The Call](https://clevelandart.org/art/1943.392) | Paul Gauguin (French, 1848–1903) | Painterly |
+| 28 | [Still Life with Flowers](https://www.artic.edu/artworks/110982) | Odilon Redon | Painterly |
+| 29 | [Self-Portrait](https://www.artic.edu/artworks/80607) | Vincent van Gogh | Painterly |
+| 30 | [The Large Tree](https://clevelandart.org/art/1975.263) | Paul Gauguin (French, 1848–1903) | Painterly |
+| 31 | [Antibes](https://www.artic.edu/artworks/186427) | Henri Edmond Cross | Painterly |
+| 32 | [Bookstore Ed. Sagot](https://clevelandart.org/art/1976.1072.b) | Jules Chéret (French, 1836–1932) | Poster art |
+| 33 | [At the Circus Fernando: Medrano with a Piglet](https://www.artic.edu/artworks/145907) | Henri de Toulouse-Lautrec | Poster art |
+| 34 | [Elles: The Seated Clown, Mlle Cha-u-Ka-o
+ ](https://clevelandart.org/art/1925.1204.2) | Henri de Toulouse-Lautrec (French, 1864-1901) | Poster art |
+| 35 | [Eldorado: Aristide Bruant](https://www.artic.edu/artworks/67194) | Henri de Toulouse-Lautrec | Poster art |
+| 36 | [Ice Skating Rink](https://clevelandart.org/art/1978.1054) | Jules Chéret (French, 1836–1932) | Poster art |
+| 37 | [Olympia Montagne Russes](https://clevelandart.org/art/1987.1063) | Jules Chéret (French, 1836–1932) | Poster art |
+| 38 | [Musée Grévin, Black Magic](https://clevelandart.org/art/1987.1065) | Jules Chéret (French, 1836–1932) | Poster art |
+| 39 | [May Milton](https://www.artic.edu/artworks/63622) | Henri de Toulouse-Lautrec | Poster art |
+| 40 | [Jane Avril](https://www.artic.edu/artworks/67170) | Henri de Toulouse-Lautrec | Poster art |
+| 41 | [La Samaritaine](https://www.artic.edu/artworks/16907) | Alphonse Marie Mucha | Poster art |
+| 42 | [L'Artisan Moderne](https://www.artic.edu/artworks/13602) | Henri de Toulouse-Lautrec | Poster art |
+| 43 | [Lu Zhishen, Originally Named Lu Da (Kaosho Rochishin shomei Rotatsu), from the series "One Hundred and Eight Heroes of the Popular Water Margin (Tsuzoku Suikoden goketsu hyakuhachinin no hitori)"](https://www.artic.edu/artworks/130716) | Utagawa Kuniyoshi | Japanese prints |
+| 44 | [Moon and Smoke (Enchu no tsuki), from the series "One Hundred Aspects of the Moon (Tsuki hyaku sugata)"](https://www.artic.edu/artworks/197414) | Tsukioka Yoshitoshi | Japanese prints |
+| 45 | [Supernatural Beings at Shirazunoyabu in Yawata](https://www.artic.edu/artworks/196866) | Tsukioka Yoshitoshi | Japanese prints |
+| 46 | [Shirasuka: Shiomi Slope,no. 33 from the series Fifty-Three Stations of the Tokaido (Tōkaidō gojūsan tsugi)](https://www.artic.edu/artworks/18307) | Utagawa Hiroshige | Japanese prints |
+| 47 | [The Actor Hanaoka Miyako](https://www.artic.edu/artworks/19094) | Torii Kiyonobu I | Japanese prints |
+| 48 | [Guan Yu, Liu Bei, and Zhang Fei](https://www.artic.edu/artworks/81296) | Utagawa Kunisada I (Toyokuni III) | Japanese prints |
+| 49 | [The Strange Occurrence of Ukiyo Matahei and his Famous Paintings](https://clevelandart.org/art/1916.1160.b) | Utagawa Kuniyoshi (Japanese, 1797–1861) | Japanese prints |
+| 50 | [Omori Hikoshichi from the series “New Forms of the Thirty-Six Ghosts”](https://www.artic.edu/artworks/196862) | Tsukioka Yoshitoshi | Japanese prints |
+| 51 | [Kohada Koheiji, from the series "One Hundred Ghost Tales (Hyaku monogatari)"](https://www.artic.edu/artworks/47398) | Katsushika Hokusai | Japanese prints |
+| 52 | [Fishing Boats at Choshi in Shimosa (Soshu Choshi) from the series "One Thousand Pictures of the Ocean (Chie no umi)"](https://www.artic.edu/artworks/100627) | Katsushika Hokusai | Japanese prints |
+| 53 | [Gamo Sadahide's Servant, Toki Motosada, Hurling a Demon King to the Ground at Mount Inahana, from the series "New Forms of Thirty-Six Ghosts (Shinkei sanjuroku kaisen)"](https://www.artic.edu/artworks/196865) | Tsukioka Yoshitoshi | Japanese prints |
+| 54 | [Asakusa Rice Fields and Torinomachi Festival (Asakusa tanbo Torinomachi mode), from the series "One Hundred Famous Views of Edo (Meisho Edo hyakkei)"](https://www.artic.edu/artworks/13192) | Utagawa Hiroshige | Japanese prints |
+| 55 | [Hodogaya: Katabira River and Katabira Brige (Hodogaya, Katabiragawa Katabirabashi)—No. 5, from the series "Fifty-three Stations of the Tokaido (Tokaido gojusan tsugi)," also known as the Reisho Tokaido](https://www.artic.edu/artworks/18278) | Utagawa Hiroshige | Japanese prints |
+| 56 | [Under the Wave off Kanagawa (Kanagawa oki nami ura), also known as The Great Wave, from the series "Thirty-Six Views of Mount Fuji (Fugaku sanjurokkei)"](https://www.artic.edu/artworks/89503) | Katsushika Hokusai | Japanese prints |
+| 57 | [Sunrise on New Year's Day at Susaki (Susaki hatsu hinode no zu), from the series "Famous Places in the Eastern Capital (Toto meisho)"](https://www.artic.edu/artworks/9848) | Utagawa Kuniyoshi | Japanese prints |
+| 58 | [Kai Province: Monkey Bridge (Kai, Saruhashi), from the series "Famous Places in the Sixty-odd Provinces (Rokujuyoshu meisho zue)"](https://www.artic.edu/artworks/130542) | Utagawa Hiroshige | Japanese prints |
+| 59 | [Inume Pass in Kai Province (Koshu Inume-toge), from the series "Thirty-six Views of Mount Fuji (Fugaku sanjurokkei)"](https://www.artic.edu/artworks/24794) | Katsushika Hokusai | Japanese prints |
+| 60 | [Chrysanthemum and Horsefly, from an untitled series of Large Flowers](https://www.artic.edu/artworks/25110) | Katsushika Hokusai | Japanese prints |
+| 61 | [Krishna celebrates Holi](https://clevelandart.org/art/2018.104) | Unknown artist | Indian miniatures |
+| 62 | [Sindhu (Saindhava) Ragaputra of Shri Raga, from a Ragamala](https://clevelandart.org/art/2018.90) | Unknown artist | Indian miniatures |
+| 63 | [Maru Ragini, from a Ragamala (Garland of Melodies)](https://clevelandart.org/art/2018.168) | Unknown artist | Indian miniatures |
+| 64 | [Kausa Ragaputra of Malkos, from a Ragamala](https://clevelandart.org/art/2001.111) | Unknown artist | Indian miniatures |
+| 65 | [Krishna Exacts a Toll from the Milkmaids: Dana-Lila, from a Bhagavata Purana](https://clevelandart.org/art/2018.186) | Unknown artist | Indian miniatures |
+| 66 | [Krishna and Radha Quarreling: Shatha Nayaka, from a Rasikapriya](https://clevelandart.org/art/2018.158) | Unknown artist | Indian miniatures |
+| 67 | [Women worshiping a Shiva linga: Devagandhari Ragini of Hindol Raga, from a Ragamala](https://clevelandart.org/art/2018.87) | Unknown artist | Indian miniatures |
+| 68 | [A Woman Charms Snakes in the Wilderness: Asavari Ragini, from a Ragamala](https://clevelandart.org/art/2018.199) | Unknown artist | Indian miniatures |
+| 69 | [Krishna and Gopis](https://clevelandart.org/art/2003.343) | Unknown artist | Indian miniatures |
+| 70 | [Krishna Playing with the Gopis in the Yamuna](https://clevelandart.org/art/2018.118) | Unknown artist | Indian miniatures |
+| 71 | [Adoration of young Krishna](https://clevelandart.org/art/2018.97) | Unknown artist | Indian miniatures |
+| 72 | [Todi Ragini, from a Ragamala Series](https://clevelandart.org/art/2013.340) | Unknown artist | Indian miniatures |
+| 73 | [Krishna Quells the Serpent Kaliya, from a Bhagavata Purana](https://clevelandart.org/art/2018.141) | Unknown artist | Indian miniatures |
+| 74 | [Krishna returns with the cowherds to Braj, from a Bhagavata Purana](https://clevelandart.org/art/1971.301) | Unknown artist | Indian miniatures |
+| 75 | [Five Poses of Krishna Making Love, from a Bikaner Bhagavata Purana](https://clevelandart.org/art/2018.187) | Unknown artist | Indian miniatures |
+| 76 | [Woman Feeding Deer: Todi Ragini, from a Ragamala](https://clevelandart.org/art/2018.167) | Unknown artist | Indian miniatures |
+| 77 | [Krishna quells the serpent Kaliya (verso), from a Kalighat album](https://clevelandart.org/art/2003.113.b) | Unknown artist | Indian miniatures |
+| 78 | [Maharana Bhim Singh in Procession](https://www.artic.edu/artworks/49195) | Ghasi | Indian miniatures |
+| 79 | [Krishna and Satyabhama Storm the Citadel of Naraka, folio 97 from a Bhagavata Purana](https://clevelandart.org/art/2022.45) | Unknown artist | Indian miniatures |
+| 80 | [Radha’s Confidante Brings Her to Krishna, based on poetry of Bihari (Indian, 1595–1663)](https://clevelandart.org/art/2018.172) | Unknown artist | Indian miniatures |
+| 81 | [Portrait of Fred Adelbert Haywood](https://www.artic.edu/artworks/61112) | School of William Matthew Prior | Folk and naive |
+| 82 | [Sawmill, Outskirts of Paris](https://www.artic.edu/artworks/68433) | Henri Rousseau | Folk and naive |
+| 83 | [New England Country Seat](https://www.artic.edu/artworks/55692) | Artist unknown | Folk and naive |
+| 84 | [Saint Benedict Presenting his Rule to Benedictine and Cistercian Monks in a Historiated Initial "O" from a Choirbook](https://www.artic.edu/artworks/10927) | Martino di Bartolomeo di Biagio | Folk and naive |

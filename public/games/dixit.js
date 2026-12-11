@@ -1,4 +1,5 @@
 // Dixit screen: big picture cards; tap to select, a button to confirm.
+const lift = n => (n <= 84 ? ' lift' : ''); // the old paintings get a little extra colour; the drawings don't need it
 GameUI['dixit'] = (v, ctx) => {
   const L = ctx.local;
   const key = v.round + ':' + v.phase;
@@ -17,12 +18,12 @@ GameUI['dixit'] = (v, ctx) => {
     ctx.rerender();
   };
   const zoom = card => {
-    const bg = modal(h('img', { class: 'dx-big', src: `/dixit/${card}.jpg`, alt: 'Picture card' }), h('div', { class: 'row' }, h('button', { onclick: () => bg.remove() }, 'Close')));
+    const bg = modal(h('img', { class: 'dx-big' + lift(card), src: `/dixit/${card}.jpg`, alt: 'Picture card' }), h('div', { class: 'row' }, h('button', { onclick: () => bg.remove() }, 'Close')));
   };
   // A card: the picture selects (or enlarges, when there is nothing to choose); the corner button always enlarges.
   const card = (n, { pick, label, note, cls } = {}) => h('figure', { class: 'dx-card ' + (L.sel.includes(n) ? 'selected ' : '') + (cls || '') },
     h('button', { class: 'dx-pic', 'aria-label': pick ? 'Select this picture' : 'Enlarge picture', 'aria-pressed': pick ? String(L.sel.includes(n)) : null, onclick: () => (pick ? toggle(n) : zoom(n)) },
-      h('img', { src: `/dixit/${n}.jpg`, alt: label || 'Picture card', loading: 'lazy' })),
+      h('img', { class: lift(n).trim(), src: `/dixit/${n}.jpg`, alt: label || 'Picture card', loading: 'lazy' })),
     h('button', { class: 'dx-zoom', 'aria-label': 'Enlarge picture', onclick: () => zoom(n) }, '⤢'),
     note ? h('figcaption', null, note) : null);
 

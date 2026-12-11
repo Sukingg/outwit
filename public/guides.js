@@ -21,7 +21,7 @@ const GUIDES = {
     ['The goal', '<p>Poker with number cards, <b>1 to 10</b>. Finish with the most chips. You start with 30.</p>'],
     ['The deal', '<p>You get <b>2 private cards</b>. <b>4 shared cards</b> come out two at a time. Your hand is the best 5 of those 6. Everyone pays 1 chip to start.</p>', 1],
     ['Betting', '<p>On your turn choose <b>Check</b> or <b>Call</b> to stay in, <b>Bet</b> or <b>Raise</b> to push, or <b>Fold</b> to give up the hand. There is a betting round after each pair of shared cards.</p>'],
-    ['Sniping: the twist', '<p>Before the showdown, each player may name one exact hand, such as <b>Straight to 8</b>, or pass. Any hand that matches a snipe is <b>disqualified</b>, including your own.</p>', 2],
+    ['Sniping: the twist', '<p>Before the showdown, each player may name one exact hand, such as <b>Straight to 8</b>, or pass. Anyone else holding that hand is <b>disqualified</b>. Your own snipe never hits you, though someone else’s can.</p>', 2],
     ['Showdown', '<p>The best hand that wasn’t sniped takes the pot. If every hand is sniped, the pot carries over.</p>'],
     ['Hand ranks, best first', '<ol><li>Four of a kind</li><li>Full house</li><li>Straight</li><li>Three of a kind</li><li>Two pair</li><li>Pair</li><li>High card</li></ol><p>No flushes: the cards have no suits.</p>'],
     ['Winning', '<p>The game ends after 12 hands, or when one player has all the chips.</p><p class="tip"><b>Tip:</b> snipe the hand your opponent’s betting suggests, not the one the table makes obvious to everyone.</p>'],

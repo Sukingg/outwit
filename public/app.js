@@ -451,10 +451,23 @@ function roomView(st, isHost) {
         onclick: () => (isHost ? sendRaw({ type: 'select', gameId: g.id }) : showRules(g)) },
         h('span', { class: 'tile-art art-' + g.id }), h('span', null, h('b', null, g.name), h('small', null, g.blurb)), h('span', { class: 'players-n' }, players(g)))))]),
       sel ? h('div', { class: 'start-bar' },
+        optionPicker(sel, r, isHost),
         h('div', null, h('b', null, sel.name), h('div', { class: 'muted small' }, need), h('button', { class: 'link start-how', onclick: () => showRules(sel) }, 'How to play')),
         isHost ? h('button', { class: 'big', disabled: !fits(sel), onclick: () => sendRaw({ type: 'start' }) }, 'Start game')
           : h('span', { class: 'muted small' }, `${hostName} will start the game`)) : null,
       suggestButton()));
+}
+
+// Extra choices a game offers before it starts, such as Dixit's card pack. Only the host can change them.
+function optionPicker(def, room, isHost) {
+  if (!def.options) return null;
+  const { label, choices } = def.options;
+  const on = choices.find(c => c.id === (room.options || {})[def.id]) || choices[0];
+  return h('div', { class: 'opts' },
+    h('div', { class: 'opts-row', role: 'group', 'aria-label': label }, h('span', { class: 'muted small' }, label),
+      isHost ? choices.map(c => h('button', { class: 'opt' + (c === on ? ' on' : ''), 'aria-pressed': String(c === on), onclick: () => sendRaw({ type: 'option', choice: c.id }) }, c.name))
+        : h('b', null, on.name)),
+    h('div', { class: 'muted small' }, on.note));
 }
 
 const players = g => g.minPlayers === g.maxPlayers ? `${g.minPlayers} players` : `${g.minPlayers}–${g.maxPlayers} players`;

@@ -118,6 +118,21 @@ test('Hit or Stay: random bots, chips conserved, rules', () => {
   assert.throws(() => g4.action('a', { type: 'show', index: 0 }), /Already/);
 });
 
+test("Sniper Hold'em: your own snipe never hits you", () => {
+  const round = (snipes) => {
+    const g = G('sniper-holdem').create(players(2), fakeApi);
+    g.board = [2, 3, 7, 9]; g.shown = 4; g.hole = { a: [9, 1], b: [7, 1] }; g.in = ['a', 'b']; g.snipes = snipes; g.showdown();
+    return g.result;
+  };
+  const nines = { cat: 1, rank: 9 };
+  let r = round([{ by: 'a', ...nines }]); // sniping the hand you hold keeps it
+  assert.equal(r.hands.a.sniped, false); assert.deepEqual(r.winners, ['a']);
+  r = round([{ by: 'b', ...nines }]);
+  assert.equal(r.hands.a.sniped, true); assert.deepEqual(r.winners, ['b']);
+  r = round([{ by: 'a', ...nines }, { by: 'b', ...nines }]); // someone else's snipe still counts
+  assert.equal(r.hands.a.sniped, true);
+});
+
 test("Sniper Hold'em: random bots, chips conserved", () => {
   const SH = G('sniper-holdem');
   assert.equal(SH._eval([3, 4, 5, 6, 7, 7]).label, 'Straight to 7');
@@ -456,7 +471,8 @@ test('Scout: sets and runs, scouting, random games', () => {
 test('Dixit: scoring, hidden owners, random games', () => {
   const D = G('dixit');
   for (let t = 0; t < 150; t++) {
-    const n = 3 + (t % 6), g = D.create(players(n), fakeApi);
+    const pack = ['both', 'dreams', 'paintings'][t % 3], size = D._packs[pack].length;
+    const n = 3 + (t % (pack === 'dreams' ? 4 : 6)), g = D.create(players(n), { option: pack });
     let s = 0;
     while (g.phase !== 'over' && s++ < 2000) {
       if (g.phase === 'clue') g.action(g.storyteller, { type: 'clue', card: pickR(g.hands[g.storyteller]), text: 'x' });
@@ -468,7 +484,7 @@ test('Dixit: scoring, hidden owners, random games', () => {
         g.action(id, { type: 'vote', card: pickR(g.table.filter(c => !g.played[id].includes(c))) });
       } else g.action(pickR(g.order), { type: 'next' });
       const all = [...g.deck, ...g.discard, ...Object.values(g.hands).flat(), ...(g.phase === 'vote' || g.phase === 'reveal' || g.phase === 'over' ? g.table : Object.values(g.played).flat())];
-      assert.equal(new Set(all).size, 84); assert.equal(all.length, 84);
+      assert.equal(new Set(all).size, size); assert.equal(all.length, size); assert.ok(all.every(c => D._packs[pack].includes(c)));
     }
     assert.equal(g.phase, 'over'); assert.ok(g.winners.length >= 1 && g.scores[g.winners[0]] >= 30);
     assert.deepEqual(g.view('spectator').hand, []);
@@ -490,7 +506,7 @@ test('Dixit: scoring, hidden owners, random games', () => {
   g.action('a', { type: 'clue', card: g.hands.a[0], text: 'x' });
   assert.throws(() => g.action('b', { type: 'submit', cards: [g.hands.b[0]] }), /two/);
   const fs = require('fs');
-  for (let i = 1; i <= 84; i++) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'dixit', i + '.jpg')), 'picture ' + i);
+  for (const i of D._packs.both) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'dixit', i + '.jpg')), 'picture ' + i);
 });
 
 test('Winners: every game can name one, teams win together', () => {
@@ -595,6 +611,43 @@ async function e2e() {
       if (pic) assert.ok(fsx.existsSync(path.join(pub, 'guide', `${g.id}-${pic}.jpg`)), `${g.id} picture ${pic}`);
     }
   }
+  // game options: only the host picks, the pick reaches the game, and its player limit holds
+  const R = await post({ op: 'create', name: 'H' }), rc = R.joined.code, host = R.joined.playerId, extra = [];
+  for (let i = 0; i < 6; i++) extra.push((await post({ op: 'join', code: rc, name: 'P' + i })).joined.playerId);
+  await post({ op: 'select', code: rc, playerId: host, gameId: 'dixit' });
+  assert.equal((await post({ op: 'option', code: rc, playerId: extra[0], choice: 'dreams' })).status, 403);
+  assert.equal((await post({ op: 'option', code: rc, playerId: host, choice: 'nope' })).status, 400);
+  assert.equal((await post({ op: 'option', code: rc, playerId: host, choice: 'dreams' })).room.options.dixit, 'dreams');
+  assert.match((await post({ op: 'start', code: rc, playerId: host })).error, /up to 6 players/);
+  await post({ op: 'leave', code: rc, playerId: extra[5] });
+  const started = await post({ op: 'start', code: rc, playerId: host });
+  assert.ok(started.game.view.hand.every(c => c > 84), 'dealt from the chosen pack');
+  // admin: sees rooms and games played, and can delete a room
+  process.env.ADMIN_KEY = 'test-key-1';
+  const adm = x => post({ op: 'admin', key: 'test-key-1', ...x });
+  const A1 = await post({ op: 'create', name: 'Ada' }), ac = A1.joined.code, a1 = A1.joined.playerId;
+  const a2 = (await post({ op: 'join', code: ac, name: 'Bo' })).joined.playerId;
+  const count = async () => (await adm()).games.find(g => g.name === "Sniper Hold'em");
+  const was = await count();
+  await post({ op: 'select', code: ac, playerId: a1, gameId: 'sniper-holdem' });
+  let cur = await post({ op: 'start', code: ac, playerId: a1 });
+  const idOf = [a1, a2];
+  for (let i = 0; i < 500 && !cur.game.view.final; i++) { // every hand folded straight away, until the last one
+    if (cur.game.view.phase === 'result') cur = await post({ op: 'action', code: ac, playerId: a1, data: { type: 'next' } });
+    else cur = await post({ op: 'action', code: ac, playerId: idOf.find(id => id === cur.game.view.turn), data: { type: 'fold' } });
+  }
+  assert.ok(cur.game.view.final);
+  await post({ op: 'action', code: ac, playerId: a1, data: { type: 'next' } }); // looking at the end again doesn't count twice
+  const now_ = await count();
+  assert.deepEqual([now_.started - was.started, now_.finished - was.finished], [1, 1], 'many hands, one game');
+  const row = (await adm()).rooms.find(x => x.code === ac);
+  assert.deepEqual([row.players, row.online, row.game, row.over], [['Ada', 'Bo'], 2, "Sniper Hold'em", true]);
+  assert.ok(!JSON.stringify((await adm()).rooms).includes(a1), 'no player ids');
+  assert.equal((await post({ op: 'admin', key: 'wrong', remove: ac })).status, 403);
+  assert.ok((await adm()).rooms.some(x => x.code === ac), 'a wrong password deletes nothing');
+  assert.ok(!(await adm({ remove: ac })).rooms.some(x => x.code === ac));
+  assert.equal((await post({ op: 'state', code: ac, playerId: a1 })).status, 404);
+  delete process.env.ADMIN_KEY;
   // presence: frequent polls don't each write, and a quiet player still counts as here
   const st2 = require('../lib/store').getStore(), realTouch = st2.touch;
   let touches = 0; st2.touch = (...a) => { touches++; return realTouch.apply(st2, a); };
