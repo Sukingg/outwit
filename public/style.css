@@ -642,3 +642,6 @@ button.bg-cell.open { background: #ffffff40; }
 .te-bidlist { margin-top: 8px; }
 .te-reads { font-weight: 600; font-size: 14px; color: var(--muted); }
 @media (min-width: 820px) { .te-grid { flex-direction: row; } .te-main { flex: 1.4; } .te-side { flex: 1; } }
+
+.name-edit { margin: 8px 0 12px; } .name-edit input { width: 100%; }
+.roster .who.me { cursor: pointer; }

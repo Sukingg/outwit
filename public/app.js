@@ -85,6 +85,8 @@ function myLook() {
 }
 function pickCharacter() {
   let look = { ...myLook() };
+  const me = S.state && S.state.room && S.state.room.players.find(p => p.id === S.state.you);
+  const nameBox = S.code ? h('input', { id: 'edit-name', value: me ? me.name : myName(), maxlength: 16, autocomplete: 'off', 'aria-label': 'Your name' }) : null;
   let tab = Math.floor(look.c / LOOKS.PER_SET); // open on the style you're wearing
   const body = h('div');
   const draw = () => {
@@ -96,8 +98,13 @@ function pickCharacter() {
   };
   const show = () => { const on = body.querySelector('.face-tab.on'); if (on) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 40; };
   draw();
-  const bg = modal(h('h3', null, 'Pick your character'), body, h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => bg.remove() }, 'Cancel'),
-    h('button', { onclick: () => { bg.remove(); LS.set('look', JSON.stringify(look)); if (S.code) sendRaw({ type: 'look', look }); else render(); } }, 'That’s me')));
+  const bg = modal(h('h3', null, S.code ? 'Your name and character' : 'Pick your character'), nameBox ? h('div', { class: 'name-edit' }, h('label', { for: 'edit-name' }, 'Your name'), nameBox) : null, body, h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => bg.remove() }, 'Cancel'),
+    h('button', { onclick: () => {
+      const name = nameBox ? nameBox.value.trim().replace(/\s+/g, ' ').slice(0, 16) : null;
+      if (nameBox && !name) return toast('Enter a name');
+      bg.remove(); LS.set('look', JSON.stringify(look)); if (name) LS.set('name', name);
+      if (S.code) sendRaw({ type: 'look', look, name }); else render();
+    } }, S.code ? 'Save' : 'That’s me')));
   show();
 }
 
@@ -251,7 +258,9 @@ function playerStrip(players, you, turn) {
   const done = new Set(turn ? turn.done : []);
   return h('div', { class: 'roster' }, players.map(p => {
     const state = up.has(p.id) ? ' up' : done.has(p.id) ? ' done' : up.size ? ' idle' : '';
-    return h('span', { class: 'who' + state + (p.id === you ? ' me' : '') + (p.connected ? '' : ' off'), title: p.name },
+    const mine = p.id === you;
+    return h('span', { class: 'who' + state + (mine ? ' me' : '') + (p.connected ? '' : ' off'), title: mine ? 'Change your name or character' : p.name,
+      ...(mine ? { role: 'button', tabindex: '0', 'aria-label': 'Change your name or character', onclick: pickCharacter, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickCharacter(); } } } : {}) },
       avatar(p.look), h('span', null, p.id === you ? 'You' : p.name),
       done.has(p.id) ? h('i', { class: 'tick', 'aria-label': 'has moved' }, '✓') : null);
   }));
@@ -438,7 +447,7 @@ function roomView(st, isHost) {
         h('div', { class: 'big-code' }, r.code),
         h('button', { class: 'secondary', onclick: () => copyInvite(r.code) }, 'Copy invite link')),
       h('h3', null, `Players · ${online}`),
-      h('p', { class: 'muted small' }, 'Tap your character to change it.'),
+      h('p', { class: 'muted small' }, 'Tap your character to change your name or look, any time.'),
       h('ul', { class: 'players' }, r.players.map((p, i) => h('li', { class: p.connected ? '' : 'off' },
         p.id === st.you ? h('button', { class: 'me-face', 'aria-label': 'Change your character', title: 'Change your character', onclick: pickCharacter }, avatar(p.look)) : avatar(p.look),
         h('span', null, p.name), p.id === st.you ? h('span', { class: 'tag me' }, 'you') : null, p.id === r.hostId ? h('span', { class: 'tag' }, 'host') : null,

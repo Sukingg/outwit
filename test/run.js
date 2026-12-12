@@ -744,6 +744,17 @@ async function e2e() {
   assert.deepEqual(other.room.players[1].look, { c: 7, k: 1 });
   const changed = await post({ op: 'look', code: made.joined.code, playerId: other.joined.playerId, look: { c: 11, k: 7 } });
   assert.deepEqual(changed.room.players.map(p => p.look), [{ c: 7, k: 2 }, { c: 11, k: 7 }]);
+  // a name can be changed any time too, even in a game, and an empty one is refused
+  await post({ op: 'select', code: made.joined.code, playerId: made.joined.playerId, gameId: 'hit-stay' });
+  const running = await post({ op: 'start', code: made.joined.code, playerId: made.joined.playerId });
+  assert.ok(running.game, 'the game is running');
+  const renamed = await post({ op: 'look', code: made.joined.code, playerId: other.joined.playerId, name: '  New   Name  ', look: { c: 3, k: 4 } });
+  assert.deepEqual(renamed.room.players.map(p => p.name), ['Looks', 'New Name']); assert.deepEqual(renamed.room.players[1].look, { c: 3, k: 4 });
+  assert.ok(renamed.game, 'still in the game');
+  const justName = await post({ op: 'look', code: made.joined.code, playerId: other.joined.playerId, name: 'Only Name' });
+  assert.deepEqual(justName.room.players[1].look, { c: 3, k: 4 }, 'a name change leaves the look alone');
+  const blank = await post({ op: 'look', code: made.joined.code, playerId: other.joined.playerId, name: '   ' });
+  assert.equal(blank.status, 400); assert.match(blank.error, /name/i);
   // the character list the server validates against matches the one the page draws
   const drawn = require('vm').runInNewContext(require('fs').readFileSync(path.join(__dirname, '..', 'public', 'avatars.js'), 'utf8') + ';LOOKS');
   assert.equal(drawn.CHARACTERS.length, 48); assert.equal(drawn.SETS.length * drawn.PER_SET, 48);
