@@ -33,4 +33,6 @@ Dixit has several card packs, none of them the published game's cards: public do
 
 Secret Hitler is adapted from the game by Mike Boxleiter, Tommy Maranges and Max Temkin (secrethitler.com), licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The adaptation here is shared under the same licence and is for non-commercial use only.
 
+Flag Memory's flag pictures are from [flag-icons](https://github.com/lipis/flag-icons) (MIT licence, copy in `public/flags/LICENSE.txt`).
+
 Clue Me Not's word vectors are derived from ConceptNet Numberbatch (CC BY-SA 4.0); see `lib/data/LICENSE.md`.

@@ -1,6 +1,6 @@
 // Simulated-player tests: game logic with random bots, plus an end-to-end room test over WebSockets.
 const assert = require('assert');
-const path = require('path');
+const path = require('path'); const fs = require('fs');
 const G = n => require(path.join(__dirname, '..', 'games', n));
 const fakeApi = { timer: () => 0, clear() {}, changed() {}, dispose() {} };
 const pickR = a => a[Math.floor(Math.random() * a.length)];
@@ -11,7 +11,7 @@ function test(name, fn) { try { fn(); passed++; console.log('✓', name); } catc
 // Every successful move in every test below must come from someone the "Your turn" bar was pointing at,
 // and a game that still needs a move must be waiting on someone.
 const { turns, turnFor } = require('../lib/turns');
-const BETWEEN = { 'lowest-unique': ['result'], 'memory-poker': ['memorize', 'result'], 'sniper-holdem': ['result'], 'hit-stay': ['result'], 'word-clue': ['turnEnd', 'aiClue'], 'color-link': ['roundEnd'], 'code-names': ['teams'], 'sushi-go': ['roundEnd'], bananagrams: ['play'], 'tower-of-equations': ['think', 'undercut', 'result'], scout: ['roundEnd'], dixit: ['reveal'] };
+const BETWEEN = { 'lowest-unique': ['result'], 'memory-poker': ['memorize', 'result'], 'sniper-holdem': ['result'], 'hit-stay': ['result'], 'word-clue': ['turnEnd', 'aiClue'], 'color-link': ['roundEnd'], 'code-names': ['teams'], 'sushi-go': ['roundEnd'], bananagrams: ['play'], 'tower-of-equations': ['think', 'undercut', 'result'], scout: ['roundEnd'], dixit: ['reveal'], 'flag-memory': ['memorize', 'reveal'] };
 const ANYONE = ['next', 'skipMemo', 'seat', 'begin', 'peel', 'dump', 'bid']; // Bananagrams and Tower of Equations is played by everyone at once, all the time
 const seen = new Set();
 for (const def of require('../games').list) {
@@ -614,6 +614,88 @@ test('Tower of Equations: reading towers, moves, bidding and scoring', () => {
     }
     assert.equal(x.phase, 'over'); assert.ok(x.winners.length >= 1);
   }
+});
+
+test('Flag Memory: dealing, secrecy, picks, scoring and rounds', () => {
+  const FM = G('flag-memory'), D = FM._data, codes = Object.keys(D.NAMES);
+  // the flag pictures and the name list match exactly, and none is a heavy file
+  const files = fs.readdirSync(path.join(__dirname, '..', 'public', 'flags')).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4)).sort();
+  assert.deepEqual(files, codes.slice().sort()); assert.ok(codes.length >= 150);
+  for (const c of codes) assert.ok(fs.statSync(path.join(__dirname, '..', 'public', 'flags', c + '.svg')).size <= 40000, c + ' is small');
+  assert.ok(Object.values(D.NAMES).every(n => n && typeof n === 'string'));
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'flags', 'LICENSE.txt')), 'the flag licence ships with the flags');
+  // a deal: 10 shown twice (second pass reordered), 30 in the grid with exactly the 5 kept, no repeats
+  for (let t = 0; t < 400; t++) {
+    const d = FM._deal(t % 2 ? [] : codes.slice(0, 120)), shown = new Set(d.shown);
+    assert.equal(shown.size, 10); assert.equal(d.seq.length, 20);
+    assert.deepEqual(d.seq.slice(0, 10).sort(), d.shown.slice().sort()); assert.deepEqual(d.seq.slice(10).sort(), d.shown.slice().sort());
+    assert.notDeepEqual(d.seq.slice(0, 10), d.seq.slice(10)); assert.notEqual(d.seq[9], d.seq[10], 'no flag twice in a row');
+    assert.equal(d.grid.length, 30); assert.equal(new Set(d.grid).size, 30); assert.ok(d.grid.every(c => D.NAMES[c]));
+    assert.equal(d.kept.length, 5); assert.ok(d.kept.every(c => shown.has(c) && d.grid.includes(c)));
+    assert.deepEqual(d.grid.filter(c => shown.has(c)).sort(), d.kept.slice().sort(), 'the only shown flags in the grid are the kept five');
+  }
+  // a whole game never repeats a flag while the pool allows
+  const g5 = FM.create(players(3), fakeApi), all = [];
+  for (let r = 0; r < 5; r++) { all.push(...g5.shown, ...g5.grid.filter(c => !g5.shown.includes(c))); for (let i = 0; i < 3; i++) g5.tick(Date.now() + (r * 3 + i + 1) * 1e7); }
+  assert.equal(new Set(all).size, all.length, 'no flag twice in a 5-round game'); assert.equal(g5.phase, 'over');
+  // views: the ten flags go out while shown but never with the grid; the answer stays hidden until the reveal
+  const g = FM.create(players(3), fakeApi), flagsIn = v => { const out = []; JSON.stringify(v, (k, x) => { if (typeof x === 'string' && D.NAMES[x]) out.push(x); return x; }); return out; };
+  const hidden = g.shown.filter(c => !g.kept.includes(c)), wasShown = g.shown.slice(), kept = g.kept.slice(), grid = g.grid.slice();
+  let v = g.view('a');
+  assert.equal(v.phase, 'memorize'); assert.equal(v.seq.length, 20); assert.ok(!v.grid && !v.kept && !v.names && !v.shown);
+  assert.ok(v.deadlineIn > D.LEAD_MS + 19000 && v.deadlineIn <= D.LEAD_MS + 20000, 'the clock covers the get-ready and 20 flags');
+  assert.throws(() => g.action('a', { type: 'picks', flags: [] }), /Not now/);
+  assert.equal(g.tick(Date.now() + 1000), false); // not yet
+  assert.equal(g.tick(Date.now() + D.LEAD_MS + 21000), true); assert.equal(g.phase, 'select');
+  v = g.view('a');
+  assert.deepEqual(v.grid, grid); assert.ok(!v.seq && !v.kept && !v.names && !v.shown && !v.got, 'nothing about the answer');
+  assert.equal(flagsIn(v).filter(c => hidden.includes(c)).length, 0, 'the five that are not in the grid are not sent');
+  assert.deepEqual(v.picks, []); assert.deepEqual(v.submitted, []); assert.ok(v.deadlineIn > 29000, "30 seconds from when the grid appears");
+  // picks: only grid flags, at most five, no repeats; yours only; submit needs five
+  const decoy = grid.find(c => !kept.includes(c)), decoys = grid.filter(c => !kept.includes(c));
+  assert.throws(() => g.action('a', { type: 'picks', flags: [...kept, decoy] }), /up to 5/); assert.throws(() => g.action('a', { type: 'picks', flags: [kept[0], kept[0]] }), /grid/);
+  assert.throws(() => g.action('a', { type: 'picks', flags: ['zz'] }), /grid/); assert.throws(() => g.action('zz', { type: 'picks', flags: [] }), /not in this game/);
+  g.action('a', { type: 'picks', flags: [kept[0], decoys[0]] }); assert.deepEqual(g.view('a').picks, [kept[0], decoys[0]]); assert.deepEqual(g.view('b').picks, [], 'picks are private');
+  assert.throws(() => g.action('a', { type: 'submit' }), /Pick 5/);
+  g.action('b', { type: 'submit', flags: kept }); assert.deepEqual(g.view('c').submitted, ['b']); assert.equal(g.phase, 'select');
+  assert.throws(() => g.action('b', { type: 'picks', flags: [] }), /already submitted/);
+  // time runs out: a's unsubmitted picks count as they are, c's empty picks score 0
+  assert.equal(g.tick(Date.now() + D.LEAD_MS + 21000 + 31000 + 40000), true); assert.equal(g.phase, 'reveal');
+  assert.deepEqual(g.got, { a: 1, b: 5, c: 0 }); assert.deepEqual(g.score, { a: 1, b: 5, c: 0 });
+  v = g.view('c');
+  assert.deepEqual([...v.kept].sort(), kept.slice().sort()); assert.deepEqual(v.shown.slice().sort(), wasShown.slice().sort()); assert.equal(v.names[kept[0]], D.NAMES[kept[0]]);
+  assert.deepEqual(v.picks.a, [kept[0], decoys[0]]); assert.deepEqual(v.got, { a: 1, b: 5, c: 0 });
+  // everyone ready starts the next round; one alone doesn't
+  g.action('a', { type: 'next' }); g.action('a', { type: 'next' }); assert.equal(g.phase, 'reveal'); g.action('b', { type: 'next' }); assert.equal(g.round, 1);
+  g.action('c', { type: 'next' }); assert.equal(g.round, 2); assert.equal(g.phase, 'memorize'); assert.deepEqual(g.view('a').scores.map(s => s.score), [1, 5, 0], 'scores carry over');
+  assert.throws(() => g.action('a', { type: 'next' }), /Not yet/);
+  // the rounds option, and ties share the win
+  assert.equal(FM.create(players(2), { option: '3' }).rounds, 3); assert.equal(FM.create(players(2), { option: '5' }).rounds, 5); assert.equal(FM.create(players(2), {}).rounds, 5);
+  const t = FM.create(players(3), { option: '3' });
+  for (let r = 0; r < 3; r++) {
+    t.tick(t.deadline + 1); for (const id of ['a', 'b']) t.action(id, { type: 'submit', flags: t.kept }); // c never picks, so the clock ends the round
+    assert.equal(t.phase, 'select'); t.tick(t.deadline + 1);
+    assert.equal(t.phase, 'reveal'); for (const id of ['a', 'b', 'c']) t.action(id, { type: 'next' });
+  }
+  assert.equal(t.phase, 'over'); assert.deepEqual(t.winners, ['a', 'b']); assert.deepEqual(t.score, { a: 15, b: 15, c: 0 }); assert.equal(t.history.length, 3);
+  assert.deepEqual(t.view('c').winners, ['a', 'b']); assert.ok(!t.view('c').grid && !t.view('c').kept);
+  // the game survives being saved and loaded between requests
+  const saved = JSON.parse(JSON.stringify(FM.create(players(3), fakeApi))), back = Object.assign(Object.create(FM.Class.prototype), saved);
+  back.tick(Date.now() + 1e7); assert.equal(back.phase, 'select'); back.action('a', { type: 'picks', flags: [back.grid[0]] });
+  // bots that remember some flags: whole games, with the turn bar kept honest
+  for (let n = 0; n < 8; n++) {
+    const x = FM.create(players(2 + n % 7), { option: n % 2 ? '3' : '5' }); let guard = 0;
+    while (x.phase !== 'over' && guard++ < 100) {
+      if (x.phase === 'memorize') x.tick(x.deadline + 1);
+      else if (x.phase === 'select') {
+        for (const { id } of players(x.order.length)) { if (x.submitted[id]) continue; const right = x.kept.slice(0, Math.floor(Math.random() * 6)), fill = x.grid.filter(c => !x.kept.includes(c)).slice(0, 5 - right.length); x.action(id, { type: 'picks', flags: right }); x.action(id, { type: 'submit', flags: [...right, ...fill] }); }
+      } else if (x.phase === 'reveal') for (const { id } of players(x.order.length)) { if (x.phase === 'reveal') x.action(id, { type: 'next' }); }
+    }
+    assert.equal(x.phase, 'over'); assert.ok(x.winners.length >= 1);
+    assert.equal(Object.values(x.score).reduce((a, b) => a + b, 0), x.history.reduce((a, r) => a + Object.values(r).reduce((p, q) => p + q, 0), 0));
+  }
+  // the page and the admin's gallery know the game
+  const gal = require('../lib/gallery').gallery().find(e => e.id === 'flag-memory'); assert.equal(gal.groups[0].items.length, codes.length);
 });
 
 test('Dixit: scoring, hidden owners, random games', () => {

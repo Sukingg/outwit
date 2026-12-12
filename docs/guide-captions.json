@@ -59,6 +59,11 @@
     "Each round: a target number and a tower height. Work it out on your own copy.",
     "The lowest caller builds it in front of everyone."
   ],
+  "flag-memory": [
+    "Ten flags flash by, one second each, then the same ten again.",
+    "Tap the five that were in it, then Submit.",
+    "See what was in the grid, and what everyone picked."
+  ],
   "bananagrams": [
     "Tap a tile, then a square, to build your own crossword.",
     "Every word must be real. Place all your tiles, then Peel."

@@ -12,6 +12,7 @@ _Generated from the in-app rules by `npm run docs`. Edit the rules in `games/`, 
 - [Tower of Equations](#tower-of-equations) (2–4 players)
 - [Color Link](#color-link) (2 players)
 - [Bananagrams](#bananagrams) (2–8 players)
+- [Flag Memory](#flag-memory) (2–8 players)
 - [Secret Hitler](#secret-hitler) (5–10 players)
 - [Avalon](#avalon) (5–10 players)
 - [Code Names](#code-names) (4–12 players)
@@ -199,6 +200,20 @@ Words are checked against the ENABLE word list (public domain). Proper names and
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/bananagrams-1.jpg" width="300" alt="Bananagrams: Tap a tile, then a square, to build your own crossword."><br><sub>Tap a tile, then a square, to build your own crossword.</sub></td><td width="320" valign="top"><img src="../public/guide/bananagrams-2.jpg" width="300" alt="Bananagrams: Every word must be real. Place all your tiles, then Peel."><br><sub>Every word must be real. Place all your tiles, then Peel.</sub></td></tr></table>
 
+## Flag Memory
+
+*2–8 players.* Ten flags flash by, twice. Then spot the five that were among them in a grid of thirty.
+
+Each round, **10 country flags** flash by on everyone’s phone, **one second each**. Then it all happens **again** with the same ten in a different order.
+
+Next, a grid of **30 flags** appears. Only **5** of the ten you saw are in it; the other 25 are new. Tap the **5 you remember** and press Submit. You have 30 seconds, and everyone plays at once.
+
+**Scoring:** one point for each correct flag, so up to 5 a round. Wrong taps cost nothing, but you only have 5 taps. Flags you picked but didn’t submit still count when time runs out.
+
+After the last round, the highest total wins. The flags are the real ones (every country, not just the famous ones), so some of the look-alikes are cruel.
+
+<table><tr><td width="320" valign="top"><img src="../public/guide/flag-memory-1.jpg" width="300" alt="Flag Memory: Ten flags flash by, one second each, then the same ten again."><br><sub>Ten flags flash by, one second each, then the same ten again.</sub></td><td width="320" valign="top"><img src="../public/guide/flag-memory-2.jpg" width="300" alt="Flag Memory: Tap the five that were in it, then Submit."><br><sub>Tap the five that were in it, then Submit.</sub></td><td width="320" valign="top"><img src="../public/guide/flag-memory-3.jpg" width="300" alt="Flag Memory: See what was in the grid, and what everyone picked."><br><sub>See what was in the grid, and what everyone picked.</sub></td></tr></table>
+
 ## Secret Hitler
 
 *5–10 players.* Liberals against hidden Fascists. Elect governments, pass policies, and work out who is lying.
@@ -317,6 +332,6 @@ Everyone holds picture cards. Players take turns as the **storyteller**.
 
 The first to **30 points** wins.
 
-The host picks a card pack: **Dreams** (drawings made for Outwit), **Paintings** (public domain art from the Art Institute of Chicago and the Cleveland Museum of Art) or both, or a themed pack of public domain pictures: **Science plates**, **Engravings**, **Alchemy & stars**, **Labels**, **Strange places** and **Mosaics & frescoes**. **Everything** mixes them all. Packs of fewer than 54 cards are for up to 6 players.
+The host picks a card pack: **Dreams** (drawings made for Outwit), **Paintings** (public domain art from the Art Institute of Chicago and the Cleveland Museum of Art) or both, or a themed pack of public domain pictures: **Science plates**, **Engravings**, **Alchemy & stars**, **Labels**, **Strange places** and **Mosaics & frescoes**. **Everything** mixes them all.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/dixit-1.jpg" width="300" alt="Dixit: The storyteller picks a card and gives a clue."><br><sub>The storyteller picks a card and gives a clue.</sub></td><td width="320" valign="top"><img src="../public/guide/dixit-2.jpg" width="300" alt="Dixit: After the vote you see whose card was whose."><br><sub>After the vote you see whose card was whose.</sub></td></tr></table>

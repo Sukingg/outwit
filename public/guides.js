@@ -124,6 +124,13 @@ const GUIDES = {
     ['Prove it', '<p>The lowest caller has 60 seconds to build the tower in no more moves than they called. A first caller scores <b>+1</b> or <b>−1</b>; an undercutter <b>+2</b> or <b>−2</b>. A failed build is put back.</p>'],
     ['Winning', '<p>The first to <b>3 points</b> wins, or the highest score after 12 rounds.</p><p class="tip"><b>Tip:</b> an undercut pays double, but only if you can really do it.</p>'],
   ],
+  'flag-memory': [
+    ['The goal', '<p>Remember country flags better than your friends. Everyone plays <b>at once</b>, on their own phone, for 5 rounds (or 3 if the host picked a shorter game).</p>'],
+    ['Watch the flags', '<p>After a short <b>get ready</b>, <b>10 flags</b> flash by, <b>one second each</b>. Then the same ten come <b>again</b> in a different order.</p>', 1],
+    ['Spot the five', '<p>A grid of <b>30 flags</b> appears. Only <b>5</b> of the ten you saw are in it; the other 25 are new. Tap the <b>5 you remember</b> (tap again to take one off), then <b>Submit</b>. You have 30 seconds.</p>', 2],
+    ['The answers', '<p>You score <b>one point for each right flag</b>. Everyone sees the ten flags, the five in the grid, and what each player picked.</p>', 3],
+    ['Winning', '<p>The highest total after the last round wins. Flags you picked but didn’t submit still count when time runs out.</p><p class="tip"><b>Tip:</b> watch out for look-alikes. Ireland and Italy, or Romania and Chad, are easy to swap.</p>'],
+  ],
   bananagrams: [
     ['The goal', '<p>A word race. Build your own crossword from letter tiles, and be the first to use <b>every tile</b> once the bag runs low.</p><p>There are no turns: everyone builds at the same time.</p>'],
     ['Build your board', '<p>Tap one of your tiles, then tap a square to place it. Tap a placed tile to move it, or send it back to your tiles. Your board is private to you.</p>', 1],

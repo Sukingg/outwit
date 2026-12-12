@@ -645,3 +645,44 @@ button.bg-cell.open { background: #ffffff40; }
 
 .name-edit { margin: 8px 0 12px; } .name-edit input { width: 100%; }
 .roster .who.me { cursor: pointer; }
+
+/* Flag Memory */
+.art-flag-memory { background: linear-gradient(135deg, #3d8bff, #ff5c8a); }
+.art-flag-memory::after { content: '🚩'; font-size: 22px; }
+.fm { display: flex; flex-direction: column; gap: 10px; }
+.fm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 17px; }
+.fm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fm-flag { display: inline-block; aspect-ratio: 4 / 3; width: 100%; border: 1px solid rgb(0 0 0 / .22); border-radius: 5px; overflow: hidden; background: #fff; line-height: 0; box-shadow: 0 2px 0 rgb(0 0 0 / .12); }
+.fm-flag img { width: 100%; height: 100%; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; }
+.fm-flag.big { border-radius: 10px; border-width: 2px; box-shadow: 0 6px 18px rgb(30 10 60 / .25); }
+.fm-stage { display: grid; place-items: center; min-height: 262px; padding: 14px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.fm-stage .fm-flag.big { max-width: 320px; }
+.fm-ready { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.fm-ready small { font-size: 18px; font-weight: 700; color: var(--muted); } .fm-ready b { font-size: 72px; line-height: 1; }
+.fm-note { text-align: center; font-weight: 700; min-height: 1.5em; }
+.fm-bar { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; } .fm-bar i { height: 8px; border-radius: 4px; background: var(--line); }
+.fm-bar i.done { background: var(--gold); opacity: .55; } .fm-bar i.now { background: var(--gold); }
+.fm-count { display: flex; justify-content: space-between; align-items: baseline; } .fm-count b { font-size: 26px; } .fm-count small { color: var(--muted); font-weight: 600; }
+.fm-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.fm-cell { position: relative; display: grid; place-items: center; width: 100%; min-height: 56px; aspect-ratio: 1 / .92; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); box-shadow: 0 3px 0 rgb(0 0 0 / .14); }
+.fm-cell:disabled { opacity: 1; }
+.fm-cell.on { box-shadow: 0 0 0 3px var(--gold), 0 3px 0 rgb(0 0 0 / .14); transform: translateY(-1px); }
+.fm-cell.right { box-shadow: 0 0 0 3px var(--green); } .fm-cell.wrong { box-shadow: 0 0 0 3px var(--red); opacity: .85; }
+.fm-cell.missed { outline: 3px dashed var(--green); outline-offset: 0; }
+.fm-grid.still .fm-cell { box-shadow: none; }
+.fm-grid.still .fm-cell.right { box-shadow: 0 0 0 3px var(--green); } .fm-grid.still .fm-cell.wrong { box-shadow: 0 0 0 3px var(--red); }
+.fm-badge { position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 99px; background: var(--gold); color: #fff; font: 800 13px/22px Outfit, system-ui, sans-serif; text-align: center; font-style: normal; }
+.fm-badge.ok { background: var(--green); } .fm-badge.no { background: var(--red); }
+.fm-title { margin: 8px 0 0; }
+.fm-answers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.fm-named { margin: 0; display: flex; flex-direction: column; gap: 3px; text-align: center; }
+.fm-named figcaption { font-size: 11px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.fm-named.right .fm-flag { box-shadow: 0 0 0 3px var(--green); } .fm-named.missed .fm-flag { outline: 3px dashed var(--green); } .fm-named.dim { opacity: .75; }
+.fm-players { display: flex; flex-direction: column; gap: 8px; }
+.fm-player { padding: 8px 10px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+.fm-player.me { border-color: var(--gold); }
+.fm-who { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; } .fm-who em { margin-left: auto; font-style: normal; font-weight: 800; color: light-dark(#0e7a49, #8cf0bd); }
+.fm-picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.fm-picks .fm-flag.right { box-shadow: 0 0 0 2px var(--green); } .fm-picks .fm-flag.wrong { box-shadow: 0 0 0 2px var(--red); opacity: .8; }
+.fm-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
+@media (max-width: 400px) { .fm-named figcaption { font-size: 10px; } }
