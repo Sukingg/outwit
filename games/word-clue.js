@@ -1,9 +1,9 @@
 // Clue Me Not: hidden-word game. Give one-word clues the game scores for closeness; others guess the word.
 // Structure follows the show's "Hidden Word" as adapted by Mindverse: envelopes of 5 words, up to 10 scored
-// clues, a 90% clue ends the clue phase, otherwise the AI adds its own strong clue; 2 attempts per word.
+// clues, a 75% clue ends the clue phase, otherwise the AI adds its own strong clue; 2 attempts per word.
 const { assert, shuffle } = require('./_util');
 
-const ENVELOPE = 5, MAX_CLUES = 10, THRESHOLD = 90, ATTEMPTS = 2;
+const ENVELOPE = 5, MAX_CLUES = 10, THRESHOLD = 75, ATTEMPTS = 2;
 const PICK_MS = 45000, CLUE_MS = 120000, GUESS_MS = 120000;
 
 const WORDS = `apple anchor island volcano pirate rocket mirror candle pyramid castle dragon ghost piano violin guitar
@@ -91,7 +91,7 @@ class WordClue {
     this.startClues();
   }
   startClues() { this.phase = 'clue'; this.attemptClues = 0; this.guesses = {}; this.deadline = Date.now() + CLUE_MS; }
-  endClues() { // no 90% clue: the AI owes a clue (or, without AI, go straight to guessing)
+  endClues() { // no 75% clue: the AI owes a clue (or, without AI, go straight to guessing)
     if (this.mode === 'ai') { this.phase = 'aiClue'; this.deadline = null; }
     else this.startGuess();
   }

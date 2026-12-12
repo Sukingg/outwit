@@ -47,7 +47,7 @@ const GUIDES = {
     ['The goal', '<p>Take turns giving clues for a hidden word. You want it to be <b>hard</b> to guess: score when your friends fail.</p><p>Guessers score when they get it.</p>'],
     ['Pick your word', '<p>Open your envelope of 5 words and choose one. Round 2 scores double, so think about which to save.</p>', 1],
     ['Give clues', '<p>Type one word at a time, up to <b>10</b>, in 2 minutes, then tap <b>Score it</b>. Everyone sees each clue and how close in meaning it is.</p><p>Your word and its other forms are refused.</p>', 2],
-    ['The 90% rule', '<p>A clue at <b>90% or more</b> ends clue-giving at once. If you stop, or run out, below 90%, the <b>computer adds a strong clue of its own</b>, which often gives the word away.</p>'],
+    ['The 75% rule', '<p>A clue at <b>75% or more</b> ends clue-giving at once. If you stop, or run out, below 75%, the <b>computer adds a strong clue of its own</b>, which often gives the word away.</p>'],
     ['Guess', '<p>Everyone else gets <b>one guess</b>. Plurals and capitals don’t matter, but a synonym is still wrong.</p>'],
     ['Scoring', '<ul><li>Each correct guesser: <b>+1</b>, and the word is done.</li><li>Nobody gets it: clue-giver <b>+1</b>, then a second attempt.</li><li>Still nobody: clue-giver <b>+2</b> more.</li></ul><p>Everything doubles in round 2.</p>'],
     ['Strategy', '<p class="tip"><b>Tip:</b> clues that score low but are technically true are your friend. Keep the obvious ones to yourself.</p>'],

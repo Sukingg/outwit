@@ -118,8 +118,8 @@ Everyone gets an **envelope of 5 words** and secretly picks one as their **Hidde
 
 Players take turns as the **clue-giver**:
 
-- **Give clues** (2 minutes): up to 10 single words, one at a time. Any word is allowed, even a synonym. Each clue is scored for how close its meaning is to your word, and **everyone sees every clue and its score**. A clue at **90% or more** ends the clue phase at once.
-- If no clue reaches 90% after 10 clues, 2 minutes, or when you stop early, **the computer adds its own strong clue** (95% or more), which often gives the word away.
+- **Give clues** (2 minutes): up to 10 single words, one at a time. Any word is allowed, even a synonym. Each clue is scored for how close its meaning is to your word, and **everyone sees every clue and its score**. A clue at **75% or more** ends the clue phase at once.
+- If no clue reaches 75% after 10 clues, 2 minutes, or when you stop early, **the computer adds its own strong clue** (95% or more), which often gives the word away.
 - **Guess** (2 minutes): everyone else makes one guess. Guesses are revealed together.
 
 Refused clues don't count: your word, its forms or derived words, and repeats.
