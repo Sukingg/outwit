@@ -7,11 +7,26 @@ const MemoryUI = cfg => (v, ctx) => {
   const { frame, noun, nouns } = cfg;
   const chips = () => h('div', { class: 'fm-chips' }, v.scores.map(s => h('span', { class: 'bg-count' + (s.id === ctx.me ? ' me' : '') }, s.id === ctx.me ? 'You' : ctx.nameOf(s.id), h('b', null, s.score))));
   const head = h('div', { class: 'fm-head' }, h('b', null, `Round ${v.round} of ${v.rounds}`), v.deadline && v.phase !== 'memorize' ? UI.countdown(v.deadline) : null);
-  const playing = v.scores.some(s => s.id === ctx.me);
+  const playing = v.scores.some(s => s.id === ctx.me), solo = v.scores.length === 1;
   const word = n => (n === 1 ? `1 ${noun}` : `${n} ${nouns}`);
 
   // ---- the end
   if (v.phase === 'over') {
+    if (solo) { // on your own it is about the score: the best one on this phone is kept
+      const mine = v.scores[0].score, top = v.rounds * v.need, key = `best:${cfg.noun}:${v.rounds}`;
+      const sig = key + ':' + v.history.map(r => r[v.scores[0].id]).join(',');
+      if (L.soloSig !== sig) { // worked out once per finished game, so a redraw doesn't turn "new best" into "not new"
+        let before = null; try { before = Number(localStorage.getItem(key)); if (!Number.isFinite(before) || localStorage.getItem(key) === null) before = null; } catch {}
+        L.soloSig = sig; L.solo = { before, fresh: before === null || mine > before };
+        if (L.solo.fresh) { try { localStorage.setItem(key, String(mine)); } catch {} }
+      }
+      const { before, fresh } = L.solo;
+      root.append(UI.banner(fresh && before !== null ? `New best: ${mine} of ${top}!` : `You scored ${mine} of ${top}`, fresh ? 'win' : ''),
+        h('div', { class: 'fm-solo' }, h('div', null, h('small', null, 'Your score'), h('b', null, `${mine}`), h('small', null, `of ${top}`)),
+          h('div', null, h('small', null, 'Best on this phone'), h('b', null, String(fresh ? mine : before)), h('small', null, `${v.rounds} rounds`))),
+        h('p', { class: 'muted small' }, 'Round by round: ' + v.history.map(r => r[v.scores[0].id]).join(' · ') + '. Start a new game to beat it.'));
+      return root;
+    }
     const top = v.winners.map(ctx.nameOf).join(' and ');
     root.append(UI.banner(v.winners.length > 1 ? `${top} share the win!` : `${top} wins!`, v.winners.includes(ctx.me) ? 'win' : ''),
       UI.scoreboard(v.scores.slice().sort((a, b) => b.score - a.score).map(s => ({ name: ctx.nameOf(s.id), value: s.score, highlight: s.id === ctx.me,
@@ -70,8 +85,8 @@ const MemoryUI = cfg => (v, ctx) => {
       send('picks');
     };
     root.append(head, chips(),
-      UI.banner(done ? 'Submitted. Waiting for the others…' : `Tap the ${v.need} ${nouns} you saw`),
-      h('div', { class: 'fm-count' }, h('b', null, `${picks.length} of ${v.need}`), h('small', null, `${v.submitted.length} of ${v.scores.length} submitted`)),
+      UI.banner(done ? (solo ? 'Submitted…' : 'Submitted. Waiting for the others…') : `Tap the ${v.need} ${nouns} you saw`),
+      h('div', { class: 'fm-count' }, h('b', null, `${picks.length} of ${v.need}`), solo ? null : h('small', null, `${v.submitted.length} of ${v.scores.length} submitted`)),
       h('div', { class: 'fm-grid' }, v.grid.map((code, i) => {
         const n = picks.indexOf(code) + 1;
         return h('button', { class: 'fm-cell' + (n ? ' on' : ''), disabled: done, 'aria-pressed': String(!!n), 'aria-label': `${cfg.Noun} ${i + 1}${n ? `, picked as number ${n}` : ''}`, onclick: () => tap(code) },
@@ -98,7 +113,7 @@ const MemoryUI = cfg => (v, ctx) => {
     h('div', { class: 'fm-grid still' }, v.grid.map(code => h('span', { class: 'fm-cell' + cellState(code), ...(cfg.caption ? { title: cfg.caption(v, code) } : {}) }, frame(code),
       cellState(code) === ' right' ? h('i', { class: 'fm-badge ok' }, '✓') : cellState(code) === ' wrong' ? h('i', { class: 'fm-badge no' }, '✕') : null))),
     h('p', { class: 'muted small' }, 'Green: you got it. Red: not shown. Dashed: you missed it.'),
-    h('h3', { class: 'fm-title' }, 'Everyone’s picks'),
+    h('h3', { class: 'fm-title' }, solo ? 'Your picks' : 'Everyone’s picks'),
     h('div', { class: 'fm-players' }, v.scores.slice().sort((a, b) => v.got[b.id] - v.got[a.id]).map(s => h('div', { class: 'fm-player' + (s.id === ctx.me ? ' me' : '') },
       h('span', { class: 'fm-who' }, ctx.lookOf ? avatar(ctx.lookOf(s.id)) : null, h('b', null, s.id === ctx.me ? 'You' : ctx.nameOf(s.id)), h('em', null, `+${v.got[s.id]}`)),
       h('span', { class: 'fm-picks' }, (v.picks[s.id] || []).map(c => frame(c, kept.has(c) ? 'right' : 'wrong')), (v.picks[s.id] || []).length ? null : h('small', { class: 'muted' }, 'no picks'))))),

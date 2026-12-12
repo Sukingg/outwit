@@ -697,3 +697,7 @@ button.bg-cell.open { background: #ffffff40; }
 .pm .fm-picks { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .fm-gallery.pm { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
 .pm .fm-stage { min-height: 266px; }
+
+.fm-solo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.fm-solo > div { padding: 12px 14px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.fm-solo b { font-size: 44px; line-height: 1.1; } .fm-solo small { color: var(--muted); font-weight: 600; }

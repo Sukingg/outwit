@@ -689,6 +689,17 @@ test('Pattern Memory: dealing, distinct patterns, secrecy, scoring and rounds', 
 });
 
 test('Flag Memory: dealing, secrecy, picks, scoring and rounds', () => {
+  // a game for one: starts with a single player, plays through and ends with that player as the winner
+  for (const id of ['flag-memory', 'pattern-memory']) {
+    const def = G(id); assert.equal(def.minPlayers, 1);
+    const g = def.create(players(1), { option: '3' }); let guard = 0;
+    while (g.phase !== 'over' && guard++ < 40) {
+      if (g.phase === 'memorize') g.tick(Date.now() + 60000);
+      else if (g.phase === 'select') { const v = g.view('a'); const keep = v.grid.slice(0, v.need); g.action('a', { type: 'picks', flags: keep }); g.action('a', { type: 'submit', flags: keep }); }
+      else if (g.phase === 'reveal') g.action('a', { type: 'next' });
+    }
+    assert.equal(g.phase, 'over'); assert.deepEqual(g.winners, ['a']); assert.equal(g.view('a').rounds, 3);
+  }
   const FM = G('flag-memory'), D = FM._data, codes = Object.keys(D.NAMES);
   // the flag pictures and the name list match exactly, and none is a heavy file
   const files = fs.readdirSync(path.join(__dirname, '..', 'public', 'flags')).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4)).sort();

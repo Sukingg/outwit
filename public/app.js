@@ -139,6 +139,17 @@ function celebrate(st, isHost) {
   S.celebrated = key;
   clearTimeout(S.winTimer);
   S.winTimer = setTimeout(() => { // a moment to see the final move first
+    const inGame = st.room.players.filter(p => p.inGame), v = st.game.view || {};
+    if (inGame.length === 1 && v.scores && v.scores.length === 1) { // on your own there is no one to beat: it's about the score
+      const max = v.rounds && v.need ? v.rounds * v.need : null, mine = v.scores[0].score;
+      const bg = h('div', { class: 'win-bg', role: 'dialog' }, h('div', { class: 'win-card' },
+        h('div', { class: 'champs' }, avatar(inGame[0].look, 'huge')),
+        h('h2', null, max ? `You scored ${mine} of ${max}` : `You scored ${mine}`),
+        h('p', { class: 'muted small' }, 'Beat it next time. Your best is kept on this phone.'),
+        isHost ? h('button', { class: 'big', onclick: () => { closeWinner(); sendRaw({ type: 'restart' }); } }, 'Play again') : null,
+        h('button', { class: 'link', onclick: closeWinner }, 'See the final board')));
+      closeWinner(); document.body.append(bg); return;
+    }
     const won = st.room.players.filter(p => st.game.winners.includes(p.id));
     const names = won.map(p => (p.id === st.you ? 'You' : p.name));
     const title = !won.length ? 'It’s a draw!' : names.length === 1 ? (names[0] === 'You' ? 'You win!' : `${names[0]} wins!`) : `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]} win!`;

@@ -70,7 +70,7 @@ function deal(used) {
 module.exports = {
   id: 'flag-memory', order: 8.5,
   name: 'Flag Memory',
-  minPlayers: 2, maxPlayers: 8,
+  minPlayers: 1, maxPlayers: 8,
   options: { label: 'Rounds', choices: [
     { id: '5', name: '5 rounds', note: 'About 7 minutes' },
     { id: '3', name: '3 rounds', note: 'About 4 minutes' },
@@ -79,7 +79,8 @@ module.exports = {
   rules: `<p>Each round, <b>10 country flags</b> flash by on everyone’s phone, <b>one second each</b>. Then it all happens <b>again</b> with the same ten in a different order.</p>
 <p>Next, a grid of <b>30 flags</b> appears. Only <b>5</b> of the ten you saw are in it; the other 25 are new. Tap the <b>5 you remember</b> and press Submit. You have 30 seconds, and everyone plays at once.</p>
 <p><b>Scoring:</b> one point for each correct flag, so up to 5 a round. Wrong taps cost nothing, but you only have 5 taps. Flags you picked but didn’t submit still count when time runs out.</p>
-<p>After the last round, the highest total wins. The flags are the real ones (every country, not just the famous ones), so some of the look-alikes are cruel.</p>`,
+<p>After the last round, the highest total wins. The flags are the real ones (every country, not just the famous ones), so some of the look-alikes are cruel.</p>
+<p><b>On your own?</b> You can play solo too: your goal is a high score out of 25 (5 rounds) or 15 (3 rounds), and the best one on your phone is kept.</p>`,
   create(players, opts = {}) { return new FlagMemory(players, Number(opts.option) === 3 ? 3 : 5); },
   _data: { NAMES, SHOWN, KEPT, GRID, LEAD_MS, FLAG_MS, PICK_MS, REVEAL_MS }, _deal: deal,
 };
