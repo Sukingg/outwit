@@ -186,7 +186,12 @@ function preserveInputs(fn) {
   if (focusId) { const i = document.getElementById(focusId); if (i) { i.focus(); try { if (selStart != null) i.setSelectionRange(selStart, selStart); } catch {} } }
 }
 
-function render() { preserveInputs(renderInner); }
+// Redrawing empties the page for a moment, which would throw you back to the top on every tap: keep your place.
+function render() {
+  const y = window.scrollY, screen = S.screen;
+  preserveInputs(renderInner);
+  if (y && S.screen === screen && Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+}
 
 function qrSrc(code) { return '/api/qr?code=' + encodeURIComponent(code); }
 function inviteUrl(code) { return location.origin + '/room/' + code; }
