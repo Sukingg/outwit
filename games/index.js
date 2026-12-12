@@ -18,6 +18,7 @@ const list = [
   require('./bananagrams'),
   require('./tower-of-equations'),
   require('./flag-memory'),
+  require('./pattern-memory'),
 ];
 const GAMES = Object.fromEntries(list.map(g => [g.id, g]));
 module.exports = { GAMES, list: list.slice().sort((a, b) => a.order - b.order) };

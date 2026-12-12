@@ -64,6 +64,11 @@
     "Tap the five that were in it, then Submit.",
     "See what was in the grid, and what everyone picked."
   ],
+  "pattern-memory": [
+    "Ten patterns flash by, one second each, then the same ten again.",
+    "Tap the five that were in it, then Submit.",
+    "See what was in the grid, and what everyone picked."
+  ],
   "bananagrams": [
     "Tap a tile, then a square, to build your own crossword.",
     "Every word must be real. Place all your tiles, then Peel."

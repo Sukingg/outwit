@@ -11,7 +11,7 @@ function test(name, fn) { try { fn(); passed++; console.log('✓', name); } catc
 // Every successful move in every test below must come from someone the "Your turn" bar was pointing at,
 // and a game that still needs a move must be waiting on someone.
 const { turns, turnFor } = require('../lib/turns');
-const BETWEEN = { 'lowest-unique': ['result'], 'memory-poker': ['memorize', 'result'], 'sniper-holdem': ['result'], 'hit-stay': ['result'], 'word-clue': ['turnEnd', 'aiClue'], 'color-link': ['roundEnd'], 'code-names': ['teams'], 'sushi-go': ['roundEnd'], bananagrams: ['play'], 'tower-of-equations': ['think', 'undercut', 'result'], scout: ['roundEnd'], dixit: ['reveal'], 'flag-memory': ['memorize', 'reveal'] };
+const BETWEEN = { 'lowest-unique': ['result'], 'memory-poker': ['memorize', 'result'], 'sniper-holdem': ['result'], 'hit-stay': ['result'], 'word-clue': ['turnEnd', 'aiClue'], 'color-link': ['roundEnd'], 'code-names': ['teams'], 'sushi-go': ['roundEnd'], bananagrams: ['play'], 'tower-of-equations': ['think', 'undercut', 'result'], scout: ['roundEnd'], dixit: ['reveal'], 'flag-memory': ['memorize', 'reveal'], 'pattern-memory': ['memorize', 'reveal'] };
 const ANYONE = ['next', 'skipMemo', 'seat', 'begin', 'peel', 'dump', 'bid']; // Bananagrams and Tower of Equations is played by everyone at once, all the time
 const seen = new Set();
 for (const def of require('../games').list) {
@@ -614,6 +614,78 @@ test('Tower of Equations: reading towers, moves, bidding and scoring', () => {
     }
     assert.equal(x.phase, 'over'); assert.ok(x.winners.length >= 1);
   }
+});
+
+test('Pattern Memory: dealing, distinct patterns, secrecy, scoring and rounds', () => {
+  const PM = G('pattern-memory'), D = PM._data, { parse, diff } = { parse: PM._parse, diff: PM._diff };
+  const tilesOf = c => parse(c).tiles, valid = c => /^p[0-5][0-7]{16}$/.test(c);
+  const minGap = codes => { let m = 99; for (let i = 0; i < codes.length; i++) for (let j = i + 1; j < codes.length; j++) m = Math.min(m, diff(tilesOf(codes[i]), tilesOf(codes[j]))); return m; };
+  // a deal: 10 shown twice (second pass reordered), 30 in the grid with exactly the 5 kept, all clearly different
+  for (let t = 0; t < 300; t++) {
+    const d = PM._deal([]), shown = new Set(d.shown);
+    assert.equal(shown.size, 10); assert.equal(d.seq.length, 20); assert.ok([...d.seq, ...d.grid].every(valid));
+    assert.deepEqual(d.seq.slice(0, 10).sort(), d.shown.slice().sort()); assert.deepEqual(d.seq.slice(10).sort(), d.shown.slice().sort());
+    assert.notDeepEqual(d.seq.slice(0, 10), d.seq.slice(10)); assert.notEqual(d.seq[9], d.seq[10], 'none twice in a row');
+    assert.equal(d.grid.length, 30); assert.equal(new Set(d.grid).size, 30);
+    assert.equal(d.kept.length, 5); assert.ok(d.kept.every(c => shown.has(c) && d.grid.includes(c)));
+    assert.deepEqual(d.grid.filter(c => shown.has(c)).sort(), d.kept.slice().sort(), 'the only shown patterns in the grid are the kept five');
+    assert.ok(minGap(d.shown) >= D.SHOWN_APART - 3, 'the ten shown are clearly different from each other');
+    assert.ok(minGap([...d.shown, ...d.grid.filter(c => !shown.has(c))]) >= D.OTHERS_APART - 3, 'nothing is a recolour or a near twin');
+    for (const c of d.shown) { const { tiles } = parse(c); assert.ok(new Set(tiles).size >= 3, 'not too plain'); }
+  }
+  // a typical deal is comfortably apart (the relaxation is only a last resort)
+  let typical = 0; for (let t = 0; t < 100; t++) { const d = PM._deal([]); if (minGap(d.shown) >= D.SHOWN_APART && minGap([...new Set([...d.shown, ...d.grid])]) >= D.OTHERS_APART) typical++; } assert.ok(typical >= 95, 'at least 95 of 100 deals meet the full gaps, got ' + typical);
+  // same colours, different board: not a different pattern as far as the game is concerned
+  assert.equal(diff(tilesOf('p0' + '0123'.repeat(4)), tilesOf('p3' + '0123'.repeat(4))), 0);
+  // a whole game never repeats a pattern's board
+  const g5 = PM.create(players(3), fakeApi), seenBoards = [];
+  for (let r = 0; r < 5; r++) { seenBoards.push(...g5.shown.map(c => c.slice(2)), ...g5.grid.filter(c => !g5.shown.includes(c)).map(c => c.slice(2))); for (let i = 0; i < 3; i++) g5.tick(Date.now() + (r * 3 + i + 1) * 1e7); }
+  assert.equal(new Set(seenBoards).size, seenBoards.length, 'no board twice in a 5-round game'); assert.equal(g5.phase, 'over');
+  // views: the ten go out while shown but never with the grid; the answer stays hidden until the reveal
+  const g = PM.create(players(3), fakeApi), seenIn = v => { const out = []; JSON.stringify(v, (k, x) => { if (typeof x === 'string' && valid(x)) out.push(x); return x; }); return out; };
+  const hidden = g.shown.filter(c => !g.kept.includes(c)), kept = g.kept.slice(), grid = g.grid.slice(), wasShown = g.shown.slice();
+  let v = g.view('a');
+  assert.equal(v.phase, 'memorize'); assert.equal(v.seq.length, 20); assert.ok(!v.grid && !v.kept && !v.shown);
+  assert.ok(v.deadlineIn > D.LEAD_MS + 19000 && v.deadlineIn <= D.LEAD_MS + 20000);
+  assert.throws(() => g.action('a', { type: 'picks', flags: [] }), /Not now/);
+  assert.equal(g.tick(Date.now() + D.LEAD_MS + 21000), true); assert.equal(g.phase, 'select');
+  v = g.view('a'); assert.deepEqual(v.grid, grid); assert.ok(!v.seq && !v.kept && !v.shown && !v.got);
+  assert.equal(seenIn(v).filter(c => hidden.includes(c)).length, 0, 'the five that are not in the grid are not sent');
+  // picks, errors in this game's own words, scoring and the reveal
+  const decoys = grid.filter(c => !kept.includes(c));
+  assert.throws(() => g.action('a', { type: 'picks', flags: [...kept, decoys[0]] }), /up to 5 patterns/); assert.throws(() => g.action('a', { type: 'picks', flags: ['p0'] }), /patterns from the grid/);
+  g.action('a', { type: 'picks', flags: [kept[0], decoys[0]] }); assert.deepEqual(g.view('b').picks, [], 'picks are private');
+  assert.throws(() => g.action('a', { type: 'submit' }), /Pick 5 patterns first/);
+  g.action('b', { type: 'submit', flags: kept }); g.tick(Date.now() + 1e8); assert.equal(g.phase, 'reveal');
+  assert.deepEqual(g.got, { a: 1, b: 5, c: 0 }); v = g.view('c');
+  assert.deepEqual([...v.kept].sort(), kept.slice().sort()); assert.deepEqual(v.shown.slice().sort(), wasShown.slice().sort()); assert.ok(!v.names, 'patterns have no names');
+  // rounds option, ties, and surviving a save and load between requests
+  assert.equal(PM.create(players(2), { option: '3' }).rounds, 3); assert.equal(PM.create(players(2), {}).rounds, 5);
+  const t = PM.create(players(3), { option: '3' });
+  for (let r = 0; r < 3; r++) { t.tick(t.deadline + 1); for (const id of ['a', 'b']) t.action(id, { type: 'submit', flags: t.kept }); t.tick(t.deadline + 1); for (const id of ['a', 'b', 'c']) t.action(id, { type: 'next' }); }
+  assert.equal(t.phase, 'over'); assert.deepEqual(t.winners, ['a', 'b']); assert.deepEqual(t.score, { a: 15, b: 15, c: 0 });
+  const saved = JSON.parse(JSON.stringify(PM.create(players(3), fakeApi))), back = Object.assign(Object.create(PM.Class.prototype), saved);
+  back.tick(Date.now() + 1e7); assert.equal(back.phase, 'select'); back.action('a', { type: 'picks', flags: [back.grid[0]] });
+  // bots: whole games, with the turn bar kept honest
+  for (let n = 0; n < 6; n++) {
+    const x = PM.create(players(2 + n % 7), { option: n % 2 ? '3' : '5' }); let guard = 0;
+    while (x.phase !== 'over' && guard++ < 100) {
+      if (x.phase === 'memorize') x.tick(x.deadline + 1);
+      else if (x.phase === 'select') for (const { id } of players(x.order.length)) { if (x.submitted[id]) continue; const right = x.kept.slice(0, Math.floor(Math.random() * 6)), fill = x.grid.filter(c => !x.kept.includes(c)).slice(0, 5 - right.length); x.action(id, { type: 'submit', flags: [...right, ...fill] }); }
+      else if (x.phase === 'reveal') for (const { id } of players(x.order.length)) { if (x.phase === 'reveal') x.action(id, { type: 'next' }); }
+    }
+    assert.equal(x.phase, 'over'); assert.ok(x.winners.length >= 1);
+    assert.equal(Object.values(x.score).reduce((a, b) => a + b, 0), x.history.reduce((a, r) => a + Object.values(r).reduce((p, q) => p + q, 0), 0));
+  }
+  // every phone draws a pattern the same way: the drawing is a pure function of the code, and different boards look different
+  const art = require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'public', 'pattern-art.js'), 'utf8') + ';PatternArt');
+  assert.equal(art.PALETTES.length, D.PALETTES); assert.ok(art.valid('p3' + '01234567'.repeat(2))); assert.ok(!art.valid('p9' + '0'.repeat(16)) && !art.valid('p0123'));
+  const d1 = PM._deal([]); assert.equal(art.svg(d1.shown[0]), art.svg(d1.shown[0]));
+  assert.equal(new Set(d1.shown.map(art.svg)).size, 10); assert.ok(!/<script|onload|javascript:/i.test(art.svg('<script>')), 'a bad code draws only an empty board');
+  // contrast: every colour set pairs a dark with a light for the background and the main colour
+  const lum = hex => { const [r, g2, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)); return .2126 * r + .7152 * g2 + .0722 * b; };
+  for (const [bg, main, accent] of art.PALETTES) { const ratio = (a, b) => (Math.max(lum(a), lum(b)) + .05) / (Math.min(lum(a), lum(b)) + .05); assert.ok(ratio(bg, main) >= 4.5, 'main colour stands out: ' + bg + ' ' + main); assert.ok(ratio(bg, accent) >= 2.2, 'accent stands out: ' + bg + ' ' + accent); }
+  const gal = require('../lib/gallery').gallery().find(e => e.id === 'pattern-memory'); assert.equal(gal.groups.length, 3); assert.ok(gal.groups.every(x => x.items.every(valid)));
 });
 
 test('Flag Memory: dealing, secrecy, picks, scoring and rounds', () => {

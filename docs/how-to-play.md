@@ -13,6 +13,7 @@ _Generated from the in-app rules by `npm run docs`. Edit the rules in `games/`, 
 - [Color Link](#color-link) (2 players)
 - [Bananagrams](#bananagrams) (2–8 players)
 - [Flag Memory](#flag-memory) (2–8 players)
+- [Pattern Memory](#pattern-memory) (2–8 players)
 - [Secret Hitler](#secret-hitler) (5–10 players)
 - [Avalon](#avalon) (5–10 players)
 - [Code Names](#code-names) (4–12 players)
@@ -213,6 +214,20 @@ Next, a grid of **30 flags** appears. Only **5** of the ten you saw are in it; t
 After the last round, the highest total wins. The flags are the real ones (every country, not just the famous ones), so some of the look-alikes are cruel.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/flag-memory-1.jpg" width="300" alt="Flag Memory: Ten flags flash by, one second each, then the same ten again."><br><sub>Ten flags flash by, one second each, then the same ten again.</sub></td><td width="320" valign="top"><img src="../public/guide/flag-memory-2.jpg" width="300" alt="Flag Memory: Tap the five that were in it, then Submit."><br><sub>Tap the five that were in it, then Submit.</sub></td><td width="320" valign="top"><img src="../public/guide/flag-memory-3.jpg" width="300" alt="Flag Memory: See what was in the grid, and what everyone picked."><br><sub>See what was in the grid, and what everyone picked.</sub></td></tr></table>
+
+## Pattern Memory
+
+*2–8 players.* Ten patterns flash by, twice. Then spot the five that were among them in a grid of thirty.
+
+Each round, **10 patterns** flash by on everyone’s phone, **one second each**. Then it all happens **again** with the same ten in a different order.
+
+Next, a grid of **30 patterns** appears. Only **5** of the ten you saw are in it; the other 25 are new. Tap the **5 you remember** and press Submit. You have 30 seconds, and everyone plays at once.
+
+**Scoring:** one point for each correct pattern, so up to 5 a round. Wrong taps cost nothing, but you only have 5 taps. Patterns you picked but didn’t submit still count when time runs out.
+
+After the last round, the highest total wins. Every pattern is made up on the spot, so you can’t have seen it before, and some of the wrong answers are near copies of ones you saw. Look at the shapes, not just the colours.
+
+<table><tr><td width="320" valign="top"><img src="../public/guide/pattern-memory-1.jpg" width="300" alt="Pattern Memory: Ten patterns flash by, one second each, then the same ten again."><br><sub>Ten patterns flash by, one second each, then the same ten again.</sub></td><td width="320" valign="top"><img src="../public/guide/pattern-memory-2.jpg" width="300" alt="Pattern Memory: Tap the five that were in it, then Submit."><br><sub>Tap the five that were in it, then Submit.</sub></td><td width="320" valign="top"><img src="../public/guide/pattern-memory-3.jpg" width="300" alt="Pattern Memory: See what was in the grid, and what everyone picked."><br><sub>See what was in the grid, and what everyone picked.</sub></td></tr></table>
 
 ## Secret Hitler
 

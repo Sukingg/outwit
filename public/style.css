@@ -649,6 +649,9 @@ button.bg-cell.open { background: #ffffff40; }
 /* Flag Memory */
 .art-flag-memory { background: linear-gradient(135deg, #3d8bff, #ff5c8a); }
 .art-flag-memory::after { content: '🚩'; font-size: 22px; }
+.art-pattern-memory { background: linear-gradient(135deg, #ffd24a, #8b6bff); }
+.art-pattern-memory::after { content: ''; width: 22px; height: 22px; border-radius: 5px; background:
+  conic-gradient(from 0deg at 50% 50%, #1b1740 0 25%, #fff3c4 0 50%, #1b1740 0 75%, #fff3c4 0); box-shadow: 0 0 0 2px #fff; }
 .fm { display: flex; flex-direction: column; gap: 10px; }
 .fm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 17px; }
 .fm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -686,3 +689,11 @@ button.bg-cell.open { background: #ffffff40; }
 .fm-picks .fm-flag.right { box-shadow: 0 0 0 2px var(--green); } .fm-picks .fm-flag.wrong { box-shadow: 0 0 0 2px var(--red); opacity: .8; }
 .fm-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
 @media (max-width: 400px) { .fm-named figcaption { font-size: 10px; } }
+
+/* Pattern Memory: patterns are square tiles drawn as inline SVG, in the same frames as the flags */
+.fm-flag.fm-pat { aspect-ratio: 1; background: transparent; } .fm-flag.fm-pat svg { width: 100%; height: 100%; display: block; }
+.fm-stage .fm-flag.fm-pat.big { max-width: 238px; }
+.pm .fm-cell { aspect-ratio: 1; min-height: 0; padding: 3px; }
+.pm .fm-picks { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.fm-gallery.pm { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+.pm .fm-stage { min-height: 266px; }

@@ -131,6 +131,13 @@ const GUIDES = {
     ['The answers', '<p>You score <b>one point for each right flag</b>. Everyone sees the ten flags, the five in the grid, and what each player picked.</p>', 3],
     ['Winning', '<p>The highest total after the last round wins. Flags you picked but didn’t submit still count when time runs out.</p><p class="tip"><b>Tip:</b> watch out for look-alikes. Ireland and Italy, or Romania and Chad, are easy to swap.</p>'],
   ],
+  'pattern-memory': [
+    ['The goal', '<p>The same game as Flag Memory, with made-up <b>patterns</b> instead of flags. Everyone plays <b>at once</b>, on their own phone, for 5 rounds (or 3 if the host picked a shorter game).</p>'],
+    ['Watch the patterns', '<p>After a short <b>get ready</b>, <b>10 patterns</b> flash by, <b>one second each</b>. Then the same ten come <b>again</b> in a different order.</p>', 1],
+    ['Spot the five', '<p>A grid of <b>30 patterns</b> appears. Only <b>5</b> of the ten you saw are in it; the other 25 are new. Tap the <b>5 you remember</b> (tap again to take one off), then <b>Submit</b>. You have 30 seconds.</p>', 2],
+    ['The answers', '<p>You score <b>one point for each right pattern</b>. Everyone sees the ten patterns, the five in the grid, and what each player picked, marked with a tick or a cross.</p>', 3],
+    ['Winning', '<p>The highest total after the last round wins. Patterns you picked but didn’t submit still count when time runs out.</p><p class="tip"><b>Tip:</b> remember the shapes and where they sit. Some wrong answers are near copies of ones you saw, in the same colours.</p>'],
+  ],
   bananagrams: [
     ['The goal', '<p>A word race. Build your own crossword from letter tiles, and be the first to use <b>every tile</b> once the bag runs low.</p><p>There are no turns: everyone builds at the same time.</p>'],
     ['Build your board', '<p>Tap one of your tiles, then tap a square to place it. Tap a placed tile to move it, or send it back to your tiles. Your board is private to you.</p>', 1],

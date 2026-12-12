@@ -156,6 +156,19 @@ const SCENES = {
     g.action('c', { type: 'submit', flags: [g.kept[0], wrong[3], wrong[4], wrong[5], wrong[6]] });
     return [watch, pick, shot('See what was in the grid, and what everyone picked.', g, 'a')];
   },
+  'pattern-memory'() {
+    const g = make('pattern-memory', 3), D = GAMES['pattern-memory']._data;
+    const watch = shot('Ten patterns flash by, one second each, then the same ten again.', g, 'a');
+    watch.view.deadlineIn = D.LEAD_MS + 20 * D.FLAG_MS - (D.LEAD_MS + 3400); // a moment into the fourth flag
+    g.tick(Date.now() + 1e6); // the grid
+    const wrong = g.grid.filter(c => !g.kept.includes(c));
+    const pick = shot('Tap the five that were in it, then Submit.', g, 'a', { round: 1, picks: [g.kept[0], wrong[0], g.kept[2]] });
+    pick.view.deadlineIn = 21000;
+    g.action('a', { type: 'submit', flags: [...g.kept.slice(0, 4), wrong[1]] });
+    g.action('b', { type: 'submit', flags: [...g.kept.slice(1), wrong[2]].slice(0, 5) });
+    g.action('c', { type: 'submit', flags: [g.kept[0], wrong[3], wrong[4], wrong[5], wrong[6]] });
+    return [watch, pick, shot('See what was in the grid, and what everyone picked.', g, 'a')];
+  },
   bananagrams() {
     const g = make('bananagrams', 3);
     g.hand.a = 'ABDENNORSTA'.split('').concat('A').sort(); // a hand to build BANANAS and TEN from

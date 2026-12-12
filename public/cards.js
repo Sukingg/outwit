@@ -19,6 +19,7 @@ const costs = cost => h('span', 'sp-cost', Object.entries(cost).map(([g, n]) => 
 const DRAW = {
   blocks: items => h('div', 'row', items.map(b => h('div', 'te-block ' + BLOCK.kind(b), BLOCK.text(b)))),
   flags: items => h('div', 'fm-gallery', items.map(f => h('figure', 'fm-named', h('span', 'fm-flag', img('/flags/' + f.code + '.svg', f.name)), h('figcaption', null, f.name)))),
+  patterns: items => h('div', 'fm-gallery pm', items.map(code => h('figure', 'fm-named', (() => { const s = h('span', 'fm-flag fm-pat'); s.innerHTML = PatternArt.svg(code); return s; })()))),
   tiles: items => h('div', 'row', items.map(t => times(h('div', 'bg-tile', t.letter), t.count))),
   ncard: items => h('div', 'row', items.map(c => h('div', 'ncard', String(c.n)))),
   pcard: items => h('div', 'row', items.map(c => times(pcard(c.r), c.count))),
