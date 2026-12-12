@@ -619,8 +619,8 @@ test('Tower of Equations: reading towers, moves, bidding and scoring', () => {
 test('Dixit: scoring, hidden owners, random games', () => {
   const D = G('dixit');
   for (let t = 0; t < 150; t++) {
-    const pack = ['both', 'dreams', 'paintings'][t % 3], size = D._packs[pack].length;
-    const n = 3 + (t % (pack === 'dreams' ? 4 : 6)), g = D.create(players(n), { option: pack });
+    const choice = D.options.choices[t % D.options.choices.length], pack = choice.id, size = D._packs[pack].length;
+    const n = 3 + (t % ((choice.maxPlayers || D.maxPlayers) - 2)), g = D.create(players(n), { option: pack });
     let s = 0;
     while (g.phase !== 'over' && s++ < 2000) {
       if (g.phase === 'clue') g.action(g.storyteller, { type: 'clue', card: pickR(g.hands[g.storyteller]), text: 'x' });
@@ -654,7 +654,20 @@ test('Dixit: scoring, hidden owners, random games', () => {
   g.action('a', { type: 'clue', card: g.hands.a[0], text: 'x' });
   assert.throws(() => g.action('b', { type: 'submit', cards: [g.hands.b[0]] }), /two/);
   const fs = require('fs');
-  for (const i of D._packs.both) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'dixit', i + '.jpg')), 'picture ' + i);
+  for (const i of D._packs.all) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'dixit', i + '.jpg')), 'picture ' + i);
+  // every pack: no repeats, enough cards for the most players it allows, and the lobby choices match the packs
+  const choices = D.options.choices;
+  assert.deepEqual(choices.map(c => c.id).sort(), Object.keys(D._packs).sort(), 'every pack can be picked, and every choice is a pack');
+  for (const c of choices) {
+    const cards = D._packs[c.id], most = c.maxPlayers || D.maxPlayers;
+    assert.equal(new Set(cards).size, cards.length, c.id + ' has no repeated card');
+    assert.ok(cards.length >= most * 6 + 3, `${c.id} is big enough for ${most} players`);
+    assert.ok(cards.every(n => Number.isInteger(n) && n >= 1 && n <= D._packs.all.length), c.id + ' cards are real card numbers');
+    for (let k = 0; k < 2; k++) { const g = D.create(players(Math.min(most, 4)), { option: c.id }); assert.ok(g.hands.a.every(n => cards.includes(n)), c.id + ' deals only its own cards'); }
+  }
+  for (const id of ['science', 'engravings', 'alchemy', 'labels', 'places', 'mosaics']) assert.ok(D._packs[id].length >= 30, id + ' has at least 30 cards');
+  assert.ok(D._packs.dreams.every(n => n >= 85 && n <= 150), 'Dreams are the drawings, cards 85 to 150');
+  assert.ok(D._packs.all.every(n => D._packs.both.includes(n) || ['science', 'engravings', 'alchemy', 'labels', 'places', 'mosaics'].some(id => D._packs[id].includes(n))), 'Everything is the sum of the packs');
 });
 
 test('Winners: every game can name one, teams win together', () => {
@@ -784,11 +797,11 @@ async function e2e() {
   await post({ op: 'select', code: rc, playerId: host, gameId: 'dixit' });
   assert.equal((await post({ op: 'option', code: rc, playerId: extra[0], choice: 'dreams' })).status, 403);
   assert.equal((await post({ op: 'option', code: rc, playerId: host, choice: 'nope' })).status, 400);
-  assert.equal((await post({ op: 'option', code: rc, playerId: host, choice: 'dreams' })).room.options.dixit, 'dreams');
+  assert.equal((await post({ op: 'option', code: rc, playerId: host, choice: 'science' })).room.options.dixit, 'science');
   assert.match((await post({ op: 'start', code: rc, playerId: host })).error, /up to 6 players/);
   await post({ op: 'leave', code: rc, playerId: extra[5] });
   const started = await post({ op: 'start', code: rc, playerId: host });
-  assert.ok(started.game.view.hand.every(c => c > 84), 'dealt from the chosen pack');
+  assert.ok(started.game.view.hand.every(c => c > 150 && c < 194), 'dealt from the chosen pack');
   // admin: sees rooms and games played, and can delete a room
   process.env.ADMIN_KEY = 'test-key-1';
   const adm = x => post({ op: 'admin', key: 'test-key-1', ...x });
@@ -819,7 +832,7 @@ async function e2e() {
   const shown = (await adm({ gallery: true })).gallery;
   assert.equal(shown.length, require('../games').list.length);
   const items = (id, i = 0) => shown.find(g => g.id === id).groups[i].items;
-  assert.equal(items('dixit', 0).length + items('dixit', 1).length, 126);
+  assert.equal(shown.find(g => g.id === 'dixit').groups.reduce((n, g) => n + g.items.length, 0), require('../games/dixit')._packs.all.length);
   assert.deepEqual([0, 1, 2].map(i => items('splendor', i).length), [40, 30, 20]);
   assert.equal(items('scout').length, 45);
   // every role the two hidden-role games can deal has a drawn card, and so does everything the gallery lists

@@ -3,14 +3,19 @@
 const { shuffle, assert } = require('./_util');
 
 const GOAL = 30;
-// public/dixit/1-84 are public domain paintings; 85-126 are drawings made for Outwit (tools/draw-dixit.py)
-const PAINTINGS = 84, DRAWINGS = 42;
+// public/dixit/1-84 are public domain paintings; 85-126 and 127-150 are drawings made for Outwit (tools/draw-dixit.py);
+// 151 onwards are public domain plates, engravings, photographs and labels in themed packs (see docs/dixit-art.md)
 const range = (from, n) => Array.from({ length: n }, (_, i) => from + i);
-const PACKS = {
-  both: range(1, PAINTINGS + DRAWINGS),
-  dreams: range(PAINTINGS + 1, DRAWINGS),
-  paintings: range(1, PAINTINGS),
+const PAINTINGS = range(1, 84), DREAMS = [...range(85, 42), ...range(127, 24)];
+const THEMED = { // [first card, how many]
+  science: [151, 43], engravings: [194, 44], alchemy: [238, 43], places: [281, 44], labels: [325, 42], mosaics: [367, 41],
 };
+const PACKS = { both: [...PAINTINGS, ...DREAMS], dreams: DREAMS, paintings: PAINTINGS };
+for (const [id, [from, n]] of Object.entries(THEMED)) PACKS[id] = range(from, n);
+PACKS.all = range(1, THEMED.mosaics[0] + THEMED.mosaics[1] - 1);
+// a deck smaller than this can't deal eight hands of six and still have cards to draw
+const SMALL = 54;
+const pack = (id, name, noun) => ({ id, name, note: `${PACKS[id].length} ${noun}` + (PACKS[id].length < SMALL ? ', up to 6 players' : ''), ...(PACKS[id].length < SMALL ? { maxPlayers: 6 } : {}) });
 
 module.exports = {
   id: 'dixit', order: 15,
@@ -18,9 +23,16 @@ module.exports = {
   minPlayers: 3, maxPlayers: 8,
   // picked by the host in the lobby; the first is the default
   options: { label: 'Card pack', choices: [
-    { id: 'both', name: 'Both', note: '126 cards' },
-    { id: 'dreams', name: 'Dreams', note: '42 drawings, up to 6 players', maxPlayers: 6 },
-    { id: 'paintings', name: 'Paintings', note: '84 artworks' },
+    pack('both', 'Both', 'cards'),
+    pack('dreams', 'Dreams', 'drawings'),
+    pack('paintings', 'Paintings', 'artworks'),
+    pack('science', 'Science plates', 'plates'),
+    pack('engravings', 'Engravings', 'engravings'),
+    pack('alchemy', 'Alchemy & stars', 'manuscripts and charts'),
+    pack('labels', 'Labels', 'labels'),
+    pack('places', 'Strange places', 'photographs'),
+    pack('mosaics', 'Mosaics & frescoes', 'pictures'),
+    pack('all', 'Everything', 'cards'),
   ] },
   blurb: 'Give a dreamy clue for your picture. Be understood by some of your friends, but not all of them.',
   rules: `<p>Everyone holds picture cards. Players take turns as the <b>storyteller</b>.</p>
@@ -29,7 +41,7 @@ module.exports = {
 <li>The cards are shuffled and shown. Everyone but the storyteller <b>votes</b> for the storyteller's card, never their own.</li></ul>
 <p><b>Scoring:</b> if everyone or no one finds the storyteller's card, the storyteller gets nothing and everyone else gets 2. Otherwise the storyteller and each correct voter get 3. Each vote your own card attracts is worth 1 more (up to 3).</p>
 <p>The first to <b>${GOAL} points</b> wins.</p>
-<p class="muted">The host picks a card pack: <b>Dreams</b> (drawings made for Outwit), <b>Paintings</b> (public domain art from the Art Institute of Chicago and the Cleveland Museum of Art) or both.</p>`,
+<p class="muted">The host picks a card pack: <b>Dreams</b> (drawings made for Outwit), <b>Paintings</b> (public domain art from the Art Institute of Chicago and the Cleveland Museum of Art) or both, or a themed pack of public domain pictures: <b>Science plates</b>, <b>Engravings</b>, <b>Alchemy &amp; stars</b>, <b>Labels</b>, <b>Strange places</b> and <b>Mosaics &amp; frescoes</b>. <b>Everything</b> mixes them all.</p>`,
   create(players, api) { return new Dixit(players, api && api.option); },
   _packs: PACKS,
 };

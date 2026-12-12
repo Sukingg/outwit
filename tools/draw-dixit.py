@@ -1,4 +1,5 @@
-# The original "Dreams" cards for Dixit, drawn as SVG and rendered by Chrome to public/dixit/85.jpg onwards.
+# The original "Dreams" cards for Dixit, drawn as SVG and rendered by Chrome to public/dixit/85.jpg onwards
+# (85-126 first, then 127-150, which were added later; the pack list is in games/dixit.js).
 # Run with: python3 tools/draw-dixit.py   (needs Google Chrome and macOS `sips`)
 import sys, os, math, random, subprocess, pathlib, tempfile
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
@@ -548,8 +549,315 @@ def seesaw():
     b += g(122, 596, ele, .95) + g(165, 465, path('M-26 0L0 -54L26 0Z', '#ec4899') + circle(0, -56, 9, '#fde047')) + person(305, 538, .65, '#2563eb') + bird(250, 250, .9, '#f97316') + balloon(380, 230, 30, '#8b5cf6', 80) + g(500, 700, circle(0, 0, 30, '#fbbf24') + line('M-30 0h60M0 -30v60', '#ef4444', 5)) + cat(420, 745, .7, '#fff7ed', '#0ea5e9')
     return b
 
+def wedge(cx, cy, r, a0, a1, c):
+    x0, y0, x1, y1 = cx + r * math.cos(a0), cy + r * math.sin(a0), cx + r * math.cos(a1), cy + r * math.sin(a1)
+    return path(f'M{cx} {cy}L{x0:.1f} {y0:.1f}A{r} {r} 0 0 1 {x1:.1f} {y1:.1f}Z', c)
+def rr(seed): return random.Random(seed)
+
+# ---- 13 four seasons
+def seasons_tree():
+    b = sky('#d6ecff', '#f4f0ff', '#ffe8d0') + cloud(110, 90, 1, '#fff', .8) + cloud(500, 60, .8, '#fff', .7)
+    cx, cy, R = 300, 330, 215
+    b += halo(cx, cy, R + 60, '#fff', .5)
+    b += path('M280 520C284 600 270 680 230 760H370C330 680 316 600 320 520Z', '#6b4326') + line('M300 520C300 470 250 440 220 410M300 520C300 480 350 450 385 420', '#6b4326', 14)
+    for k, (c, a0) in enumerate([('#ff9ec7', math.pi), ('#58c46a', 1.5 * math.pi), ('#ee8a2c', 0), ('#dcebf7', .5 * math.pi)]):
+        b += wedge(cx, cy, R, a0, a0 + math.pi / 2, c)
+    r = rr(3)
+    for _ in range(26): b += circle(cx - r.uniform(20, 190), cy - r.uniform(20, 190), r.uniform(5, 11), '#fff', .8)           # blossoms
+    b += circle(cx + 130, cy - 130, 36, '#ffe14d') + ''.join(line(f'M{cx + 130 + math.cos(a) * 48:.0f} {cy - 130 + math.sin(a) * 48:.0f}L{cx + 130 + math.cos(a) * 64:.0f} {cy - 130 + math.sin(a) * 64:.0f}', '#ffe14d', 5) for a in [k * .785 for k in range(8)])
+    for _ in range(18): b += oval(cx + r.uniform(20, 190), cy + r.uniform(20, 190), 9, 5, r.choice(['#c9511d', '#f6b73c', '#a8401a']), 1, f'transform="rotate({r.uniform(0, 180):.0f} {cx + 100} {cy + 100})"')
+    for _ in range(22):
+        x, y = cx - r.uniform(20, 190), cy + r.uniform(20, 190); b += line(f'M{x - 7:.0f} {y:.0f}h14M{x:.0f} {y - 7:.0f}v14M{x - 5:.0f} {y - 5:.0f}l10 10M{x + 5:.0f} {y - 5:.0f}l-10 10', '#8fb8e0', 2)
+    b += hills(800, '#8fd17e', 40, 4) + path('M300 800C380 770 470 790 600 760V860H300Z', '#f4fbff') + path('M0 800C120 780 210 800 300 790V860H0Z', '#8fd17e')
+    b += ''.join(circle(rr(k).uniform(40, 270), rr(k + 7).uniform(700, 840), 5, '#ff9ec7', .9) for k in range(8)) + ''.join(circle(rr(k).uniform(330, 570), rr(k + 7).uniform(790, 850), 3.5, '#fff') for k in range(12))
+    return b
+
+def snow_village():
+    b = sky('#16204f', '#3a3f86', '#b9789c') + stars(60, 300, seed=21) + circle(460, 120, 46, '#fff3c4') + halo(460, 120, 130, '#fff3c4', .3)
+    b += hills(560, '#d7e6f7', 50, 5) + rect(0, 620, 600, 240, '#eef5ff')
+    for x, y, s in [(130, 640, 1.2), (430, 600, 1.0)]:
+        b += g(x, y, rect(-60, -70, 120, 70, '#8a5a3a', 3) + path('M-72 -70L0 -140L72 -70Z', '#f4f9ff') + rect(-14, -46, 28, 46, '#5a3520', 12) + rect(-50, -58, 24, 24, '#ffd75e', 3) + rect(26, -58, 24, 24, '#ffd75e', 3) + rect(30, -150, 18, 40, '#6a4a3a', 2), s)
+    b += ''.join(g(x, y, path('M-4 0L0 -50L4 0Z', '#4a3a2a') + path('M-30 -22L0 -90L30 -22Z', '#2f6b52') + path('M-26 -60L0 -120L26 -60Z', '#2f6b52') + path('M-12 -118L0 -126L12 -118Z', '#fff'), 1.2) for x, y in [(40, 780), (270, 770), (560, 790), (330, 700)])
+    b += circle(250, 700, 26, '#fff') + circle(250, 662, 18, '#fff') + circle(245, 658, 2.5, '#222') + circle(255, 658, 2.5, '#222') + path('M250 664l16 4-16 2z', '#ff8c42') + line('M226 690l-26-16M274 690l26-16', '#6b4326', 3)
+    b += ''.join(circle(rr(k).uniform(0, 600), rr(k + 5).uniform(0, 860), rr(k).uniform(1.5, 4), '#fff', .9) for k in range(80))
+    return b
+
+# ---- 14 dreams of animals
+def fox_library():
+    b = rect(0, 0, 600, 860, lg('#3a1f2e', '#6a3a3a', '#2a1a24')) + halo(300, 420, 330, '#ffb86b', .35)
+    for k, x in enumerate((0, 300)):
+        b += rect(x + 10, 40, 280, 520, '#4a2a1c', 4)
+        for row in range(5):
+            y = 56 + row * 100; b += rect(x + 10, y + 82, 280, 8, '#2a160e')
+            xx = x + 22
+            while xx < x + 270:
+                w = rr(row * 31 + int(xx)).uniform(14, 30); h = rr(int(xx) + row).uniform(46, 76); b += rect(xx, y + 82 - h, w, h, rr(int(xx) * 7).choice(['#c8553d', '#e8a33d', '#3d7a9a', '#6a8f5a', '#8a5a9a', '#e8d9a8']), 2); xx += w + 2
+    b += rect(60, 600, 480, 14, '#6a3a1f', 6) + rect(90, 610, 18, 120, '#4a2a1c') + rect(492, 610, 18, 120, '#4a2a1c') + rect(0, 740, 600, 120, '#2a1218')
+    b += g(300, 600, line('M60 -4C110 -40 120 -110 80 -150', '#e8742d', 26) + path('M-60 0C-70 -60 -40 -100 0 -100S70 -60 60 0Z', '#e8742d') + path('M-30 -4C-30 -40 30 -40 30 -4Z', '#fff4dc') + circle(0, -126, 34, '#e8742d') + path('M-30 -146L-24 -186L-4 -160ZM30 -146L24 -186L4 -160Z', '#e8742d') + path('M-22 -116Q0 -90 22 -116Q10 -100 0 -92Q-10 -100 -22 -116Z', '#fff4dc') + circle(0, -112, 5, '#222') + circle(-13, -128, 3, '#222') + circle(13, -128, 3, '#222') + rect(-46, -86, 92, 56, '#f6ecd0', 4) + rect(-2, -86, 4, 56, '#c9b98a') + path('M-30 -112Q-22 -150 -10 -140M30 -112Q22 -150 10 -140', 'none', 'stroke="#222" stroke-width="2" fill="none"') + path('M-44 -140Q0 -170 44 -140V-124Q0 -150 -44 -124Z', 'none', 'stroke="#ffd75e" stroke-width="3"'), 1.05)
+    b += ''.join(circle(rr(k).uniform(60, 540), rr(k + 3).uniform(120, 540), rr(k).uniform(1.5, 3), '#ffe9a0', .9) for k in range(24)) + ''.join(path('M0 0h14v10h-14z', '#f6ecd0', f'transform="translate({rr(k).uniform(60, 500):.0f} {rr(k + 9).uniform(200, 520):.0f}) rotate({rr(k).uniform(-30, 30):.0f})" opacity=".8"') for k in range(7))
+    return b
+
+def clock_bird():
+    b = sky('#0f1f4d', '#2c3b8a', '#d98b9a') + stars(80, 420, seed=33) + circle(150, 160, 70, '#fff3c4') + halo(150, 160, 160, '#fff3c4', .3)
+    b += line('M-20 640C150 600 300 700 620 620', '#3a2a22', 18) + ''.join(path(f'M{x} {y}q-30 -22 -56 -8q22 -14 56 8z', '#3f9a6a') for x, y in [(120, 640), (200, 650), (480, 640), (540, 620)])
+    b += g(330, 470, path('M-120 0C-170 -80 -230 -60 -250 -10C-210 -10 -190 20 -170 40C-150 70 -130 60 -100 70Z', '#ff9e3d') + path('M120 0C170 -80 230 -60 250 -10C210 -10 190 20 170 40C150 70 130 60 100 70Z', '#ff9e3d') + path('M-30 120L-60 220H-30ZM30 120L60 220H30Z', '#c9511d')
+             + path('M60 -110C100 -170 150 -130 120 -100Z', '#ff9e3d') + circle(70, -100, 44, '#ffb86b') + path('M104 -100l44 8-44 18z', '#ffd93d') + circle(80, -108, 6, '#222') + circle(0, 0, 118, '#fff4dc') + circle(0, 0, 118, 'none', 'stroke="#3a2a22" stroke-width="10"')
+             + ''.join(line(f'M{math.cos(a) * 96:.0f} {math.sin(a) * 96:.0f}L{math.cos(a) * 108:.0f} {math.sin(a) * 108:.0f}', '#3a2a22', 5) for a in [k * math.pi / 6 for k in range(12)]) + line('M0 0L0 -76', '#3a2a22', 8) + line('M0 0L56 30', '#3a2a22', 6) + circle(0, 0, 9, '#c9511d'), 1)
+    b += ''.join(oval(rr(k).uniform(40, 560), rr(k + 2).uniform(60, 400), 3, 3, '#fff', .8) for k in range(10)) + hills(860, '#10173a', 20, 6)
+    return b
+
+# ---- 15 weather and moods
+def crying_cloud():
+    b = sky('#3b4a6b', '#6e7fa3', '#9aa9c4') + g(300, 230, path('M-190 40C-240 40 -250 -40 -180 -50C-190 -130 -90 -160 -40 -110C0 -190 130 -170 150 -90C240 -100 260 30 190 40Z', '#8493b3') + path('M-170 40H170', 'none', 'stroke="#6e7fa3" stroke-width="2"') + circle(-60, -20, 11, '#1f2a45') + circle(60, -20, 11, '#1f2a45') + circle(-56, -24, 3, '#fff') + circle(64, -24, 3, '#fff') + path('M-40 50Q0 20 40 50', 'none', 'stroke="#1f2a45" stroke-width="8" stroke-linecap="round"') + path('M-24 8l-14 70M24 8l14 70', 'none', 'stroke="#bfd7ff" stroke-width="10" stroke-linecap="round" opacity=".8"'), 1.05)
+    r = rr(5)
+    for _ in range(70): x = r.uniform(30, 570); y = r.uniform(320, 760); b += line(f'M{x:.0f} {y:.0f}l-6 22', '#d3e6ff', 3, .85)
+    b += rect(0, 770, 600, 90, '#2a3550') + ''.join(oval(rr(k).uniform(60, 540), rr(k + 1).uniform(790, 840), rr(k).uniform(40, 80), 8, '#7e93b8', .6) for k in range(6))
+    b += g(300, 720, path('M-90 0C-80 -80 80 -80 90 0Z', '#ffd93d') + line('M0 0V70', '#3a2a22', 4) + path('M-90 0q22 22 45 0q23 22 45 0q23 22 45 0q22 22 45 0', '#e8a21c'), 1.0) + person(300, 740, .55, '#e8453c', '#3a2a22') if False else ''
+    b += g(300, 620, path('M-120 0C-110 -110 110 -110 120 0Z', '#ffd93d') + line('M0 0V110', '#3a2a22', 5) + line('M0 110q-14 20 -26 4', '#3a2a22', 5)) + person(300, 745, .85, '#e8453c', '#3a2a22')
+    return b
+
+def follower_cloud():
+    b = sky('#7ed3ff', '#c9f0ff', '#fff4d6') + circle(110, 120, 60, '#ffe14d') + halo(110, 120, 170, '#fff3b0', .5)
+    b += ''.join(line(f'M{110 + math.cos(a) * 78:.0f} {120 + math.sin(a) * 78:.0f}L{110 + math.cos(a) * 104:.0f} {120 + math.sin(a) * 104:.0f}', '#ffe14d', 6) for a in [k * math.pi / 8 for k in range(16)])
+    b += hills(640, '#8ee07a', 50, 8) + hills(760, '#4fb35a', 30, 3) + flowers(690, 840, 70, 5)
+    b += path('M300 190A260 260 0 0 1 560 450', 'none', 'stroke="#ff4d6d" stroke-width="10" opacity=".55"') + path('M300 205A245 245 0 0 1 545 450', 'none', 'stroke="#ffe14d" stroke-width="10" opacity=".55"') + path('M300 220A230 230 0 0 1 530 450', 'none', 'stroke="#3bb7ff" stroke-width="10" opacity=".55"')
+    b += person(300, 700, 1.3, '#ff5d73', '#3a2a22')
+    b += g(300, 470, path('M-90 20C-130 20 -130 -40 -80 -42C-76 -90 -10 -100 10 -66C40 -110 110 -80 100 -30C140 -20 130 30 90 20Z', '#6e7fa3') + circle(-26, -20, 7, '#1f2a45') + circle(30, -20, 7, '#1f2a45') + path('M-18 6Q2 18 22 6', 'none', 'stroke="#1f2a45" stroke-width="5" stroke-linecap="round"'), 1)
+    b += ''.join(line(f'M{300 + rr(k).uniform(-70, 70):.0f} {500 + rr(k + 3).uniform(0, 60):.0f}l-5 18', '#4ea8ff', 3, .9) for k in range(14))
+    return b
+
+# ---- 16 journeys and doors
+def sky_door():
+    b = sky('#1d2a6b', '#7a4fb5', '#ffb88a') + stars(60, 300, seed=44) + cloud(110, 640, 1.6, '#ffe9f2', .85) + cloud(480, 520, 1.3, '#ffd9ec', .85) + cloud(130, 380, .9, '#ffe9f2', .6)
+    for k in range(11): b += rect(140 + k * 22, 740 - k * 52, 200 - k * 6, 30, ['#f0e3ff', '#d9c4ff'][k % 2], 6) + rect(140 + k * 22, 764 - k * 52, 200 - k * 6, 8, '#7a5fc0', 3)
+    b += halo(380, 150, 230, '#fff3b0', .65) + g(380, 190, path('M-62 0V-100C-62 -150 62 -150 62 -100V0Z', '#5a2d82') + path('M-46 0V-98C-46 -134 46 -134 46 -98V0Z', '#fff3b0') + circle(30, -52, 5, '#5a2d82'), 1.2)
+    b += person(250, 560, .7, '#ffd93d', '#3a2a22') + sprinkle(26, 60, 540, 60, 820, ['#fff', '#ffe9a8'], 1.5, 4, 8) + cloud(300, 830, 2.4, '#ffe9f2')
+    return b
+
+def train_to_stars():
+    b = sky('#070b2a', '#1d2a6b', '#a04a8f') + stars(150, 700, seed=12) + circle(450, 190, 52, '#fff3c4') + halo(450, 190, 140, '#fff3c4', .3)
+    b += path('M240 860C250 700 330 640 340 520C350 420 300 340 380 250', 'none', 'stroke="#2a2250" stroke-width="150" stroke-linecap="round"') + path('M240 860C250 700 330 640 340 520C350 420 300 340 380 250', 'none', 'stroke="#e8c98a" stroke-width="5" stroke-dasharray="3 22" stroke-linecap="round"')
+    b += line('M200 860C212 704 292 642 304 520C314 418 264 336 346 246', '#c9b5f5', 5) + line('M280 860C288 700 370 638 380 520C390 424 340 344 414 254', '#c9b5f5', 5)
+    b += g(325, 640, rect(-50, -60, 100, 60, '#e8453c', 8) + rect(-38, -48, 30, 24, '#ffe9a8', 4) + rect(8, -48, 30, 24, '#ffe9a8', 4) + rect(30, -90, 26, 36, '#3a2a62', 4) + circle(-30, 6, 11, '#2a2250') + circle(30, 6, 11, '#2a2250') + ''.join(circle(40 + k * 14, -100 - k * 24, 8 + k * 3, '#fff', .55 - k * .1) for k in range(4)), 1.1, -12)
+    b += ''.join(star5(rr(k).uniform(40, 560), rr(k + 8).uniform(40, 300), rr(k).uniform(5, 10), '#ffe9a8') for k in range(8)) + rect(0, 830, 600, 30, '#0a0e2a')
+    return b
+
+# ---- 17 night markets and festivals
+def night_market():
+    b = sky('#12082e', '#3a1456', '#8a2d6a') + stars(40, 200, seed=18)
+    for k in range(5): b += line(f'M-20 {70 + k * 22}Q300 {150 + k * 22} 620 {70 + k * 22}', '#2a1a22', 2)
+    r = rr(9)
+    for k in range(5):
+        for j in range(14):
+            t = j / 13; x = -20 + 640 * t; y = 70 + k * 22 + 2 * 4 * t * (1 - t) * 40 + 0; b += circle(x, y + 6, 6, r.choice(['#ffd93d', '#ff7a5c', '#ff9ec7', '#ffe9a0']), .95) + halo(x, y + 6, 20, '#ffd93d', .35)
+    for x, c in [(60, '#e8453c'), (250, '#3b82d9'), (440, '#2fa36b')]:
+        b += rect(x - 6, 470, 8, 300, '#2a1a22') + rect(x + 126, 470, 8, 300, '#2a1a22') + path(f'M{x - 20} 470H{x + 150}L{x + 130} 420H{x}Z', c) + ''.join(path(f'M{x + k * 34 - 20} 470q17 24 34 0', '#fff', 'opacity=".8"') for k in range(5))
+        b += rect(x - 6, 640, 146, 14, '#6a3a1f') + halo(x + 64, 590, 80, '#ffd93d', .55)
+        b += ''.join(oval(x + 14 + k * 26, 625, 10, 14, rr(k + int(x)).choice(['#ffd93d', '#ff9ec7', '#7ee8c4', '#c9a8ff']), 1) for k in range(5))
+    for x, y, c in [(120, 330, '#ff5d73'), (300, 300, '#ffb347'), (480, 340, '#ff9ec7'), (210, 380, '#ffd93d'), (400, 400, '#ff7a5c')]:
+        b += line(f'M{x} {y - 40}V{y - 20}', '#fff', 2) + oval(x, y, 24, 30, c) + halo(x, y, 60, c, .4) + path(f'M{x - 10} {y + 28}h20l-4 10h-12z', '#8a5a32')
+    b += rect(0, 770, 600, 90, '#1a0a26') + ''.join(person(40 + k * 80, 800, .55 + (k % 3) * .06, rr(k).choice(['#e8453c', '#3b82d9', '#ffd93d', '#2fa36b', '#ff9ec7']), '#1a1a1a') for k in range(8))
+    return b
+
+def lantern_river():
+    b = sky('#0a1038', '#2a2a7a', '#e0709a') + stars(90, 300, seed=61) + circle(440, 170, 60, '#fff3c4') + halo(440, 170, 170, '#fff3c4', .35)
+    b += hills(540, '#150c33', 40, 2) + rect(0, 540, 600, 320, lg('#2a2a7a', '#0a1038')) + path('M0 560H600', 'none', 'stroke="#ffb86b" stroke-width="2" opacity=".6"')
+    r = rr(2)
+    for _ in range(34):
+        x, y = r.uniform(20, 580), r.uniform(60, 520); s = r.uniform(.5, 1.1); c = r.choice(['#ff9e3d', '#ffd93d', '#ff7a5c'])
+        b += halo(x, y, 40 * s, c, .5) + rect(x - 14 * s, y - 18 * s, 28 * s, 36 * s, c, 4)
+    for k in range(16):
+        x = 30 + (k * 53) % 560; y = 600 + (k * 37) % 200; c = ['#ff9e3d', '#ffd93d', '#ff9ec7'][k % 3]
+        b += oval(x, y, 20, 6, c, .85) + halo(x, y, 30, c, .45) + path(f'M{x - 10} {y}Q{x} {y - 18} {x + 10} {y}Z', c)
+    b += g(300, 760, path('M-110 0H110C90 30 -90 30 -110 0Z', '#3a2218') + line('M-6 0V-80', '#3a2218', 4) + path('M-4 -78C40 -60 50 -20 -4 -8Z', '#ffe9a8') + person(-46, -12, .5, '#3b82d9', '#111') + person(46, -12, .5, '#e8453c', '#111'), 1.2)
+    return b
+
+# ---- 18 dream kitchens and feasts
+def teapot_house():
+    b = sky('#ffe8c8', '#ffd1b8', '#f7a8a8') + rect(0, 640, 600, 220, '#b8744a') + rect(0, 630, 600, 14, '#d9955f')
+    b += g(300, 600, path('M-170 0C-190 -150 -90 -250 0 -250S190 -150 170 0Z', '#8fb8e0') + path('M-150 -60C-100 -40 100 -40 150 -60', 'none', 'stroke="#fff" stroke-width="6" opacity=".7"') + path('M170 -120C250 -140 250 -40 170 -50', 'none', 'stroke="#8fb8e0" stroke-width="22" stroke-linecap="round"') + path('M-160 -130C-230 -200 -250 -120 -210 -90L-168 -112Z', '#8fb8e0') + rect(-30, -280, 60, 36, '#6a98c8', 14) + circle(0, -290, 14, '#e8453c')
+             + rect(-34, -150, 68, 90, '#fff4dc', 28) + rect(-20, -134, 40, 20, '#ffd75e', 4) + path('M-40 -150Q0 -190 40 -150', 'none', 'stroke="#e8453c" stroke-width="10"') + ''.join(circle(-120 + k * 60, -90 - (k % 2) * 40, 9, '#ffd75e') for k in range(5)), 1.35)
+    b += ''.join(path(f'M{300 + 160 + k * 8} {200 - k * 30}q-20 -20 0 -40q20 -20 0 -40', 'none', 'stroke="#fff" stroke-width="10" stroke-linecap="round" opacity="' + str(.7 - k * .1) + '"') for k in range(3))
+    for x, y, k in [(80, 220, 0), (500, 300, 1), (120, 440, 2), (520, 470, 3)]:
+        b += g(x, y, line('M0 0v80', '#9aa5b1', 6) + (oval(0, 96, 28, 20, '#cfd8e0') + path('M-28 96h56', 'none', 'stroke="#9aa5b1" stroke-width="4"') if k % 2 == 0 else circle(0, 100, 24, 'none', 'stroke="#9aa5b1" stroke-width="7"')), 1, rr(k).uniform(-25, 25))
+    b += ''.join(g(x, 700, circle(0, 0, 26, '#fff') + circle(0, 0, 16, ['#ff7a5c', '#ffd93d', '#7ee8c4'][k % 3])) for k, x in enumerate((70, 190, 410, 530)))
+    b += ''.join(circle(rr(k).uniform(30, 570), rr(k + 1).uniform(30, 600), 3, '#fff', .8) for k in range(20))
+    return b
+
+def endless_table():
+    b = sky('#1a1240', '#4a2a7a', '#e08a7a') + stars(70, 260, seed=71) + circle(300, 250, 74, '#ffe9a0') + halo(300, 250, 200, '#ffe9a0', .4)
+    b += path('M170 860L270 360H330L430 860Z', '#7a4a2f') + path('M270 360H330L322 340H278Z', '#9a6a3f') + path('M0 860L250 380H350L600 860Z', '#8a5a37', 'opacity=".0"')
+    b += path('M-60 860L250 400H350L660 860Z', '#6a3a24') + path('M250 400H350L360 410H240Z', '#8a5a3a')
+    for k, (y, w, c) in enumerate([(430, 26, '#ff7a5c'), (500, 40, '#ffd93d'), (590, 60, '#7ee8c4'), (700, 84, '#ff9ec7'), (820, 110, '#c9a8ff')]):
+        for sgn in (-1, 1): b += oval(300 + sgn * (50 + k * 52), y, w, w * .3, '#fff4dc') + oval(300 + sgn * (50 + k * 52), y - w * .14, w * .6, w * .16, c)
+        b += oval(300, y + 6, w * .6, w * .18, '#ffe9a8') + rect(300 - 4, y - w * .55, 8, w * .5, '#fff4dc', 2) + circle(300, y - w * .6, 4 + k, '#ffb347')
+    b += g(300, 350, rect(-34, -64, 68, 64, '#ffd0e0', 6) + rect(-24, -108, 48, 46, '#fff4dc', 6) + rect(-14, -140, 28, 34, '#ffd0e0', 6) + ''.join(rect(-3 + d, -160, 6, 20, '#ffe14d', 2) + circle(d, -168, 5, '#ff7a1c') for d in (-8, 0, 8)), .9)
+    b += ''.join(star5(rr(k).uniform(40, 560), rr(k + 8).uniform(30, 300), rr(k).uniform(4, 9), '#fff3c4') for k in range(10))
+    return b
+
+# ---- 19 time and memory
+def photo_room():
+    b = rect(0, 0, 600, 860, lg('#e8d4b8', '#c9a77f')) + rect(0, 640, 600, 220, '#6a4326') + ''.join(line(f'M{x} 640L{x * 1.6 - 180} 860', '#4a2d18', 3) for x in range(-100, 700, 100)) + rect(0, 626, 600, 18, '#4a2d18')
+    b += rect(60, 80, 160, 260, '#fff', 4) + rect(74, 94, 132, 232, lg('#bfe3ff', '#ffe9b8'), 2) + line('M140 94V326M74 210H206', '#fff', 6) + halo(140, 200, 140, '#fff3b0', .45)
+    for k, (x, y, w, h, c) in enumerate([(280, 90, 120, 150, '#7aa8d9'), (430, 130, 110, 130, '#d99a7a'), (320, 290, 140, 110, '#8fc99a'), (490, 310, 90, 120, '#c9a8e8')]):
+        b += rect(x - 8, y - 8, w + 16, h + 16, '#4a2d18', 3) + rect(x, y, w, h, c, 2) + circle(x + w * .35, y + h * .4, w * .16, '#f6ecd0', .8) + path(f'M{x} {y + h}L{x + w * .4} {y + h * .6}L{x + w} {y + h}Z', '#f6ecd0', 'opacity=".6"')
+    b += g(480, 160, path('M-40 0C-20 -34 30 -34 44 -6L74 -2L44 10C30 36 -20 36 -40 10L-76 22L-66 -2L-76 -22Z', '#ff9e3d') + circle(24, -6, 4, '#222'), 1.1, -15) + ''.join(g(380 + k * 40, 70 - k * 20, path('M0 0Q10 -14 20 0Q10 -6 0 0', '#ff9e3d'), 1.3 - k * .2) for k in range(3))
+    b += g(300, 700, rect(-110, -150, 220, 150, '#8a2d3a', 30) + rect(-130, -100, 40, 100, '#6a1f2d', 18) + rect(90, -100, 40, 100, '#6a1f2d', 18) + rect(-100, -60, 200, 60, '#a83d4a', 20) + rect(-96, 0, 12, 40, '#4a2d18') + rect(84, 0, 12, 40, '#4a2d18'), 1.1)
+    b += g(110, 600, rect(-18, -230, 36, 230, '#4a2d18', 4) + circle(0, -250, 36, '#fff4dc') + circle(0, -250, 36, 'none', 'stroke="#4a2d18" stroke-width="6"') + line('M0 -250V-276M0 -250l20 12', '#4a2d18', 4), 1)
+    b += ''.join(circle(rr(k).uniform(30, 570), rr(k + 3).uniform(30, 600), 2.5, '#fff', .8) for k in range(16))
+    return b
+
+def tree_of_clocks():
+    b = sky('#2a1a4a', '#5a3a7a', '#f0a870') + circle(300, 600, 190, '#ffd9a0', .35) + hills(700, '#2a1f3a', 40, 3)
+    b += path('M270 760C280 660 270 600 250 520C240 470 200 430 150 400M300 760C300 640 300 560 310 470M330 760C320 660 340 600 370 540C400 480 440 440 480 410', 'none', 'stroke="#3a2418" stroke-width="30" stroke-linecap="round"')
+    b += path('M270 760C280 660 270 600 250 520M330 760C320 660 340 600 370 540', 'none', 'stroke="#4a3020" stroke-width="12" stroke-linecap="round"')
+    for k, (x, y, s) in enumerate([(150, 380, 56), (300, 430, 70), (470, 390, 52), (230, 270, 48), (380, 280, 60), (310, 150, 44), (110, 200, 36), (500, 220, 40)]):
+        h = rr(k).uniform(0, 12); m = rr(k + 4).uniform(0, 60)
+        b += halo(x, y, s * 1.8, '#ffd9a0', .3) + circle(x, y, s, '#fff4dc') + circle(x, y, s, 'none', 'stroke="#c9a14a" stroke-width="5"') + ''.join(line(f'M{x + math.cos(a) * s * .82:.0f} {y + math.sin(a) * s * .82:.0f}L{x + math.cos(a) * s * .94:.0f} {y + math.sin(a) * s * .94:.0f}', '#3a2418', 2.5) for a in [j * math.pi / 6 for j in range(12)])
+        b += line(f'M{x} {y}L{x + math.cos(h / 12 * 6.28) * s * .5:.0f} {y + math.sin(h / 12 * 6.28) * s * .5:.0f}', '#3a2418', 4) + line(f'M{x} {y}L{x + math.cos(m / 60 * 6.28) * s * .72:.0f} {y + math.sin(m / 60 * 6.28) * s * .72:.0f}', '#3a2418', 3) + circle(x, y, 3.5, '#c9511d')
+    b += ''.join(g(rr(k).uniform(40, 560), 700 + rr(k + 1).uniform(0, 140), circle(0, 0, 14, '#fff4dc') + circle(0, 0, 14, 'none', 'stroke="#c9a14a" stroke-width="3"') + line('M0 0V-9M0 0l6 4', '#3a2418', 2), 1, rr(k).uniform(-30, 30)) for k in range(9))
+    b += ''.join(path('M0 0c6 -10 14 -10 20 0c-6 10 -14 10 -20 0z', '#ffd9a0', f'transform="translate({rr(k).uniform(30, 570):.0f} {rr(k + 9).uniform(500, 780):.0f})" opacity=".8"') for k in range(18))
+    return b
+
+# ---- 20 silhouettes
+def kite_whale():
+    b = sky('#ff9a5c', '#ffc27a', '#ffe9b8') + circle(300, 470, 190, '#fff3c4', .85) + halo(300, 470, 330, '#fff3c4', .5)
+    k = '#1a1226'
+    b += path('M0 860V700C110 650 190 690 300 720C420 690 500 650 600 700V860Z', k) + ''.join(g(x, 700, path('M-4 0L0 -70L4 0Z', k) + path('M-34 -26L0 -100L34 -26Z', k) + path('M-26 -74L0 -140L26 -74Z', k), s) for x, s in [(60, 1.2), (130, .8), (520, 1.1), (470, .7)])
+    b += g(290, 300, path('M-200 0C-200 -70 -110 -104 -20 -94C70 -84 140 -54 190 -14L244 -60C256 -24 258 14 244 50C226 28 210 20 188 20C130 60 40 92 -50 80C-130 70 -200 52 -200 0Z', k) + path('M-60 80C-40 110 0 120 30 100C10 96 -20 92 -60 80Z', k) + circle(-140, -22, 7, '#fff3c4') + path('M-120 -92Q-110 -130 -96 -122Q-86 -150 -70 -118', 'none', 'stroke="#1a1226" stroke-width="6" stroke-linecap="round"'), 1.15, -6)
+    b += path('M240 760C260 640 190 520 250 400', 'none', 'stroke="#1a1226" stroke-width="3"') + g(240, 765, path('M-16 0C-16 -50 16 -50 16 0Z', k) + circle(0, -60, 13, k) + path('M-20 -58Q0 -92 20 -58', k) + path('M16 -34l20 -16', 'none', 'stroke="#1a1226" stroke-width="5" stroke-linecap="round"'), 1.5)
+    b += ''.join(path('M0 0q8 -10 16 0q8 -10 16 0', 'none', f'stroke="#1a1226" stroke-width="3" transform="translate({x} {y})"') for x, y in [(90, 160), (140, 210), (460, 140), (520, 200), (420, 230)])
+    return b
+
+def ship_in_clouds():
+    b = sky('#ff6f91', '#ffb085', '#ffe3a8') + circle(300, 560, 220, '#fff0b8') + halo(300, 560, 340, '#fff0b8', .5)
+    k = '#241338'
+    b += path('M0 700C60 660 120 700 190 670C260 640 330 700 410 670C480 640 540 680 600 660V860H0Z', k) + path('M0 770C80 740 150 780 230 760C310 740 380 790 470 770C530 756 570 770 600 780V860H0Z', '#3a1f50')
+    b += g(300, 600, path('M-140 0H140C124 50 70 76 0 76S-124 50 -140 0Z', k) + rect(-3, -250, 6, 250, k) + path('M14 -236C96 -196 112 -84 14 -30Z', k) + path('M-14 -186C-80 -154 -88 -84 -14 -34Z', k) + path('M-3 -250L52 -268L-3 -286Z', k) + path('M140 0C170 -22 200 -30 226 -18L158 30Z', k) + ''.join(circle(-90 + j * 45, 30, 7, '#ffd9a0') for j in range(5)), 1.15)
+    for x, y, s in [(80, 220, 1), (160, 150, .8), (470, 190, 1.1), (520, 110, .7), (390, 120, .8), (240, 270, .7)]:
+        b += path('M0 0q10 -14 20 0q10 -14 20 0', 'none', f'stroke="#241338" stroke-width="3" stroke-linecap="round" transform="translate({x} {y}) scale({s})"')
+    b += ''.join(path(f'M{x} 860v-{h}', 'none', 'stroke="#241338" stroke-width="4"') for x, h in [(40, 90), (80, 50), (520, 70), (560, 40)])
+    return b
+
+# ---- cards 127-150: more Dreams, grouped by theme (seasons, animals, weather, journeys, markets, kitchens, memory, silhouettes)
+def season_windows():
+    b = sky('#f6d9b8', '#eec4a0', '#d99a78') + rect(0, 0, 600, 860, '#e9c9a6') 
+    b += ''.join(line(f'M0 {y}H600', '#d8b48f', 2, .6) for y in range(40, 860, 56))
+    cells = [(70, 70, 'spring'), (320, 70, 'summer'), (70, 400, 'autumn'), (320, 400, 'winter')]
+    for x, y, s in cells:
+        i = _id(); w, h = 210, 290
+        b += f'<clipPath id="{i}"><path d="M{x} {y + h}V{y + 100}A{w / 2} 100 0 0 1 {x + w} {y + 100}V{y + h}Z"/></clipPath><g clip-path="url(#{i})">'
+        if s == 'spring':
+            b += rect(x, y, w, h, lg('#bfe8ff', '#fff2f7')) + hills(y + 240, '#9fdc7a', 14, 3) + tree(x + 105, y + 270, 1.1, '#ffb7d1', '#7b4a2c') + sprinkle(18, x, x + w, y + 120, y + 280, ['#fff', '#ff9ec7'], 2, 4, 11)
+        elif s == 'summer':
+            b += rect(x, y, w, h, lg('#4fc3f7', '#d7f3ff')) + circle(x + 150, y + 90, 30, '#ffe14d') + hills(y + 230, '#5ec45a', 12, 4) + ''.join(line(f'M{x + 26 + k * 28} {y + 290}v-{34 + (k % 3) * 14}', '#2e8f3e', 3) + circle(x + 26 + k * 28, y + 252 - (k % 3) * 14, 9, '#ffcf3a') for k in range(7))
+        elif s == 'autumn':
+            b += rect(x, y, w, h, lg('#ffd29a', '#fff1d6')) + hills(y + 245, '#d98a3a', 12, 5) + tree(x + 105, y + 275, 1.1, '#e8742d', '#6b3a1f') + ''.join(oval(x + 20 + (k * 53) % 180, y + 120 + (k * 41) % 150, 7, 4, ['#c9511d', '#f6b73c', '#a8401a'][k % 3], 1, f'transform="rotate({k * 37} {x + 100} {y + 200})"') for k in range(14))
+        else:
+            b += rect(x, y, w, h, lg('#5b79b8', '#d7e6f7')) + hills(y + 245, '#f4f9ff', 12, 6) + g(x + 105, y + 270, circle(0, 0, 24, '#fff') + circle(0, -34, 17, '#fff') + circle(-5, -38, 2.2, '#222') + circle(5, -38, 2.2, '#222') + path('M0 -33l10 3-10 2z', '#ff8c42')) + ''.join(circle(x + (k * 37) % w, y + (k * 53) % h, 2.4, '#fff', .9) for k in range(26))
+        b += '</g>' + f'<path d="M{x} {y + h}V{y + 100}A{w / 2} 100 0 0 1 {x + w} {y + 100}V{y + h}Z" fill="none" stroke="#6a3f24" stroke-width="12"/>' + line(f'M{x + w / 2} {y}V{y + h}', '#6a3f24', 6) + line(f'M{x} {y + 170}H{x + w}', '#6a3f24', 6)
+        b += rect(x - 14, y + h, w + 28, 14, '#8a5a3a', 5)
+    b += cat(300, 806, 1.1, '#3a2a40', '#ffd54f') + line('M270 770q30 -20 60 0', '#3a2a40', 1, 0)
+    return b
+
+def owl_lantern():
+    b = sky('#0c1536', '#1d2b66', '#3d4a8a') + stars(90, 360, seed=71) + circle(470, 140, 52, '#fff3c4') + halo(470, 140, 150, '#fff3c4', .3)
+    b += hills(620, '#101c3f', 70, 7) + hills(720, '#0a1230', 50, 8) + ''.join(tree(x, 760, 1.8 + k * .2, '#0c1a3d', '#08122a') for k, x in enumerate((40, 140, 470, 560)))
+    b += rect(60, 560, 480, 24, '#4a2f1c', 10) + line('M60 575C40 560 30 540 36 520', '#4a2f1c', 14)
+    owl = oval(0, 0, 92, 120, '#a66a3d') + oval(0, 28, 60, 80, '#f2d9a8') + ''.join(path(f'M{x - 14} {y}q14 -10 28 0q-14 12 -28 0z', '#d2a870', '') for x, y in [(-24, 6), (14, 6), (-10, 34), (28, 34), (-30, 62), (6, 62)])
+    owl += path('M-84 -70L-62 -118L-26 -92ZM84 -70L62 -118L26 -92Z', '#a66a3d') + circle(-34, -48, 34, '#fff4dc') + circle(34, -48, 34, '#fff4dc') + circle(-34, -48, 16, '#2a1a10') + circle(34, -48, 16, '#2a1a10') + circle(-30, -53, 5, '#fff') + circle(38, -53, 5, '#fff') + path('M-10 -30L0 -6L10 -30Z', '#f6a82c')
+    owl += path('M-92 -10C-128 40 -110 100 -70 110C-70 60 -80 30 -92 -10Z', '#8a5530') + path('M92 -10C128 40 110 100 70 110C70 60 80 30 92 -10Z', '#8a5530') + path('M-30 118l-8 22h16zM30 118l8 22h-16z', '#f6a82c')
+    b += g(300, 450, owl, .95)
+    lamp = line('M440 440q50 -10 56 40', '#3a2a22', 4) + rect(480, 480, 44, 58, '#ffd54f', 10, 'opacity=".95"') + rect(474, 474, 56, 10, '#3a2a22', 4) + rect(474, 536, 56, 10, '#3a2a22', 4)
+    b += halo(502, 508, 130, '#ffd54f', .55) + lamp + sprinkle(18, 380, 600, 380, 640, ['#fff6b0'], 1.5, 3.5, 72)
+    b += ''.join(path('M0 0q8 -9 16 0q8 -9 16 0', 'none', f'stroke="#c9d3ff" stroke-width="2.5" stroke-linecap="round" transform="translate({x} {y}) scale({s})"') for x, y, s in [(90, 200, 1), (150, 150, .8), (240, 230, .7)])
+    return b
+
+def jar_storm():
+    b = sky('#a8e0ff', '#e5f6ff', '#fff4d8') + circle(110, 120, 52, '#ffe14d') + ''.join(line(f'M{110 + math.cos(a) * 66:.0f} {120 + math.sin(a) * 66:.0f}L{110 + math.cos(a) * 88:.0f} {120 + math.sin(a) * 88:.0f}', '#ffe14d', 5) for a in [k * math.pi / 6 for k in range(12)])
+    b += cloud(470, 170, 1.0, '#fff') + cloud(330, 90, .7, '#fff') + hills(640, '#8fd17e', 40, 12) + rect(0, 640, 600, 220, '#8a5a3a') + rect(0, 640, 600, 16, '#a26f48') + ''.join(line(f'M{x} 656V860', '#74492c', 3, .7) for x in range(40, 600, 90))
+    jar = path('M170 330C150 380 140 470 150 600C152 640 180 660 220 660H380C420 660 448 640 450 600C460 470 450 380 430 330Z', '#bfe6ff', 'opacity=".28"') + rect(180, 300, 240, 36, '#8a6a4a', 8) + rect(190, 280, 220, 24, '#a8805a', 8)
+    b += jar + path('M170 330C150 380 140 470 150 600C152 640 180 660 220 660H380C420 660 448 640 450 600C460 470 450 380 430 330', 'none', 'stroke="#fff" stroke-width="7" opacity=".85" stroke-linecap="round"') + line('M178 380q-14 90 -4 190', '#fff', 8, .6)
+    b += rect(172, 340, 256, 300, '#26305e', 26, 'opacity=".9"') + ''.join(circle(rr(k).uniform(190, 410), rr(k + 3).uniform(430, 620), 2, '#bfe6ff', .8) for k in range(22))
+    b += cloud(300, 440, 1.7, '#6b7396') + path('M312 480l-34 56h26l-22 62l56 -78h-28l26 -40z', '#ffe14d') + circle(272, 440, 5, '#14183a') + circle(320, 440, 5, '#14183a') + line('M280 462q18 -10 36 0', '#14183a', 3) 
+    b += ''.join(line(f'M{x} {y}l-5 18', '#8fd0ff', 3, .9) for x, y in [(230, 500), (260, 520), (350, 505), (380, 525), (300, 560), (225, 560), (370, 570), (330, 590)])
+    b += person(525, 640, 1.05, '#ff7a59') + oval(300, 668, 160, 12, '#5a361e', .5)
+    return b
+
+def rope_bridge():
+    b = sky('#5b3fb8', '#e87aa6', '#ffd39a') + circle(300, 640, 200, '#fff0b8', .55) + halo(300, 640, 330, '#fff0b8', .5)
+    b += ''.join(cloud(x, y, s, c, .95) for x, y, s, c in [(90, 760, 2.4, '#ffd6c8'), (520, 770, 2.6, '#ffc1c9'), (300, 830, 3, '#fff0e6'), (60, 420, 1.0, '#f6b3d4'), (540, 300, .9, '#f6b3d4')])
+    def island(x, y, s):
+        return g(x, y, path('M-110 0C-100 -20 100 -20 110 0C100 40 60 90 10 150C-40 90 -100 40 -110 0Z', '#7a4a3a') + path('M-110 0C-90 -30 90 -30 110 0C60 10 -60 10 -110 0Z', '#7fdc6a') + path('M10 150C0 120 -4 90 6 60', 'none', 'stroke="#5a3226" stroke-width="6"'), s)
+    b += island(110, 470, 1.0) + island(500, 330, .85) + tree(80, 456, .8, '#3fa75a') + g(520, 320, rect(-4, -70, 8, 70, '#6a3f24') + path('M-26 -70L0 -112L26 -70Z', '#e8453c') + rect(-8, -34, 16, 26, '#ffd75e'), .9)
+    b += path('M140 462C230 520 360 420 478 322', 'none', 'stroke="#5a3a24" stroke-width="7" stroke-linecap="round"') + path('M140 440C230 500 360 400 478 300', 'none', 'stroke="#5a3a24" stroke-width="3" stroke-linecap="round"')
+    for k in range(13):
+        t = k / 12; x = 140 + 338 * t; y = 462 + (-140 * t) + 80 * math.sin(math.pi * t) * .95
+        b += line(f'M{x:.0f} {y:.0f}l-4 -24', '#5a3a24', 3) + g(x, y, rect(-12, -3, 24, 7, '#c9925a', 2), 1, -22)
+    b += person(310, 464, .7, '#2563eb') + g(335, 450, rect(-14, -14, 28, 22, '#a8532f', 4) + line('M-10 -14q10 -14 20 0', '#5a2a1a', 3)) + bird(240, 300, .9, '#ff6f91') + bird(420, 220, .6, '#ffd93d')
+    return b
+
+def star_jars():
+    b = sky('#0a0a2e', '#241a66', '#6a2a8c') + stars(110, 330, seed=81) + ''.join(line(f'M{x} 0V{y}', '#ffd54f', 2, .8) + halo(x, y, 28, '#ffd54f', .8) + circle(x, y, 7, '#fff6c8') for x, y in [(70, 90), (170, 130), (260, 70), (360, 120), (450, 80), (540, 130), (120, 190), (400, 200), (500, 210)])
+    b += path('M30 440L300 330L570 440Z', '#d8344f') + ''.join(path(f'M{30 + 90 * k} 440L{300 + (k - 3) * 30:.0f} 330L{300 + (k - 2) * 30:.0f} 330L{30 + 90 * (k + 1)} 440Z', '#fff2e0') for k in range(0, 6, 2))
+    b += rect(70, 440, 14, 330, '#5a3a24') + rect(516, 440, 14, 330, '#5a3a24') + rect(40, 600, 520, 26, '#7a4a2c', 6) + rect(0, 770, 600, 90, '#1a1038') + rect(54, 626, 492, 144, '#3a2150')
+    cols = ['#ffe14d', '#7df0ff', '#ff8ac1', '#b9ff7a', '#ffb36b', '#c4a1ff']
+    for k in range(6):
+        x = 120 + k * 72; c = cols[k]; h = 56 + (k % 3) * 18
+        b += halo(x, 562 - h / 2, 64, c, .45) + rect(x - 24, 600 - h - 14, 48, h + 14, '#bfe6ff', 12, 'opacity=".32" stroke="#fff" stroke-width="3"') + rect(x - 18, 584 - h - 14, 36, 12, '#8a6a4a', 4)
+        b += ''.join(star5(x + (j % 2) * 12 - 6, 590 - 12 - j * 16 - (6 if j > 2 else 0), 7 + (j % 2) * 2, c) for j in range(h // 20 + 1))
+    b += person(300, 568, .95, '#ff9e3d', '#2a1a10') + g(300, 532, path('M-26 0H26L18 -22H-18Z', '#6a4fb8') + path('M-18 -22Q0 -44 18 -22Z', '#6a4fb8'), 1) + rect(40, 600, 520, 26, '#7a4a2c', 6)
+    b += ''.join(oval(80 + k * 110, 700 + (k % 2) * 30, 38, 10, '#2a1a4a', .6) for k in range(5)) + ''.join(circle(rr(k).uniform(20, 580), rr(k + 3).uniform(700, 850), 3, '#ffe14d', .7) for k in range(14))
+    return b
+
+def soup_sea():
+    b = sky('#ffd9a8', '#ffb98a', '#ff8c6b') + ''.join(cloud(x, y, s, '#fff', .75) for x, y, s in [(110, 140, 1.5), (430, 100, 1.2), (330, 230, .9)]) + circle(300, 360, 120, '#fff1b0', .8)
+    b += ''.join(line(f'M{x} 520q-30 -40 0 -80t0 -80', '#fff', 14, .6) for x in (150, 280, 410, 500))
+    b += path('M30 480C30 700 150 800 300 800S570 700 570 480Z', '#f4efe6') + rect(20, 468, 560, 26, '#fffaf0', 13) + path('M30 520C90 520 130 600 140 700', 'none', 'stroke="#e5d9c4" stroke-width="5"')
+    b += rect(40, 478, 520, 20, '#e8892d', 10) + rect(40, 478, 520, 20, 'none', 0, 'stroke="#d36c14" stroke-width="3"') + ''.join(rect(x, 480, 22, 6, '#ffcf8a', 3) for x in range(70, 540, 68))
+    b += waves(500, 'none', '#fff', 0) 
+    b += oval(300, 500, 250, 26, '#f0a24a') + oval(300, 504, 236, 20, '#e8892d')
+    b += ''.join(line(f'M{x} {y}q14 -16 28 0q14 16 28 0', '#fff2c0', 5, .9) for x, y in [(90, 504), (260, 510), (380, 498), (450, 512), (170, 498)])
+    b += g(340, 470, path('M-86 0H86C76 36 40 54 0 54S-76 36 -86 0Z', '#5a3a24') + rect(-3, -140, 6, 140, '#3a2418') + path('M8 -128C70 -100 82 -30 8 -10Z', '#fff4dc') + path('M-8 -100C-52 -78 -58 -30 -8 -12Z', '#ffd9b0') + path('M-3 -140L40 -156L-3 -168Z', '#e8453c'))
+    b += ''.join(g(x, 500, circle(0, 0, 14, '#ff8c42') + circle(-4, -4, 4, '#ffb36b') + line('M0 -14q6 -10 14 -8', '#2f8f3e', 4), 1) for x in (120, 520)) + g(200, 495, path('M-36 0Q0 -40 36 0Z', '#ffd75e') + circle(-12, -12, 2.5, '#a8701a') + circle(10, -16, 2.5, '#a8701a'))
+    b += ''.join(circle(rr(k).uniform(60, 540), rr(k + 3).uniform(520, 560), rr(k).uniform(3, 6), '#fff', .7) for k in range(16))
+    b += rect(0, 790, 600, 70, '#8a5a3a') + path('M0 790H600', 'none', 'stroke="#a26f48" stroke-width="6"')
+    return b
+
+def letter_birds():
+    b = sky('#2a2250', '#5b4a8f', '#e8a8a0') + halo(380, 280, 280, '#ffd9a0', .55)
+    b += rect(60, 80, 300, 380, '#1a1530', 6) + rect(76, 96, 268, 348, lg('#ff9e7a', '#ffd9a0', '#7a5ac0'), 2) + line('M210 96V444M76 270H344', '#1a1530', 8)
+    b += rect(0, 560, 600, 300, '#6b4326') + rect(0, 550, 600, 28, '#8a5a3a') + ''.join(line(f'M0 {y}H600', '#5a361e', 3, .7) for y in range(620, 860, 52))
+    b += rect(90, 600, 420, 190, '#8a5a3a', 8) + rect(110, 618, 380, 160, '#4a2c18', 4) + rect(260, 680, 80, 14, '#e8c27a', 7) + circle(300, 700, 9, '#e8c27a')
+    b += rect(110, 604, 380, 24, '#a26f48', 6)
+    for k, (x, y, s, rot) in enumerate([(160, 560, 1.0, -20), (230, 480, .9, -10), (310, 420, 1.0, 5), (400, 350, .8, 15), (470, 270, .7, 20), (140, 450, .7, -25), (250, 330, .6, -5), (340, 240, .55, 10)]):
+        wing = path('M0 0C-30 -34 -70 -30 -86 -6C-58 -6 -40 6 -26 22Z', '#fff4dc') + path('M0 0C30 -34 70 -30 86 -6C58 -6 40 6 26 22Z', '#fff4dc')
+        env = rect(-30, -4, 60, 40, '#fffaf0', 3) + path('M-30 -4L0 22L30 -4', 'none', 'stroke="#c9a77a" stroke-width="3"') + circle(0, 20, 5, '#e8453c')
+        b += g(x, y, g(0, -10, wing) + env, s, rot)
+    b += ''.join(g(x, y, rect(-16, -12, 32, 24, '#fffaf0', 2, 'opacity=".85"') + line('M-10 -2h20M-10 4h14', '#b8997a', 2), 1, r) for x, y, r in [(100, 700, -8), (500, 740, 12), (420, 660, 5)])
+    b += sprinkle(20, 60, 560, 100, 560, ['#fff6c8'], 1.5, 3.5, 91)
+    return b
+
+def giraffe_dusk():
+    b = sky('#ff7a59', '#ffb36b', '#ffe3a8') + circle(300, 470, 150, '#fff3c4') + halo(300, 470, 290, '#fff3c4', .55)
+    k = '#2a1233'
+    def giraffe(x, y, s, face=1):
+        legs = line('M-48 -92L-52 0M-24 -92L-22 0M30 -92L28 0M54 -92L58 0', k, 11)
+        torso = path('M-72 -96C-74 -146 60 -146 76 -106C72 -82 -62 -78 -72 -96Z', k) + line('M-72 -110C-92 -100 -92 -70 -86 -56', k, 5)
+        neck = path('M26 -126L2 -336L34 -340L66 -120Z', k)
+        head = path('M34 -338C32 -362 -8 -366 -38 -350C-46 -342 -40 -332 -24 -332C0 -330 26 -326 34 -338Z', k) + path('M20 -356L28 -346L34 -362Z', k)
+        horns = line('M8 -360L4 -384M24 -362L28 -386', k, 5) + circle(4, -387, 5, k) + circle(28, -389, 5, k)
+        return f'<g transform="translate({x} {y}) scale({face * s} {s})">{legs}{torso}{neck}{head}{horns}</g>'
+    b += path('M0 722C100 712 200 730 300 720S500 712 600 722V860H0Z', k)
+    b += giraffe(190, 728, 1.15, 1) + giraffe(440, 732, .85, -1) + giraffe(548, 734, .5, -1)
+    def acacia(x, y, s): return g(x, y, path('M-4 0C-2 -60 -10 -100 -30 -140M2 -60C20 -100 40 -120 70 -130', 'none', f'stroke="{k}" stroke-width="12" stroke-linecap="round"') + oval(-20, -150, 90, 22, k) + oval(70, -138, 56, 16, k), s)
+    b += acacia(48, 740, 1.0) + acacia(330, 736, .6)
+    b += ''.join(path('M0 0q8 -9 16 0q8 -9 16 0', 'none', f'stroke="{k}" stroke-width="3" stroke-linecap="round" transform="translate({x} {y}) scale({s})"') for x, y, s in [(90, 220, 1.2), (150, 170, 1), (470, 190, 1.1), (520, 250, .8), (380, 130, .8)])
+    return b
+
 SCENES = [whale, ladder, teacup, door, jellies, fox, hourglass, fishrain, booktree, snail, keyforest, pianoriver, bulbballoon, watchrabbit, turtle, puppet, cloudcage, stairs, deepsea, handplanet, rainbowtrain, starfisher,
-          cactusparty, octojuggler, chesscrown, paperboat, lockedheart, flowervolcano, mushrooms, mirrorcat, kitehouse, meltclock, dragon, tightrope, galaxyegg, scarecrow, violinboat, lanterns, snowglobe, wolfshadow, teatower, seesaw]
+          cactusparty, octojuggler, chesscrown, paperboat, lockedheart, flowervolcano, mushrooms, mirrorcat, kitehouse, meltclock, dragon, tightrope, galaxyegg, scarecrow, violinboat, lanterns, snowglobe, wolfshadow, teatower, seesaw,
+          seasons_tree, snow_village, season_windows, fox_library, clock_bird, owl_lantern, crying_cloud, follower_cloud, jar_storm, sky_door, train_to_stars, rope_bridge, night_market, lantern_river, star_jars, teapot_house, endless_table, soup_sea, photo_room, tree_of_clocks, letter_birds, kite_whale, ship_in_clouds, giraffe_dusk]
 
 def render(seed, scene, out):
     _defs.clear()

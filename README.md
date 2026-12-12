@@ -29,7 +29,7 @@ Switch the look with the 🎨 button: Glass (above), Board game night or Sticker
 
 ## Credits
 
-Dixit has two card packs, neither of them the published game's cards: public domain (CC0) paintings from the Art Institute of Chicago and the Cleveland Museum of Art, and drawings made for Outwit; see [docs/dixit-art.md](docs/dixit-art.md).
+Dixit has several card packs, none of them the published game's cards: public domain (CC0) paintings from the Art Institute of Chicago and the Cleveland Museum of Art, drawings made for Outwit, and themed packs of public domain plates, engravings, manuscripts, labels, photographs and mosaics from the Cleveland Museum of Art and Wikimedia Commons; see [docs/dixit-art.md](docs/dixit-art.md) for every card's source and licence.
 
 Secret Hitler is adapted from the game by Mike Boxleiter, Tommy Maranges and Max Temkin (secrethitler.com), licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The adaptation here is shared under the same licence and is for non-commercial use only.
 
