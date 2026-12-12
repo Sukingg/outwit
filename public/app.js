@@ -450,9 +450,10 @@ function roomView(st, isHost) {
   const r = st.room;
   const sel = S.catalog.find(g => g.id === r.selected) || S.catalog[0];
   const online = r.players.filter(p => p.connected).length;
-  const fits = g => online >= g.minPlayers && online <= g.maxPlayers;
+  const cap = g => (g === sel && r.choice && r.choice.maxPlayers ? Math.min(g.maxPlayers, r.choice.maxPlayers) : g.maxPlayers); // a small pack seats fewer
+  const fits = g => online >= g.minPlayers && online <= cap(g);
   const hostName = (r.players.find(p => p.id === r.hostId) || {}).name || 'The host';
-  const need = sel && online < sel.minPlayers ? `Waiting for ${sel.minPlayers - online} more player${sel.minPlayers - online > 1 ? 's' : ''}` : sel && online > sel.maxPlayers ? `${sel.name} is for up to ${sel.maxPlayers} players` : `${online} players ready`;
+  const need = sel && online < sel.minPlayers ? `Waiting for ${sel.minPlayers - online} more player${sel.minPlayers - online > 1 ? 's' : ''}` : sel && online > cap(sel) ? (cap(sel) < sel.maxPlayers ? `${r.choice.name} seats up to ${cap(sel)} players: pick more packs for a bigger table` : `${sel.name} is for up to ${sel.maxPlayers} players`) : `${online} players ready`;
   setTimeout(() => { S.wiggled = r.selected; });
   return h('div', { class: 'room' },
     h('section', { class: 'card' },
@@ -486,6 +487,7 @@ function roomView(st, isHost) {
 // Extra choices a game offers before it starts, such as Dixit's card pack. Only the host can change them.
 function optionPicker(def, room, isHost) {
   if (!def.options) return null;
+  if (def.options.multi) return multiPicker(def, room, isHost);
   const { label, choices } = def.options;
   const on = choices.find(c => c.id === (room.options || {})[def.id]) || choices[0];
   return h('div', { class: 'opts' },
@@ -493,6 +495,41 @@ function optionPicker(def, room, isHost) {
       isHost ? choices.map(c => h('button', { class: 'opt' + (c === on ? ' on' : ''), 'aria-pressed': String(c === on), onclick: () => sendRaw({ type: 'option', choice: c.id }) }, c.name))
         : h('b', null, on.name)),
     h('div', { class: 'muted small' }, on.note));
+}
+
+// A pick of several (Dixit's card packs): tick any mix. "Both" and "Everything" are shortcuts that stand alone.
+function multiPicker(def, room, isHost) {
+  const { label, choices } = def.options, stored = (room.options || {})[def.id];
+  const on = [].concat(stored == null ? choices[0].id : stored);
+  const lone = choices.filter(c => c.shortcut).map(c => c.id);
+  const toggle = id => {
+    let next;
+    if (lone.includes(id)) next = [id];
+    else if (on.some(x => lone.includes(x))) next = [id]; // leaving a shortcut starts a fresh pick
+    else next = on.includes(id) ? on.filter(x => x !== id) : [...on, id];
+    if (next.length) sendRaw({ type: 'option', choice: next.length === 1 ? next[0] : next });
+  };
+  const info = room.choice;
+  return h('div', { class: 'opts' },
+    h('div', { class: 'opts-row', role: 'group', 'aria-label': label }, h('span', { class: 'muted small' }, label),
+      isHost ? choices.map(c => h('button', { class: 'opt' + (on.includes(c.id) ? ' on' : ''), 'aria-pressed': String(on.includes(c.id)), onclick: () => toggle(c.id) }, c.name)) : null),
+    h('div', { class: 'pack-now' }, h('b', null, info ? info.name : choices[0].name), info ? h('span', { class: 'muted small' }, ' · ' + info.note) : null),
+    h('div', { class: 'row' }, h('button', { class: 'link', onclick: () => showPacks(def, room, isHost) }, 'See what’s in each pack'),
+      isHost ? h('span', { class: 'muted small' }, 'Tick as many as you like.') : h('span', { class: 'muted small' }, 'The host picks the packs.')));
+}
+// Every pack with a few of its cards. Tap a picture to see it bigger.
+function showPacks(def, room, isHost) {
+  const bg = modal(h('h3', null, 'Card packs'),
+    h('div', { class: 'packs' }, def.options.choices.map(c => h('section', { class: 'pack' },
+      h('div', { class: 'pack-head' }, h('b', null, c.name), h('span', { class: 'muted small' }, c.note)),
+      c.desc ? h('p', { class: 'muted small' }, c.desc) : null,
+      h('div', { class: 'pack-strip' }, (c.samples || []).map(id => h('img', { src: `/dixit/thumb/${id}.jpg`, loading: 'lazy', alt: `A card from ${c.name}`, onclick: () => bigCard(id) }))),
+      isHost ? h('button', { class: 'secondary tiny', onclick: () => { bg.remove(); sendRaw({ type: 'option', choice: c.id }); } }, 'Use only this') : null))),
+    h('div', { class: 'row' }, h('button', { onclick: () => bg.remove() }, 'Close')));
+}
+function bigCard(id) {
+  const bg = modal(h('img', { class: 'pack-big', src: `/dixit/${id}.jpg`, alt: 'Card, enlarged' }), h('div', { class: 'row' }, h('button', { onclick: () => bg.remove() }, 'Close')));
+  bg.classList.add('pack-big-bg');
 }
 
 const players = g => g.minPlayers === g.maxPlayers ? `${g.minPlayers} players` : `${g.minPlayers}–${g.maxPlayers} players`;

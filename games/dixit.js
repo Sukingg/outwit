@@ -15,15 +15,46 @@ for (const [id, [from, n]] of Object.entries(THEMED)) PACKS[id] = range(from, n)
 PACKS.all = range(1, THEMED.mosaics[0] + THEMED.mosaics[1] - 1);
 // a deck smaller than this can't deal eight hands of six and still have cards to draw
 const SMALL = 54;
-const pack = (id, name, noun) => ({ id, name, note: `${PACKS[id].length} ${noun}` + (PACKS[id].length < SMALL ? ', up to 6 players' : ''), ...(PACKS[id].length < SMALL ? { maxPlayers: 6 } : {}) });
+// The ids of a multi pick as a clean list: known packs only, no repeats, at least one (a lone string is a pick of one).
+const clean = pick => { const ids = [].concat(pick == null ? [] : pick).filter((id, i, all) => PACKS[id] && all.indexOf(id) === i); return ids.length ? ids : ['both']; };
+const deckOf = ids => [...new Set(ids.flatMap(id => PACKS[id]))];
+// A few evenly spread cards, to show what a pack looks like before it is chosen (small copies live in public/dixit/thumb)
+const spread = (ids, n) => { const step = Math.max(1, Math.floor(ids.length / n)); return Array.from({ length: Math.min(n, ids.length) }, (_, i) => ids[Math.min(ids.length - 1, i * step + (step >> 1))]); };
+const SAMPLES = {};
+for (const id of Object.keys(PACKS)) SAMPLES[id] = spread(PACKS[id], 10);
+SAMPLES.both = [...spread(PAINTINGS, 5), ...spread(DREAMS, 5)];
+SAMPLES.all = Object.keys(THEMED).flatMap(id => spread(PACKS[id], 1)).concat(spread(PAINTINGS, 2), spread(DREAMS, 2));
+const DESC = {
+  both: 'The paintings and the drawings together: the classic mix.',
+  dreams: 'Soft, strange drawings made for Outwit: animals, doors, seasons, weather, night markets.',
+  paintings: 'Public domain paintings from museum collections.',
+  science: 'Old science and anatomy plates: skeletons, insects under magnification, odd diagrams.',
+  engravings: 'Victorian engravings full of animal-people and dreamlike scenes.',
+  alchemy: 'Astronomy and alchemy manuscripts: zodiac wheels, symbols, dragons in jars.',
+  labels: 'Vintage matchbox, crate and cigar labels: bold little pictures of odd things.',
+  places: 'Old photographs of strange places: fairgrounds, lighthouses, empty rooms.',
+  mosaics: 'Ancient mosaics and frescoes, with no explanation.',
+  all: 'Every card from every pack.',
+};
+const pack = (id, name, noun, shortcut) => ({ id, name, note: `${PACKS[id].length} ${noun}` + (PACKS[id].length < SMALL ? ', up to 6 players' : ''), ...(PACKS[id].length < SMALL ? { maxPlayers: 6 } : {}),
+  desc: DESC[id], samples: SAMPLES[id], cards: PACKS[id].length, ...(shortcut ? { shortcut: true } : {}) });
+
+// What a pick of packs is called and how many people it can seat. One pack gives exactly that pack's own entry.
+function combine(pick) {
+  const ids = clean(pick), all = module.exports.options.choices;
+  if (ids.length === 1) return all.find(c => c.id === ids[0]);
+  const size = deckOf(ids).length, names = ids.map(id => all.find(c => c.id === id).name);
+  return { id: ids, name: ids.length <= 3 ? names.join(' + ') : `${ids.length} packs`, note: `${size} cards` + (size < SMALL ? ', up to 6 players' : ''), cards: size, ...(size < SMALL ? { maxPlayers: 6 } : {}) };
+}
 
 module.exports = {
   id: 'dixit', order: 15,
   name: 'Dixit',
   minPlayers: 3, maxPlayers: 8,
   // picked by the host in the lobby; the first is the default
-  options: { label: 'Card pack', choices: [
-    pack('both', 'Both', 'cards'),
+  // `multi`: the host may tick several packs and the deck is all of them together; `shortcut` choices stand alone.
+  options: { label: 'Card pack', multi: true, choices: [
+    pack('both', 'Both', 'cards', true),
     pack('dreams', 'Dreams', 'drawings'),
     pack('paintings', 'Paintings', 'artworks'),
     pack('science', 'Science plates', 'plates'),
@@ -32,8 +63,8 @@ module.exports = {
     pack('labels', 'Labels', 'labels'),
     pack('places', 'Strange places', 'photographs'),
     pack('mosaics', 'Mosaics & frescoes', 'pictures'),
-    pack('all', 'Everything', 'cards'),
-  ] },
+    pack('all', 'Everything', 'cards', true),
+  ], combine },
   blurb: 'Give a dreamy clue for your picture. Be understood by some of your friends, but not all of them.',
   rules: `<p>Everyone holds picture cards. Players take turns as the <b>storyteller</b>.</p>
 <ul><li>The storyteller secretly picks a card and gives a <b>clue</b>: a word, a phrase, a song line, anything.</li>
@@ -41,15 +72,15 @@ module.exports = {
 <li>The cards are shuffled and shown. Everyone but the storyteller <b>votes</b> for the storyteller's card, never their own.</li></ul>
 <p><b>Scoring:</b> if everyone or no one finds the storyteller's card, the storyteller gets nothing and everyone else gets 2. Otherwise the storyteller and each correct voter get 3. Each vote your own card attracts is worth 1 more (up to 3).</p>
 <p>The first to <b>${GOAL} points</b> wins.</p>
-<p class="muted">The host picks a card pack: <b>Dreams</b> (drawings made for Outwit), <b>Paintings</b> (public domain art from the Art Institute of Chicago and the Cleveland Museum of Art) or both, or a themed pack of public domain pictures: <b>Science plates</b>, <b>Engravings</b>, <b>Alchemy &amp; stars</b>, <b>Labels</b>, <b>Strange places</b> and <b>Mosaics &amp; frescoes</b>. <b>Everything</b> mixes them all.</p>`,
+<p class="muted">The host picks a card pack: <b>Dreams</b> (drawings made for Outwit), <b>Paintings</b> (public domain art from the Art Institute of Chicago and the Cleveland Museum of Art) or both, or a themed pack of public domain pictures: <b>Science plates</b>, <b>Engravings</b>, <b>Alchemy &amp; stars</b>, <b>Labels</b>, <b>Strange places</b> and <b>Mosaics &amp; frescoes</b>. <b>Everything</b> mixes them all. Tap <b>See what’s in each pack</b> in the lobby to look at sample cards first, and tick several packs to play with them together.</p>`,
   create(players, api) { return new Dixit(players, api && api.option); },
-  _packs: PACKS,
+  _packs: PACKS, _combine: combine, _samples: SAMPLES,
 };
 
 class Dixit {
   constructor(players, pack) {
     this.order = players.map(p => p.id);
-    this.deck = shuffle((PACKS[pack] || PACKS.both).slice());
+    this.deck = shuffle(deckOf(clean(pack)));
     this.discard = [];
     this.handSize = this.order.length === 3 ? 7 : 6;
     this.each = this.order.length === 3 ? 2 : 1; // cards each non-storyteller adds

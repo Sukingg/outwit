@@ -13,8 +13,6 @@ function zoom(src) {
 }
 const times = (card, count) => (count ? h('div', 'times', card, '×' + count) : card);
 const pcard = (r, s) => h('div', 'pcard' + (s === '♥' || s === '♦' ? ' red' : '') + (r < 0 ? ' neg' : ''), h('span', 'rk', r < 0 ? '−1' : String(r)), s ? h('span', 'st', s) : null);
-const gem = (g, n) => h('span', 'gem ' + g, String(n));
-const costs = cost => h('span', 'sp-cost', Object.entries(cost).map(([g, n]) => gem(g, n)));
 
 const DRAW = {
   blocks: items => h('div', 'row', items.map(b => h('div', 'te-block ' + BLOCK.kind(b), BLOCK.text(b)))),
@@ -34,8 +32,8 @@ const DRAW = {
   roles: items => h('div', 'row', items.map(r => times(h('div', 'role ' + r.side, h('b', null, r.name), r.text ? h('small', null, r.text) : null), r.count))),
   table: rows => h('div', 'scroll', h('table', null, rows.map((row, i) => h('tr', null, row.map(c => h(i ? 'td' : 'th', null, String(c))))))),
   sushi: items => h('div', 'row', items.map(({ card, count }) => times(h('button', 'sg-card', h('span', 'sg-pic', SUSHI[card][0]), h('b', null, SUSHI[card][1]), h('small', null, SUSHI[card][2])), count))),
-  gems: items => h('div', 'row', items.map(c => h('div', 'sp-card', h('span', 'sp-top', h('b', null, String(c.points || '')), gem(c.gem, '')), costs(c.cost)))),
-  nobles: items => h('div', 'row', items.map(n => h('div', 'sp-noble', h('b', null, '♛ 3'), costs(n)))),
+  gems: items => h('div', 'row', items.map(c => SplendorArt.card(c))),
+  nobles: items => h('div', 'row', items.map(n => SplendorArt.noble(n))),
   scout: items => h('div', 'row', items.map(c => h('div', 'sc-card', h('b', null, String(c[0])), h('small', null, String(c[1]))))),
   images: items => h('div', 'pics', items.map(n => {
     const b = h('button', null, img(dixit(n), 'Card ' + n), h('em', null, String(n)));

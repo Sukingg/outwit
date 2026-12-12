@@ -519,11 +519,6 @@ button.sg-card.on { border-color: var(--gold); transform: translateY(-3px); opac
 .sp-noble { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .sp-cost { display: flex; flex-wrap: wrap; gap: 2px; } .sp-cost .gem { width: 18px; height: 18px; font-size: 11px; }
 .sp-row { display: grid; grid-template-columns: repeat(5, minmax(0, 92px)); gap: 6px; margin-bottom: 6px; }
-button.sp-card, .sp-card { display: flex; flex-direction: column; justify-content: space-between; min-height: 92px; border-radius: 12px; padding: 6px; background: var(--paper); color: var(--card-ink); border: 3px solid transparent; }
-.sp-card.can { border-color: #22c37a; } button.sp-card.on { border-color: var(--gold); }
-.sp-card.empty { background: var(--panel); color: var(--muted); font-size: 12px; }
-.sp-top { display: flex; justify-content: space-between; align-items: center; } .sp-top b { font-size: 18px; }
-button.sp-deck { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; padding: 4px; line-height: 1.2; } .sp-deck small { font-size: 10px; font-weight: 500; }
 .sp-bank .gem { width: 44px; height: 44px; font-size: 17px; }
 .sp-bank button.gem.on { outline: 4px solid var(--gold); outline-offset: 1px; }
 .sp-seat { border-top: 1px solid var(--line); padding: 10px 0; margin-top: 8px; } .sp-seat.turn > b { color: var(--gold); }
@@ -701,3 +696,72 @@ button.bg-cell.open { background: #ffffff40; }
 .fm-solo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
 .fm-solo > div { padding: 12px 14px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; }
 .fm-solo b { font-size: 44px; line-height: 1.1; } .fm-solo small { color: var(--muted); font-weight: 600; }
+
+/* Dixit packs: the chooser and the preview sheet */
+.pack-now { margin: 6px 0 2px; }
+.packs { display: flex; flex-direction: column; gap: 14px; max-height: 60vh; overflow-y: auto; margin: 8px 0 12px; padding-right: 2px; }
+.pack-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.pack p { margin: 2px 0 6px; }
+.pack-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+.pack-strip img { flex: none; width: 84px; height: 118px; object-fit: cover; border-radius: 10px; background: var(--line); box-shadow: 0 2px 6px rgb(0 0 0 / .18); scroll-snap-align: start; cursor: zoom-in; }
+.pack .tiny { margin-top: 2px; }
+.pack-big-bg .modal { max-width: min(92vw, 520px); }
+.pack-big { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 14px; }
+
+/* ---- Splendor artwork (drawn in splendor-art.js): gems, cards, nobles and card backs ---- */
+.gem { position: relative; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 0; border: 0; background: none; box-shadow: none; padding: 0; min-height: 0; color: #fff; font: 800 12px/1 Outfit, system-ui, sans-serif; filter: drop-shadow(0 1.5px 1.5px rgb(0 0 0 / .35)); }
+.gem.w, .gem.u, .gem.g, .gem.r, .gem.k, .gem.o { background: none; }
+.gem .gem-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gem .n { position: relative; z-index: 1; text-shadow: 0 1px 2px rgb(0 0 0 / .8), 0 0 3px rgb(0 0 0 / .5); }
+.gem.w .n { color: #1b1a33; text-shadow: 0 0 3px #fff, 0 0 2px #fff; }
+.gem.o .n { color: #4a3000; text-shadow: 0 0 3px #ffefa0; }
+.gem.r .n { margin-top: 1px; }
+button.gem { cursor: pointer; transition: transform .1s; } button.gem:active { transform: scale(.94); }
+.sp-bank button.gem.on, .sp-bank .gem.on { outline: 0; transform: translateY(-3px) scale(1.06); filter: drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 4px var(--gold)); }
+.sp-bank .gem { width: 44px; height: 44px; font-size: 17px; }
+.sp-stack .gem { width: 30px; height: 30px; font-size: 14px; }
+.sp-cost .gem { width: 19px; height: 19px; font-size: 11px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .4)); }
+
+.sp-card { --tint: #e9ecf6; --tint2: #cdd4e8; --edge: #8b94b4; --ink: #1c1a33; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; min-height: 108px; padding: 5px 5px 5px 6px; border-radius: 12px; color: var(--ink); text-align: left;
+  background: linear-gradient(160deg, var(--tint), var(--tint2)); border: 2px solid var(--edge); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7), inset 0 -10px 14px -10px rgb(0 0 0 / .25), 0 3px 6px rgb(30 10 60 / .22); }
+.sp-card::before { content: ''; position: absolute; inset: 3px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--edge) 55%, transparent); pointer-events: none; }
+.sp-card .sp-shine, .sp-noble .sp-shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, rgb(255 255 255 / .6) 0%, rgb(255 255 255 / .12) 32%, transparent 33%); }
+.sp-card.c-w { --tint: #fbfcff; --tint2: #dde5f6; --edge: #9ba7c6; }
+.sp-card.c-u { --tint: #d9e8ff; --tint2: #8fb5f4; --edge: #3a68c9; }
+.sp-card.c-g { --tint: #d1f5e3; --tint2: #7fd4aa; --edge: #198a5b; }
+.sp-card.c-r { --tint: #ffdadd; --tint2: #f39ba7; --edge: #bf3044; }
+.sp-card.c-k { --tint: #8a849c; --tint2: #3a364a; --edge: #1c1a26; --ink: #fff; }
+.sp-card.c-k::before { border-color: rgb(255 255 255 / .28); }
+.sp-card .sp-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; }
+.sp-card .sp-top b { font-size: 22px; line-height: 1; font-weight: 800; text-shadow: 0 1px 0 rgb(255 255 255 / .55); }
+.sp-card.c-k .sp-top b { text-shadow: 0 1px 2px rgb(0 0 0 / .6); }
+.sp-card .sp-top .gem { width: 26px; height: 26px; }
+.sp-card .sp-cost { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, 19px); gap: 2px; align-self: flex-start; }
+.sp-card .sp-motif { position: absolute; right: 1px; bottom: 1px; width: 46px; height: 46px; opacity: .3; color: var(--edge); pointer-events: none; }
+.sp-card.c-k .sp-motif { color: #fff; opacity: .22; }
+.sp-card.t1 .sp-motif { right: 0; } .sp-card.t2 .sp-motif { width: 48px; height: 48px; }
+button.sp-card { cursor: pointer; font: inherit; padding: 5px 5px 5px 6px; transition: transform .1s; } button.sp-card:active { transform: translateY(1px); }
+.sp-card.can { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7), 0 0 0 3px #22c37a, 0 3px 8px rgb(34 195 122 / .45); }
+button.sp-card.on, .sp-card.on { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7), 0 0 0 3px var(--gold), 0 4px 10px rgb(30 10 60 / .3); transform: translateY(-2px); }
+.sp-card.empty { background: var(--panel); border: 2px dashed var(--line); box-shadow: none; color: var(--muted); font-size: 12px; align-items: center; justify-content: center; }
+.sp-card.empty::before { display: none; }
+
+/* the backs of the decks and of face-down reserved cards: a lattice, with a gem for each level */
+.sp-card.back, button.sp-deck { --a: #2f8f6b; --b: #1c5e47; color: #fff; align-items: center; justify-content: center; gap: 3px;
+  background: linear-gradient(45deg, rgb(255 255 255 / .16) 25%, transparent 25% 75%, rgb(255 255 255 / .16) 75%) 0 0 / 14px 14px, linear-gradient(45deg, rgb(255 255 255 / .16) 25%, transparent 25% 75%, rgb(255 255 255 / .16) 75%) 7px 7px / 14px 14px, linear-gradient(160deg, var(--a), var(--b)); border: 2px solid rgb(255 255 255 / .75); }
+.sp-card.back.t1, button.sp-deck.t1 { --a: #d29a2e; --b: #96600c; } .sp-card.back.t2, button.sp-deck.t2 { --a: #4b63c7; --b: #26327e; }
+.sp-card.back::before, button.sp-deck::before { content: ''; position: absolute; inset: 3px; border-radius: 8px; border: 1px solid rgb(255 255 255 / .5); pointer-events: none; }
+button.sp-deck { position: relative; display: flex; flex-direction: column; text-align: center; padding: 4px; min-height: 108px; border-radius: 12px; box-shadow: 0 3px 6px rgb(30 10 60 / .25); cursor: pointer; line-height: 1.2; }
+button.sp-deck:disabled { opacity: .6; cursor: default; }
+button.sp-deck small, .sp-card.back small { position: relative; display: block; font-size: 10px; font-weight: 600; text-shadow: 0 1px 2px rgb(0 0 0 / .5); }
+.sp-marks { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 2px; } .sp-marks .sp-mark { width: 15px; height: 15px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .45)); }
+.sp-card.t0 .sp-marks, button.sp-deck.t0 .sp-marks { flex-direction: row; } 
+
+/* nobles: a parchment tile with a gold frame, a crest, and what it asks for */
+.sp-noble { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 62px; min-height: 84px; padding: 5px 6px; border-radius: 12px; color: #4a3000; font-size: 13px;
+  background: radial-gradient(circle at 30% 20%, #fff6d4, #f0d98d 60%, #deb85a); border: 2px solid #b8860b; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7), inset 0 0 0 4px rgb(184 134 11 / .25), 0 3px 6px rgb(30 10 60 / .22); }
+.sp-noble .sp-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+.sp-noble .sp-top b { font-size: 24px; line-height: 1; font-weight: 800; text-shadow: 0 1px 0 rgb(255 255 255 / .6); }
+.sp-noble .sp-crest { width: 30px; height: 30px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .3)); }
+.sp-noble .sp-cost { position: relative; z-index: 1; gap: 2px; }
+.sp-nobles { gap: 8px; }

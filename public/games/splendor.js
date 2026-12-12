@@ -9,22 +9,22 @@ GameUI['splendor'] = (v, ctx) => {
   const key = v.turn + ':' + v.phase;
   if (L.key !== key) { L.key = key; L.take = []; L.card = null; }
 
-  const gem = (g, n, attrs = {}) => h(attrs.onclick ? 'button' : 'span', { ...attrs, class: 'gem ' + g + (attrs.class || ''), title: NAME[g], 'aria-label': `${NAME[g]} ${n}` }, n);
-  const costs = cost => h('span', { class: 'sp-cost' }, Object.entries(cost).map(([g, n]) => gem(g, n)));
+  const gem = SplendorArt.gem, costs = SplendorArt.costs; // the artwork lives in splendor-art.js
   const card = c => {
     if (!c) return h('div', { class: 'sp-card empty' });
-    if (c.secret) return h('div', { class: 'sp-card empty' }, 'Hidden');
-    return h('button', { class: 'sp-card' + (L.card === c.id ? ' on' : '') + (v.affordable.includes(c.id) ? ' can' : ''), onclick: () => { L.card = L.card === c.id ? null : c.id; L.take = []; ctx.rerender(); } },
-      h('span', { class: 'sp-top' }, h('b', null, c.points || ''), gem(c.gem, '')), costs(c.cost));
+    if (c.secret) return SplendorArt.back(c.tier, 'sp-card', 'Hidden');
+    const el = SplendorArt.card(c, { tag: 'button', on: L.card === c.id, can: v.affordable.includes(c.id) });
+    el.onclick = () => { L.card = L.card === c.id ? null : c.id; L.take = []; ctx.rerender(); };
+    return el;
   };
 
   if (v.winners) root.append(UI.banner(`${v.winners.map(ctx.nameOf).join(' and ')} ${v.winners.length > 1 ? 'share the win' : 'wins'}!`, 'win'));
   else root.append(UI.banner(discarding ? 'More than 10 tokens: tap one of yours to return it.' : v.turn === ctx.me ? 'Your turn: take gems, or tap a card.' : `${ctx.nameOf(v.turn)}'s turn.`, v.turn === ctx.me ? 'win' : ''));
   if (v.finalRound && !v.winners) root.append(h('p', { class: 'muted' }, 'Final round: someone reached 15.'));
 
-  root.append(h('div', { class: 'status' }, 'Nobles (3 points each)'), h('div', { class: 'sp-nobles' }, v.nobles.map(n => h('div', { class: 'sp-noble' }, h('b', null, '♛ 3'), costs(n)))));
+  root.append(h('div', { class: 'status' }, 'Nobles (3 points each)'), h('div', { class: 'sp-nobles' }, v.nobles.map(n => SplendorArt.noble(n))));
   for (const t of [2, 1, 0]) root.append(h('div', { class: 'sp-row' }, v.market[t].map(card),
-    h('button', { class: 'sp-deck', disabled: !myTurn || !v.left[t] || me.reserved.length >= 3, onclick: () => ctx.send({ type: 'reserve', deck: t }), title: 'Reserve the top card' }, '•'.repeat(t + 1), h('small', null, `${v.left[t]} left`), h('small', null, 'reserve'))));
+    h('button', { class: 'sp-deck t' + t, disabled: !myTurn || !v.left[t] || me.reserved.length >= 3, onclick: () => ctx.send({ type: 'reserve', deck: t }), title: 'Reserve the top card' }, SplendorArt.marks(t + 1), h('small', null, `${v.left[t]} left`), h('small', null, 'reserve'))));
 
   const toggle = g => { // up to 3 different, or tap one colour twice for two
     const t = L.take;
@@ -54,7 +54,7 @@ GameUI['splendor'] = (v, ctx) => {
       h('div', { class: 'sp-holdings' }, [...GEMS, 'o'].map(g => h('span', { class: 'sp-stack' },
         gem(g, p.tokens[g], mine && discarding && p.tokens[g] ? { onclick: () => ctx.send({ type: 'discard', gem: g }) } : {}),
         h('small', null, g === 'o' ? 'gold' : `+${p.bonus[g]}`)))),
-      p.reserved.length ? h('div', null, h('small', { class: 'muted' }, 'Reserved'), h('div', { class: 'sp-row' }, p.reserved.map(c => (mine ? card(c) : c.secret ? card(c) : h('div', { class: 'sp-card' }, h('span', { class: 'sp-top' }, h('b', null, c.points || ''), gem(c.gem, '')), costs(c.cost)))))) : null));
+      p.reserved.length ? h('div', null, h('small', { class: 'muted' }, 'Reserved'), h('div', { class: 'sp-row' }, p.reserved.map(c => (mine || c.secret ? card(c) : SplendorArt.card(c))))) : null));
   }
   return root;
 };

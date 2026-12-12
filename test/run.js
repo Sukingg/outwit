@@ -967,6 +967,35 @@ async function e2e() {
   await post({ op: 'leave', code: rc, playerId: extra[5] });
   const started = await post({ op: 'start', code: rc, playerId: host });
   assert.ok(started.game.view.hand.every(c => c > 150 && c < 194), 'dealt from the chosen pack');
+  // Dixit packs can be mixed: any picks, each checked, no repeats, at least one; the deck is all of them together
+  {
+    const Dx = G('dixit'), cb = Dx._combine;
+    assert.equal(cb(undefined).id, 'both', 'nothing picked is still the default'); assert.equal(cb('dreams').id, 'dreams'); assert.equal(cb(['dreams', 'dreams']).id, 'dreams', 'a repeat is one pick');
+    const mix = cb(['dreams', 'engravings']); assert.deepEqual(mix.id, ['dreams', 'engravings']); assert.equal(mix.name, 'Dreams + Engravings'); assert.equal(mix.cards, 66 + 44); assert.equal(mix.maxPlayers, undefined);
+    assert.equal(cb(['both', 'engravings']).cards, 150 + 44, 'a pack inside another is counted once'); assert.equal(cb(['dreams', 'both']).cards, 150, 'overlapping picks are not counted twice');
+    assert.equal(cb(['science', 'labels', 'places', 'mosaics']).name, '4 packs'); assert.equal(cb(['nope', 'science']).id, 'science', 'unknown ids are ignored');
+    assert.equal(cb('science').maxPlayers, 6, 'a single small pack still seats six');
+    const g = Dx.create(players(4), { option: ['dreams', 'engravings'] }), cards = [...g.deck, ...Object.values(g.hands).flat()];
+    assert.equal(new Set(cards).size, 110); assert.ok(cards.every(c => (c >= 85 && c <= 150) || (c >= 194 && c <= 237)), 'dealt only from the picked packs');
+    for (const c of Dx.options.choices) { assert.ok(c.desc && c.samples.length >= 5 && c.samples.every(id => Dx._packs.all.includes(id)), c.id + ' can be previewed'); for (const id of c.samples) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'dixit', 'thumb', id + '.jpg')), 'thumbnail ' + id); }
+    // in a room
+    const M = await post({ op: 'create', name: 'H' }), mc = M.joined.code, mh = M.joined.playerId;
+    for (let i = 0; i < 3; i++) await post({ op: 'join', code: mc, name: 'P' + i });
+    await post({ op: 'select', code: mc, playerId: mh, gameId: 'dixit' });
+    const fresh = await post({ op: 'state', code: mc, playerId: mh });
+    assert.equal(fresh.room.choice.name, 'Both'); assert.equal(fresh.room.options.dixit, undefined, 'nothing is stored until the host picks');
+    for (const bad of [[], ['dreams', 'nope'], Array(20).fill('dreams'), 'nope']) assert.equal((await post({ op: 'option', code: mc, playerId: mh, choice: bad })).status, 400);
+    const picked = await post({ op: 'option', code: mc, playerId: mh, choice: ['dreams', 'engravings', 'dreams'] });
+    assert.deepEqual(picked.room.options.dixit, ['dreams', 'engravings']); assert.equal(picked.room.choice.name, 'Dreams + Engravings'); assert.equal(picked.room.choice.note, '110 cards');
+    const back = await post({ op: 'option', code: mc, playerId: mh, choice: ['science'] }); assert.equal(back.room.options.dixit, 'science', 'one pick is stored plainly');
+    await post({ op: 'option', code: mc, playerId: mh, choice: ['dreams', 'engravings'] });
+    const run = await post({ op: 'start', code: mc, playerId: mh });
+    assert.ok(run.game.view.hand.every(c => (c >= 85 && c <= 150) || (c >= 194 && c <= 237)), 'the started game uses the mix');
+    // other games' single options are as they were
+    const T = await post({ op: 'create', name: 'T' }); await post({ op: 'select', code: T.joined.code, playerId: T.joined.playerId, gameId: 'tower-of-equations' });
+    assert.equal((await post({ op: 'option', code: T.joined.code, playerId: T.joined.playerId, choice: ['aid'] })).status, 400, 'a single-choice option takes one id');
+    assert.equal((await post({ op: 'option', code: T.joined.code, playerId: T.joined.playerId, choice: 'aid' })).room.options['tower-of-equations'], 'aid');
+  }
   // admin: sees rooms and games played, and can delete a room
   process.env.ADMIN_KEY = 'test-key-1';
   const adm = x => post({ op: 'admin', key: 'test-key-1', ...x });

@@ -351,6 +351,6 @@ Everyone holds picture cards. Players take turns as the **storyteller**.
 
 The first to **30 points** wins.
 
-The host picks a card pack: **Dreams** (drawings made for Outwit), **Paintings** (public domain art from the Art Institute of Chicago and the Cleveland Museum of Art) or both, or a themed pack of public domain pictures: **Science plates**, **Engravings**, **Alchemy & stars**, **Labels**, **Strange places** and **Mosaics & frescoes**. **Everything** mixes them all.
+The host picks a card pack: **Dreams** (drawings made for Outwit), **Paintings** (public domain art from the Art Institute of Chicago and the Cleveland Museum of Art) or both, or a themed pack of public domain pictures: **Science plates**, **Engravings**, **Alchemy & stars**, **Labels**, **Strange places** and **Mosaics & frescoes**. **Everything** mixes them all. Tap **See what’s in each pack** in the lobby to look at sample cards first, and tick several packs to play with them together.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/dixit-1.jpg" width="300" alt="Dixit: The storyteller picks a card and gives a clue."><br><sub>The storyteller picks a card and gives a clue.</sub></td><td width="320" valign="top"><img src="../public/guide/dixit-2.jpg" width="300" alt="Dixit: After the vote you see whose card was whose."><br><sub>After the vote you see whose card was whose.</sub></td></tr></table>
