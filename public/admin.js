@@ -56,6 +56,28 @@ function gameRows(games) {
   return [...rows, idle.length ? note((played.length ? 'Not played yet: ' : 'No games yet. Waiting: ') + idle.map(g => g.name).join(', ')) : null];
 }
 
+// A player's games as bars, like the Games played panel.
+function playerDetails(st, allGames) {
+  const most = Math.max(1, ...st.byGame.map(g => g.n));
+  const bars = st.byGame.map(g => { const fill = el('i'); fill.style.width = `${Math.round(100 * g.n / most)}%`; return box('div', 'game', box('div', null, el('b', g.name), el('span', `${g.n} started`, 'muted')), box('div', 'bar', fill)); });
+  const missing = allGames.filter(n => !st.byGame.some(g => g.name === n));
+  return box('div', 'details', ...bars, missing.length ? note('Not played yet: ' + missing.join(', ')) : null);
+}
+
+// The row, with a Details button that opens that player's bars underneath.
+function detailed(p, st, allGames, row) {
+  const wrap = box('div', 'person', row);
+  if (!st) return wrap;
+  const btn = el('button', 'Details', 'del details-btn'); btn.setAttribute('aria-expanded', 'false');
+  let panel = null;
+  btn.onclick = () => {
+    if (panel) { panel.remove(); panel = null; btn.textContent = 'Details'; btn.setAttribute('aria-expanded', 'false'); return; }
+    panel = playerDetails(st, allGames); wrap.append(panel); btn.textContent = 'Hide'; btn.setAttribute('aria-expanded', 'true');
+  };
+  row.append(btn);
+  return wrap;
+}
+
 function show(data) {
   const out = $('out'); out.innerHTML = '';
   const people = logins(data.devices), stats = data.playerStats || {};
@@ -70,11 +92,11 @@ function show(data) {
           box('div', 'item', face(s.name || '?'), box('div', 'grow', el('div', s.text), el('div', `${s.name || 'anonymous'} · ${when(s.at)}`, 'muted')))) : [note('None yet.')]))),
       box('div', 'col',
         panel('Games played', ...gameRows(data.games), note('One game counts once, however many hands or rounds it has. “Started” includes games ended early or still going.')),
-        panel('Unique logins', ...(people.length ? people.map(p => box('div', 'item', face(p.name),
+        panel('Unique logins', ...(people.length ? people.map(p => detailed(p, stats[p.name.toLowerCase()], data.games.map(g => g.name), box('div', 'item', face(p.name),
           box('div', 'grow', box('div', null, el('b', p.name), p.here ? el('span', 'you', 'tag') : null),
-            (stats[p.name.toLowerCase()] ? el('div', `${stats[p.name.toLowerCase()].games} ${stats[p.name.toLowerCase()].games === 1 ? 'game' : 'games'}: ` + stats[p.name.toLowerCase()].byGame.map(g => `${g.name} ×${g.n}`).join(', '), 'games-line') : el('div', 'No games started yet', 'muted')),
+            (stats[p.name.toLowerCase()] ? el('div', `${stats[p.name.toLowerCase()].games} ${stats[p.name.toLowerCase()].games === 1 ? 'game' : 'games'} started`, 'games-line') : el('div', 'No games started yet', 'muted')),
             el('div', (p.devices > 1 ? `${p.devices} devices: ` : '') + [...p.types].join(', '), 'muted'),
-            el('div', `Last seen ${when(p.last)} · first ${when(p.first)}`, 'muted')))) : [note('Nobody has played yet.')]),
+            el('div', `Last seen ${when(p.last)} · first ${when(p.first)}`, 'muted'))))) : [note('Nobody has played yet.')]),
           note('Each name is listed once. Two people using the same name show as one. Game counts are games started since the player map was added, up to the latest 3,000.')))));
   out.hidden = false; $('actions').hidden = false; $('login').hidden = true;
 }
