@@ -58,7 +58,7 @@ function gameRows(games) {
 
 function show(data) {
   const out = $('out'); out.innerHTML = '';
-  const people = logins(data.devices);
+  const people = logins(data.devices), stats = data.playerStats || {};
   const total = data.games.reduce((n, g) => n + g.finished, 0);
   const tile = (n, label) => box('div', 'tile', el('b', String(n)), el('span', label));
   add(out,
@@ -72,9 +72,10 @@ function show(data) {
         panel('Games played', ...gameRows(data.games), note('One game counts once, however many hands or rounds it has. “Started” includes games ended early or still going.')),
         panel('Unique logins', ...(people.length ? people.map(p => box('div', 'item', face(p.name),
           box('div', 'grow', box('div', null, el('b', p.name), p.here ? el('span', 'you', 'tag') : null),
+            (stats[p.name.toLowerCase()] ? el('div', `${stats[p.name.toLowerCase()].games} ${stats[p.name.toLowerCase()].games === 1 ? 'game' : 'games'}: ` + stats[p.name.toLowerCase()].byGame.map(g => `${g.name} ×${g.n}`).join(', '), 'games-line') : el('div', 'No games started yet', 'muted')),
             el('div', (p.devices > 1 ? `${p.devices} devices: ` : '') + [...p.types].join(', '), 'muted'),
             el('div', `Last seen ${when(p.last)} · first ${when(p.first)}`, 'muted')))) : [note('Nobody has played yet.')]),
-          note('Each name is listed once. Two people using the same name show as one.')))));
+          note('Each name is listed once. Two people using the same name show as one. Game counts are games started since the player map was added, up to the latest 3,000.')))));
   out.hidden = false; $('actions').hidden = false; $('login').hidden = true;
 }
 

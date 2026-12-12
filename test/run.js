@@ -832,6 +832,11 @@ async function e2e() {
   // the player map: people who sat at the same game are linked, and only the admin gets it
   assert.equal((await post({ op: 'admin', key: 'wrong', map: true })).status, 403);
   const map = (await adm({ map: true })).map;
+  const statsRep = await adm({});
+  assert.ok(statsRep.playerStats, 'the admin sees games per name');
+  const ps = Object.values(statsRep.playerStats); assert.ok(ps.length >= 2);
+  for (const p of ps) { assert.ok(p.games >= 1); assert.equal(p.byGame.reduce((n, g) => n + g.n, 0), p.games); assert.ok(p.byGame.every(g => g.name)); }
+  const total = Math.max(...ps.map(p => p.games)); assert.ok(total >= 1);
   const ada = map.players.find(p => p.name === 'Ada');
   assert.deepEqual([ada.games, ada.favourite], [1, "Sniper Hold'em"]);
   assert.deepEqual(map.links.filter(l => l.a === 'ada' || l.b === 'ada'), [{ a: 'ada', b: 'bo', n: 1 }]);
