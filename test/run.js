@@ -744,6 +744,14 @@ async function e2e() {
   assert.deepEqual(other.room.players[1].look, { c: 7, k: 1 });
   const changed = await post({ op: 'look', code: made.joined.code, playerId: other.joined.playerId, look: { c: 11, k: 7 } });
   assert.deepEqual(changed.room.players.map(p => p.look), [{ c: 7, k: 2 }, { c: 11, k: 7 }]);
+  // the last person to leave closes the room
+  const solo = await post({ op: 'create', name: 'Solo' });
+  await post({ op: 'leave', code: solo.joined.code, playerId: solo.joined.playerId });
+  const gone = await post({ op: 'state', code: solo.joined.code, playerId: solo.joined.playerId });
+  assert.equal(gone.status, 404, 'an empty room is removed');
+  const pair = await post({ op: 'create', name: 'Pair' }); const second = await post({ op: 'join', code: pair.joined.code, name: 'Two' });
+  await post({ op: 'leave', code: pair.joined.code, playerId: pair.joined.playerId });
+  assert.equal((await post({ op: 'state', code: pair.joined.code, playerId: second.joined.playerId })).room.players.length, 1, 'a room with someone left stays open');
   // a name can be changed any time too, even in a game, and an empty one is refused
   await post({ op: 'select', code: made.joined.code, playerId: made.joined.playerId, gameId: 'hit-stay' });
   const running = await post({ op: 'start', code: made.joined.code, playerId: made.joined.playerId });
