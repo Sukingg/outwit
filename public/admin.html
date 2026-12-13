@@ -68,6 +68,8 @@
   .minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; align-items: start; margin: 6px 0 4px; }
   .mini { border-radius: 14px; padding: 8px 12px; background: var(--glass); } .mini b { display: block; font-size: 16px; line-height: 1.2; } .mini span { font-size: 12px; }
   .row-actions { flex: none; display: flex; flex-direction: column; gap: 6px; } .clear-row { padding-top: 10px; border-top: 1px solid var(--track); text-align: right; }
+  .match { padding: 8px 0; border-top: 1px solid var(--track); } .match:first-child { border-top: 0; } .m-top { display: flex; justify-content: space-between; gap: 10px; }
+  .res { font-size: 12px; font-weight: 700; padding: 1px 10px; border-radius: 99px; background: var(--track); } .res.won { background: rgb(31 191 117 / .22); } .res.lost { background: rgb(232 51 109 / .2); } .res.draw { background: rgb(255 146 72 / .25); }
   h3.sub { margin: 14px 0 4px; font-size: 14px; }
   svg.radar { display: block; width: 100%; max-width: 300px; margin: 0 auto; } svg.tchart { display: block; width: 100%; height: auto; }
   .radar .ring { fill: none; stroke: var(--muted); stroke-opacity: .35; stroke-width: 1; } .radar .shape { fill: var(--pink); fill-opacity: .32; stroke: var(--pink); stroke-width: 2; stroke-linejoin: round; }
