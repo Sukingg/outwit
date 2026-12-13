@@ -134,8 +134,8 @@ const GUIDES = {
   'pattern-memory': [
     ['The goal', '<p>The same game as Flag Memory, with made-up <b>patterns</b> instead of flags. Everyone plays <b>at once</b>, on their own phone, for 5 rounds (or 3 if the host picked a shorter game).</p>'],
     ['Watch the patterns', '<p>After a short <b>get ready</b>, <b>10 patterns</b> flash by, <b>one second each</b>. Then the same ten come <b>again</b> in a different order.</p>', 1],
-    ['Spot the five', '<p>A <b>5 × 5 grid</b> of 25 patterns appears. Only <b>5</b> of the ten you saw are in it; the other 20 are new. On Hard, each wrong pick costs a point. Tap the <b>5 you remember</b> (tap again to take one off), then <b>Submit</b>. You have 30 seconds.</p>', 2],
-    ['The answers', '<p>You score <b>one point for each right pattern</b>. Everyone sees the ten patterns, the five in the grid, and what each player picked, marked with a tick or a cross.</p>', 3],
+    ['Spot the five', '<p>A <b>5 × 5 grid</b> of 25 patterns appears. Only <b>5</b> of the ten you saw are in it; the other 20 are new. Tap the <b>5 you remember</b> (tap again to take one off), then <b>Submit</b>. You have 30 seconds.</p>', 2],
+    ['The answers', '<p>You score <b>+1 for each right pattern</b>. On <b>Hard</b> (the host picks Standard or Hard before the game), each wrong pick also costs <b>−1</b>. Everyone sees the ten patterns, the five in the grid, and what each player picked, marked with a tick or a cross.</p>', 3],
     ['Winning', '<p>The highest total after the last round wins. Patterns you picked but didn’t submit still count when time runs out.</p><p class="tip"><b>Tip:</b> remember the shapes and where they sit. Some wrong answers are near copies of ones you saw, in the same colours.</p><p><b>Solo:</b> you can play on your own and chase a high score; the best one is kept on your phone.</p>'],
   ],
   bananagrams: [

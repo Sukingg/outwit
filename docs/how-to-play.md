@@ -229,7 +229,7 @@ Next, a **5 × 5 grid** of 25 patterns appears. Only **5** of the ten you saw ar
 
 After the last round, the highest total wins. Every pattern is made up on the spot, so you can’t have seen it before, and some of the wrong answers are near copies of ones you saw. Look at the shapes, not just the colours.
 
-**On your own?** You can play solo too: your goal is a high score out of 25 (5 rounds) or 15 (3 rounds), or less in Hard, where every wrong pick loses a point, and the best one on your phone is kept.
+**On your own?** You can play solo too: your goal is a high score out of 25 (5 rounds) or 15 (3 rounds), and the best one on your phone is kept. On Hard, every wrong pick loses a point.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/pattern-memory-1.jpg" width="300" alt="Pattern Memory: Ten patterns flash by, one second each, then the same ten again."><br><sub>Ten patterns flash by, one second each, then the same ten again.</sub></td><td width="320" valign="top"><img src="../public/guide/pattern-memory-2.jpg" width="300" alt="Pattern Memory: Tap the five that were in it, then Submit."><br><sub>Tap the five that were in it, then Submit.</sub></td><td width="320" valign="top"><img src="../public/guide/pattern-memory-3.jpg" width="300" alt="Pattern Memory: See what was in the grid, and what everyone picked."><br><sub>See what was in the grid, and what everyone picked.</sub></td></tr></table>
 

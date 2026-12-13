@@ -42,14 +42,15 @@ const MemoryUI = cfg => (v, ctx) => {
     root.append(head, chips(), stage, note, bar,
       h('p', { class: 'muted small' }, `The same ten ${nouns} come twice, in a different order. Remember them.`));
     if (cfg.preload) cfg.preload(new Set(v.seq)); // loaded before they are needed, so none arrives late
-    let shown = -2;
+    let shown = null;
     const paint = () => {
       const elapsed = total - (v.deadline - Date.now()), at = Math.floor((elapsed - v.leadMs) / v.flagMs);
       const i = Math.max(-1, Math.min(v.seq.length, at));
-      if (i === shown) return;
-      shown = i; stage.innerHTML = '';
+      const left = Math.max(1, Math.ceil((v.leadMs - elapsed) / 1000));
+      const key = i < 0 ? 'lead' + left : i; // the get-ready number changes every second, so it needs repainting too
+      if (key === shown) return;
+      shown = key; stage.innerHTML = '';
       if (i < 0) {
-        const left = Math.max(1, Math.ceil((v.leadMs - elapsed) / 1000));
         stage.append(h('div', { class: 'fm-ready' }, h('small', null, 'Get ready'), h('b', null, left)));
         note.textContent = `${cfg.Nouns} start in ${left}`;
       } else if (i >= v.seq.length) {

@@ -5,7 +5,7 @@
 const { assert } = require('./_util');
 
 const SHOWN = 10, KEPT = 5, GRID = 30;
-const LEAD_MS = 4000, FLAG_MS = 1000, SEQ_MS = 2 * SHOWN * FLAG_MS; // a short "get ready", then 20 things (10, twice)
+const LEAD_MS = 5000, FLAG_MS = 1000, SEQ_MS = 2 * SHOWN * FLAG_MS; // a short "get ready", then 20 things (10, twice)
 const PICK_MS = 30000, REVEAL_MS = 30000;
 
 class MemoryGame {
