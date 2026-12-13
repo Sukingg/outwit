@@ -765,3 +765,7 @@ button.sp-deck small, .sp-card.back small { position: relative; display: block; 
 .sp-noble .sp-crest { width: 30px; height: 30px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .3)); }
 .sp-noble .sp-cost { position: relative; z-index: 1; gap: 2px; }
 .sp-nobles { gap: 8px; }
+.packpick { position: sticky; top: 0; z-index: 2; background: var(--bg, var(--panel)); padding: 6px 0; }
+.packpick button.chip { flex-direction: row; padding: 6px 12px; border-radius: 999px; }
+.packpick button.chip.on { background: var(--gold); color: #1d1500; border-color: var(--gold); }
+.gblock[hidden] { display: none; }

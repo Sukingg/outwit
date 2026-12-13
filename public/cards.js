@@ -49,8 +49,19 @@ function section(game) {
     p.onerror = () => p.remove(); p.onclick = () => zoom(p.src);
     return p;
   }));
-  const s = h('section', 'card', h('h2', null, game.name),
-    game.groups.map(g => [h('h3', null, g.title), DRAW[g.type](g.items), g.note ? h('p', 'muted small', g.note) : null]),
+  const blocks = game.groups.map(g => h('div', 'gblock', h('h3', null, g.title), DRAW[g.type](g.items), g.note ? h('p', 'muted small', g.note) : null));
+  // several packs: one button per pack so you can flip between them (or see all)
+  let picker = null;
+  if (blocks.length > 1) {
+    const btns = [];
+    const show = i => { blocks.forEach((b, j) => { b.hidden = i !== -1 && i !== j; }); btns.forEach((b, j) => b.classList.toggle('on', j - 1 === i)); };
+    ['All', ...game.groups.map(g => g.title.replace(/:.*$/, '').replace(/ pack$/, ''))].forEach((t, j) => {
+      const b = h('button', 'chip small', t); b.type = 'button'; b.onclick = () => show(j - 1); btns.push(b);
+    });
+    picker = h('div', 'chips packpick', btns);
+    show(0);
+  }
+  const s = h('section', 'card', h('h2', null, game.name), picker, blocks,
     h('h3', null, game.groups.length ? 'In play' : 'In play (drawn on a board, no cards)'), play);
   s.id = game.id;
   return s;
