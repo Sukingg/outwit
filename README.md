@@ -6,6 +6,10 @@ Party games of bluffing, memory, logic and hidden roles. One person makes a room
 
 A free, non-commercial fan project, not affiliated with or endorsed by any game publisher or TV show.
 
+## Why I made this
+
+I've watched a lot of game shows, and many of the games in them aren't available to play anywhere online. I wanted to play them with friends instead of just watching, so I rebuilt them from how they're described. Many of the board and card games I like are also hard to play online unless everyone owns the box and sits at the same table. Here all you need is a phone and a room code.
+
 <p>
   <img src="docs/screenshots/home.png" alt="Home screen: your character, join or host a room" width="200">
   <img src="docs/screenshots/characters.png" alt="Picking one of 48 characters" width="200">
