@@ -1063,13 +1063,20 @@ async function e2e() {
   {
     const social = require('../lib/social'), st = require('../lib/store').getStore();
     const t = Date.now();
-    await social.logPlay(st, 'dixit', [{ name: 'Zed', look: { c: 1, k: 1 } }, { name: 'Yan', look: { c: 2, k: 2 } }], t);
+    for (let i = 0; i < 4; i++) await social.logPlay(st, 'dixit', [{ name: 'Zed', look: { c: 1, k: 1 } }, { name: 'Yan', look: { c: 2, k: 2 } }], t);
     for (const w of [['Zed'], ['Zed'], ['Yan'], []]) await social.logResult(st, 'dixit', ['Zed', 'Yan'], w, t);
     await social.logResult(st, 'flag-memory', ['Zed'], ['Zed'], t); // alone: not a win
     const all = await social.playerStats(st), z = all.zed, y = all.yan;
     assert.equal(z.finished, 4); assert.equal(z.wins, 2); assert.equal(z.rate, 50); assert.equal(y.wins, 1); assert.equal(y.rate, 25);
     assert.equal(z.byGame.find(g => g.name === 'Dixit').wins, 2); assert.equal(z.best.rate, 50);
-    assert.equal(z.mates[0].name, 'Yan'); assert.equal(z.radar.find(r => r.label === 'Words').value, 100);
+    assert.equal(z.mates[0].name, 'Yan'); assert.equal(z.radar.find(r => r.label === 'Words').value, 100); assert.equal(z.radar.find(r => r.label === 'Pattern').value, 33); assert.equal(z.radar.find(r => r.label === 'Words').won, 50, 'won 2 of 4 Dixit games');
+    // the admin can clear suggestions and remove a person
+    await st.addFeedback(JSON.stringify({ at: 'a1', name: 'N', text: 'one' })); await st.addFeedback(JSON.stringify({ at: 'a2', name: 'N', text: 'two' }));
+    const rep1 = await adm({ deleteSuggestion: { at: 'a1', text: 'one' } }); assert.ok(!rep1.suggestions.some(x => x.text === 'one') && rep1.suggestions.some(x => x.text === 'two'));
+    assert.equal((await adm({ clearSuggestions: true })).suggestions.length, 0);
+    await st.saveDevice('devzed', JSON.stringify({ first: 1, last: 2, views: 1, hosted: 0, joined: 0, names: ['Zed'], type: 'Mac' }));
+    const after = await adm({ removePlayer: 'ZED' });
+    assert.ok(!after.devices.some(d => d.names[0] === 'Zed') && !after.playerStats.zed, 'Zed is gone from logins and stats'); assert.ok(after.playerStats.yan, 'others stay');
     const act = await social.activity(st, 0); assert.ok(act.length >= 1 && act.at(-1).players >= 2 && act.at(-1).games >= 1);
   }
   const ada = map.players.find(p => p.name === 'Ada');

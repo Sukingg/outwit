@@ -66,10 +66,11 @@
   p.muted { margin: 10px 0 0; }
   .minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; align-items: start; margin: 6px 0 4px; }
   .mini { border-radius: 14px; padding: 8px 12px; background: var(--glass); } .mini b { display: block; font-size: 16px; line-height: 1.2; } .mini span { font-size: 12px; }
+  .row-actions { flex: none; display: flex; flex-direction: column; gap: 6px; } .clear-row { padding-top: 10px; border-top: 1px solid var(--track); text-align: right; }
   h3.sub { margin: 14px 0 4px; font-size: 14px; }
   svg.radar { display: block; width: 100%; max-width: 300px; margin: 0 auto; } svg.tchart { display: block; width: 100%; height: auto; }
   .radar .ring { fill: none; stroke: var(--muted); stroke-opacity: .35; stroke-width: 1; } .radar .shape { fill: var(--pink); fill-opacity: .32; stroke: var(--pink); stroke-width: 2; stroke-linejoin: round; }
-  .radar .dot-r { fill: var(--pink); } .rl { font: 700 11px Outfit, sans-serif; fill: var(--text); } .rv { font: 500 10px Outfit, sans-serif; fill: var(--muted); }
+  .radar .dot-r { fill: var(--pink); } .radar .won { fill: none; stroke: var(--violet); stroke-width: 2.2; stroke-dasharray: 5 3; stroke-linejoin: round; } .rl { font: 700 11px Outfit, sans-serif; fill: var(--text); } .rv { font: 500 10px Outfit, sans-serif; fill: var(--muted); }
   .grid-l { stroke: var(--muted); stroke-opacity: .25; } .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
   .ln.a { stroke: var(--violet); } .ln.b { stroke: var(--pink); } .pt.a { fill: var(--violet); } .pt.b { fill: var(--pink); } .hit { fill: transparent; cursor: pointer; }
   .legend { display: flex; gap: 14px; margin-bottom: 6px; font-size: 13px; } .k::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }

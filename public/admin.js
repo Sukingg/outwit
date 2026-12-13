@@ -65,10 +65,11 @@ function radar(points) {
   const S = 240, C = S / 2, R = 78, n = points.length;
   const at = (i, r) => [C + r * Math.sin(2 * Math.PI * i / n), C - r * Math.cos(2 * Math.PI * i / n)];
   const poly = pts => pts.map(p => p.map(x => x.toFixed(1)).join(',')).join(' ');
-  const g = svg('svg', { viewBox: `0 0 ${S} ${S}`, class: 'radar', role: 'img', 'aria-label': 'Play style: ' + points.map(p => `${p.label} ${p.value}%`).join(', ') });
+  const g = svg('svg', { viewBox: `0 0 ${S} ${S}`, class: 'radar', role: 'img', 'aria-label': 'Skills: ' + points.map(p => `${p.label} ${p.value}%`).join(', ') });
   for (const f of [0.25, 0.5, 0.75, 1]) g.append(svg('polygon', { points: poly(points.map((_, i) => at(i, R * f))), class: 'ring' }));
   points.forEach((_, i) => g.append(svg('line', { x1: C, y1: C, x2: at(i, R)[0], y2: at(i, R)[1], class: 'ring' })));
   g.append(svg('polygon', { points: poly(points.map((p, i) => at(i, R * Math.max(0.03, p.value / 100)))), class: 'shape' }));
+  if (points.some(p => p.won)) g.append(svg('polygon', { points: poly(points.map((p, i) => at(i, R * Math.max(0.03, p.won / 100)))), class: 'won' }));
   points.forEach((p, i) => {
     const [x, y] = at(i, R * Math.max(0.03, p.value / 100)); g.append(svg('circle', { cx: x, cy: y, r: 3, class: 'dot-r' }));
     const [lx, ly] = at(i, R + 20), side = Math.abs(lx - C) < 4 ? 'middle' : lx > C ? 'start' : 'end';
@@ -112,7 +113,7 @@ function playerDetails(st, allGames) {
   return box('div', 'details',
     box('div', 'minis', tileSm(pct(st.rate), 'win rate'), tileSm(`${st.wins} of ${st.finished}`, 'games won'), tileSm(st.best ? `${st.best.name} ${pct(st.best.rate)}` : '–', 'best game (3+ played)'), tileSm(String(st.avgTable), 'average table size')),
     st.mates.length ? note('Plays most with: ' + st.mates.map(m => `${m.name} (${m.n})`).join(', ')) : null,
-    el('h3', 'Play style', 'sub'), radar(st.radar), note('Each corner is the share of their games that were that kind. A game can count for two (Dixit is Words and Social).'),
+    el('h3', 'Skills', 'sub'), radar(st.radar), note('Each game tests some skills (Flag Memory is mostly Memory; Secret Hitler is mostly Bluffing). Pink shows what they play; the dashed line shows what they win at, on the same scale. The skill they use most is the full corner.'),
     el('h3', 'Games', 'sub'), ...bars, missing.length ? note('Not played yet: ' + missing.join(', ')) : null,
     note('Win rates count games finished since results started being saved, and games with two or more people.'));
 }
@@ -127,14 +128,16 @@ function leaderboard(stats, people) {
 // The row, with a Details button that opens that player's bars underneath.
 function detailed(p, st, allGames, row) {
   const wrap = box('div', 'person', row);
-  if (!st) return wrap;
+  const rm = el('button', 'Remove', 'del');
+  rm.onclick = () => { if (confirm(`Remove ${p.name}?\n\nTheir login and their name in the game history are deleted, so their stats go too. If they play again they show up as a new person.`)) load(store.get('adminKey'), undefined, { removePlayer: p.name }); };
+  if (!st) { row.append(box('div', 'row-actions', rm)); return wrap; }
   const btn = el('button', 'Details', 'del details-btn'); btn.setAttribute('aria-expanded', 'false');
   let panel = null;
   btn.onclick = () => {
     if (panel) { panel.remove(); panel = null; btn.textContent = 'Details'; btn.setAttribute('aria-expanded', 'false'); return; }
     panel = playerDetails(st, allGames); wrap.append(panel); btn.textContent = 'Hide'; btn.setAttribute('aria-expanded', 'true');
   };
-  row.append(btn);
+  row.append(box('div', 'row-actions', btn, rm));
   return wrap;
 }
 
@@ -151,8 +154,10 @@ function show(data) {
         panel('Players over time', data.activity && data.activity.length ? box('div', 'legend', el('span', 'Games started', 'k a'), el('span', 'Different players', 'k b')) : null,
           ...(data.activity && data.activity.length ? [timeChart(data.activity)] : [note('No games yet.')]), note('The last 30 days, in your time. Tap a day for its numbers.')),
         leaderboard(stats, people),
-        panel('Game suggestions', ...(data.suggestions.length ? data.suggestions.map(s =>
-          box('div', 'item', face(s.name || '?'), box('div', 'grow', el('div', s.text), el('div', `${s.name || 'anonymous'} · ${when(s.at)}`, 'muted')))) : [note('None yet.')]))),
+        panel('Game suggestions', ...(data.suggestions.length ? [...data.suggestions.map(s => {
+            const del = el('button', 'Delete', 'del'); del.onclick = () => { if (confirm('Delete this suggestion?')) load(store.get('adminKey'), undefined, { deleteSuggestion: { at: s.at, text: s.text } }); };
+            return box('div', 'item', face(s.name || '?'), box('div', 'grow', el('div', s.text), el('div', `${s.name || 'anonymous'} · ${when(s.at)}`, 'muted')), del);
+          }), (() => { const b = el('button', `Clear all ${data.suggestions.length}`, 'del'); b.onclick = () => { if (confirm(`Delete all ${data.suggestions.length} suggestions? This can’t be undone.`)) load(store.get('adminKey'), undefined, { clearSuggestions: true }); }; return box('div', 'clear-row', b); })()] : [note('None yet.')]))),
       box('div', 'col',
         panel('Games played', ...gameRows(data.games), note('One game counts once, however many hands or rounds it has. “Started” includes games ended early or still going.')),
         panel('Unique logins', ...(people.length ? people.map(p => detailed(p, stats[p.name.toLowerCase()], data.games.map(g => g.name), box('div', 'item', face(p.name),
@@ -164,10 +169,10 @@ function show(data) {
   out.hidden = false; $('actions').hidden = false; $('login').hidden = true;
 }
 
-async function load(key, remove) {
+async function load(key, remove, extra) {
   $('msg').textContent = 'Loading…';
   try {
-    const res = await fetch('/api/room', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'admin', key, remove, tz: new Date().getTimezoneOffset() }) });
+    const res = await fetch('/api/room', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'admin', key, remove, ...extra, tz: new Date().getTimezoneOffset() }) });
     const data = await res.json();
     if (!res.ok) { if (res.status === 403) store.set('adminKey', ''); throw new Error(data.error); }
     store.set('adminKey', key); $('msg').textContent = ''; show(data);
