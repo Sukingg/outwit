@@ -1058,7 +1058,7 @@ async function e2e() {
   for (const p of ps) { assert.ok(p.games >= 1); assert.equal(p.byGame.reduce((n, g) => n + g.n, 0), p.games); assert.ok(p.byGame.every(g => g.name)); }
   const total = Math.max(...ps.map(p => p.games)); assert.ok(total >= 1);
   assert.ok(Array.isArray(statsRep.activity), 'the admin gets players over time');
-  for (const p of ps) { assert.equal(p.radar.length, 6); assert.ok(p.radar.every(r => r.value >= 0 && r.value <= 100)); assert.ok(Array.isArray(p.mates)); }
+  for (const p of ps) { assert.equal(p.radar.length, 6); assert.ok(p.radar.every(r => (r.value == null || (r.value >= 0 && r.value <= 100)) && r.played >= 0 && r.played <= 100)); assert.ok(Array.isArray(p.mates)); }
   // win rates come from saved results: only games with two or more people count, per game and overall
   {
     const social = require('../lib/social'), st = require('../lib/store').getStore();
@@ -1069,7 +1069,7 @@ async function e2e() {
     const all = await social.playerStats(st), z = all.zed, y = all.yan;
     assert.equal(z.finished, 4); assert.equal(z.wins, 2); assert.equal(z.rate, 50); assert.equal(y.wins, 1); assert.equal(y.rate, 25);
     assert.equal(z.byGame.find(g => g.name === 'Dixit').wins, 2); assert.equal(z.best.rate, 50);
-    assert.equal(z.mates[0].name, 'Yan'); assert.equal(z.radar.find(r => r.label === 'Words').value, 100); assert.equal(z.radar.find(r => r.label === 'Pattern').value, 33); assert.equal(z.radar.find(r => r.label === 'Words').won, 50, 'won 2 of 4 Dixit games');
+    assert.equal(z.mates[0].name, 'Yan'); assert.equal(z.radar.find(r => r.label === 'Words').played, 100); assert.equal(z.radar.find(r => r.label === 'Words').value, 60, 'won 2 of 4, chance gave 1.5: a little above average'); assert.equal(y.radar.find(r => r.label === 'Words').value, 40, 'won 1 of 4, a little below'); assert.equal(z.radar.find(r => r.label === 'Memory').value, null, 'no Memory game finished yet');
     // the admin can clear suggestions and remove a person
     await st.addFeedback(JSON.stringify({ at: 'a1', name: 'N', text: 'one' })); await st.addFeedback(JSON.stringify({ at: 'a2', name: 'N', text: 'two' }));
     const rep1 = await adm({ deleteSuggestion: { at: 'a1', text: 'one' } }); assert.ok(!rep1.suggestions.some(x => x.text === 'one') && rep1.suggestions.some(x => x.text === 'two'));

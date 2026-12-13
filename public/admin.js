@@ -65,15 +65,16 @@ function radar(points) {
   const S = 240, C = S / 2, R = 78, n = points.length;
   const at = (i, r) => [C + r * Math.sin(2 * Math.PI * i / n), C - r * Math.cos(2 * Math.PI * i / n)];
   const poly = pts => pts.map(p => p.map(x => x.toFixed(1)).join(',')).join(' ');
-  const g = svg('svg', { viewBox: `0 0 ${S} ${S}`, class: 'radar', role: 'img', 'aria-label': 'Skills: ' + points.map(p => `${p.label} ${p.value}%`).join(', ') });
+  const g = svg('svg', { viewBox: `0 0 ${S} ${S}`, class: 'radar', role: 'img', 'aria-label': 'Skill level: ' + points.map(p => `${p.label} ${p.value == null ? 'not enough games' : p.value}`).join(', ') });
   for (const f of [0.25, 0.5, 0.75, 1]) g.append(svg('polygon', { points: poly(points.map((_, i) => at(i, R * f))), class: 'ring' }));
   points.forEach((_, i) => g.append(svg('line', { x1: C, y1: C, x2: at(i, R)[0], y2: at(i, R)[1], class: 'ring' })));
-  g.append(svg('polygon', { points: poly(points.map((p, i) => at(i, R * Math.max(0.03, p.value / 100)))), class: 'shape' }));
-  if (points.some(p => p.won)) g.append(svg('polygon', { points: poly(points.map((p, i) => at(i, R * Math.max(0.03, p.won / 100)))), class: 'won' }));
+  const lvl = p => Math.max(0.03, (p.value == null ? 0 : p.value) / 100);
+  if (points.some(p => p.played)) g.append(svg('polygon', { points: poly(points.map((p, i) => at(i, R * Math.max(0.03, p.played / 100)))), class: 'won' }));
+  g.append(svg('polygon', { points: poly(points.map((p, i) => at(i, R * lvl(p)))), class: 'shape' }));
   points.forEach((p, i) => {
-    const [x, y] = at(i, R * Math.max(0.03, p.value / 100)); g.append(svg('circle', { cx: x, cy: y, r: 3, class: 'dot-r' }));
+    const [x, y] = at(i, R * lvl(p)); g.append(svg('circle', { cx: x, cy: y, r: 3, class: 'dot-r' }));
     const [lx, ly] = at(i, R + 20), side = Math.abs(lx - C) < 4 ? 'middle' : lx > C ? 'start' : 'end';
-    g.append(svg('text', { x: lx + (side === 'start' ? -8 : side === 'end' ? 8 : 0), y: ly - 2, 'text-anchor': side, class: 'rl' }, p.label), svg('text', { x: lx + (side === 'start' ? -8 : side === 'end' ? 8 : 0), y: ly + 11, 'text-anchor': side, class: 'rv' }, `${p.value}%`));
+    g.append(svg('text', { x: lx + (side === 'start' ? -8 : side === 'end' ? 8 : 0), y: ly - 2, 'text-anchor': side, class: 'rl' }, p.label), svg('text', { x: lx + (side === 'start' ? -8 : side === 'end' ? 8 : 0), y: ly + 11, 'text-anchor': side, class: 'rv' }, p.value == null ? '–' : String(p.value)));
   });
   return g;
 }
@@ -113,7 +114,7 @@ function playerDetails(st, allGames) {
   return box('div', 'details',
     box('div', 'minis', tileSm(pct(st.rate), 'win rate'), tileSm(`${st.wins} of ${st.finished}`, 'games won'), tileSm(st.best ? `${st.best.name} ${pct(st.best.rate)}` : '–', 'best game (3+ played)'), tileSm(String(st.avgTable), 'average table size')),
     st.mates.length ? note('Plays most with: ' + st.mates.map(m => `${m.name} (${m.n})`).join(', ')) : null,
-    el('h3', 'Skills', 'sub'), radar(st.radar), note('Each game tests some skills (Flag Memory is mostly Memory; Secret Hitler is mostly Bluffing). Pink shows what they play; the dashed line shows what they win at, on the same scale. The skill they use most is the full corner.'),
+    el('h3', 'Skills', 'sub'), radar(st.radar), note('How good they are at each skill. Each game tests some skills (Flag Memory is mostly Memory; Secret Hitler is mostly Bluffing), and the score compares how often they win with how often chance alone would win: 50 is average, 100 is twice as good as chance. A dash means no finished game for that skill yet. The dashed line shows how much they play each skill.'),
     el('h3', 'Games', 'sub'), ...bars, missing.length ? note('Not played yet: ' + missing.join(', ')) : null,
     note('Win rates count games finished since results started being saved, and games with two or more people.'));
 }

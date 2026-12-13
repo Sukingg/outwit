@@ -72,7 +72,6 @@ html[data-look=board] body { font-family: Fraunces, Georgia, serif; }
 html[data-look=board] body::before { background: repeating-radial-gradient(circle at 30% 20%, rgb(255 255 255 / .035) 0 1px, transparent 1px 4px), radial-gradient(circle at 50% 30%, #2f7a55, #143d2c); filter: none; animation: none; inset: 0; }
 html[data-look=board] .topbar { background: #4a2e1a; color: #f8eed8; border-bottom: 3px solid #7a5232; }
 html[data-look=board] .topbar .code-pill { color: var(--text); }
-html[data-look=board] .logo { background: #e9b44c; }
 html[data-look=board] .hero, html[data-look=board] .hero p, html[data-look=board] .section-title, html[data-look=board] .shelf-title, html[data-look=board] .fine { color: #f8eed8; }
 html[data-look=board] :is(.card, .scores, .seat, .board, .banner, .modal, .code-pill, .felt, .secret, .invite, .entry, .game-head, .start-bar, .game-tile, .pick) { background-color: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-look=board] .pick.on, html[data-look=board] .invite, html[data-look=board] .secret { background-color: var(--accent-soft); }

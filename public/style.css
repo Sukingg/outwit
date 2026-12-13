@@ -34,7 +34,7 @@ h3 { font-size: 15px; margin: 0 0 10px; }
 /* top bar */
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px clamp(16px, 4vw, 32px); position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .brand { font-weight: 700; display: flex; align-items: center; gap: 10px; letter-spacing: -.01em; }
-.logo { width: 14px; height: 14px; background: var(--gold); border-radius: 4px; transform: rotate(45deg); }
+.logo { width: 30px; height: 30px; flex: none; background: url(/logo.svg) center / contain no-repeat; }
 #roominfo { display: flex; gap: 8px; align-items: center; }
 .code-pill { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); padding: 4px 4px 4px 12px; border-radius: 99px; font-size: 13px; }
 .code-pill b { font-size: 15px; letter-spacing: .12em; }
