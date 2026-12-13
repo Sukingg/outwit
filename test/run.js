@@ -1057,6 +1057,21 @@ async function e2e() {
   const ps = Object.values(statsRep.playerStats); assert.ok(ps.length >= 2);
   for (const p of ps) { assert.ok(p.games >= 1); assert.equal(p.byGame.reduce((n, g) => n + g.n, 0), p.games); assert.ok(p.byGame.every(g => g.name)); }
   const total = Math.max(...ps.map(p => p.games)); assert.ok(total >= 1);
+  assert.ok(Array.isArray(statsRep.activity), 'the admin gets players over time');
+  for (const p of ps) { assert.equal(p.radar.length, 6); assert.ok(p.radar.every(r => r.value >= 0 && r.value <= 100)); assert.ok(Array.isArray(p.mates)); }
+  // win rates come from saved results: only games with two or more people count, per game and overall
+  {
+    const social = require('../lib/social'), st = require('../lib/store').getStore();
+    const t = Date.now();
+    await social.logPlay(st, 'dixit', [{ name: 'Zed', look: { c: 1, k: 1 } }, { name: 'Yan', look: { c: 2, k: 2 } }], t);
+    for (const w of [['Zed'], ['Zed'], ['Yan'], []]) await social.logResult(st, 'dixit', ['Zed', 'Yan'], w, t);
+    await social.logResult(st, 'flag-memory', ['Zed'], ['Zed'], t); // alone: not a win
+    const all = await social.playerStats(st), z = all.zed, y = all.yan;
+    assert.equal(z.finished, 4); assert.equal(z.wins, 2); assert.equal(z.rate, 50); assert.equal(y.wins, 1); assert.equal(y.rate, 25);
+    assert.equal(z.byGame.find(g => g.name === 'Dixit').wins, 2); assert.equal(z.best.rate, 50);
+    assert.equal(z.mates[0].name, 'Yan'); assert.equal(z.radar.find(r => r.label === 'Words').value, 100);
+    const act = await social.activity(st, 0); assert.ok(act.length >= 1 && act.at(-1).players >= 2 && act.at(-1).games >= 1);
+  }
   const ada = map.players.find(p => p.name === 'Ada');
   assert.deepEqual([ada.games, ada.favourite], [1, "Sniper Hold'em"]);
   assert.deepEqual(map.links.filter(l => l.a === 'ada' || l.b === 'ada'), [{ a: 'ada', b: 'bo', n: 1 }]);

@@ -56,12 +56,72 @@ function gameRows(games) {
   return [...rows, idle.length ? note((played.length ? 'Not played yet: ' : 'No games yet. Waiting: ') + idle.map(g => g.name).join(', ')) : null];
 }
 
-// A player's games as bars, like the Games played panel.
+// ---- little charts, drawn as SVG (text is always set as text)
+const NS = 'http://www.w3.org/2000/svg';
+const svg = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+
+// The play-style hexagon: one corner per kind of game, how much of this person's play is that kind.
+function radar(points) {
+  const S = 240, C = S / 2, R = 78, n = points.length;
+  const at = (i, r) => [C + r * Math.sin(2 * Math.PI * i / n), C - r * Math.cos(2 * Math.PI * i / n)];
+  const poly = pts => pts.map(p => p.map(x => x.toFixed(1)).join(',')).join(' ');
+  const g = svg('svg', { viewBox: `0 0 ${S} ${S}`, class: 'radar', role: 'img', 'aria-label': 'Play style: ' + points.map(p => `${p.label} ${p.value}%`).join(', ') });
+  for (const f of [0.25, 0.5, 0.75, 1]) g.append(svg('polygon', { points: poly(points.map((_, i) => at(i, R * f))), class: 'ring' }));
+  points.forEach((_, i) => g.append(svg('line', { x1: C, y1: C, x2: at(i, R)[0], y2: at(i, R)[1], class: 'ring' })));
+  g.append(svg('polygon', { points: poly(points.map((p, i) => at(i, R * Math.max(0.03, p.value / 100)))), class: 'shape' }));
+  points.forEach((p, i) => {
+    const [x, y] = at(i, R * Math.max(0.03, p.value / 100)); g.append(svg('circle', { cx: x, cy: y, r: 3, class: 'dot-r' }));
+    const [lx, ly] = at(i, R + 20), side = Math.abs(lx - C) < 4 ? 'middle' : lx > C ? 'start' : 'end';
+    g.append(svg('text', { x: lx + (side === 'start' ? -8 : side === 'end' ? 8 : 0), y: ly - 2, 'text-anchor': side, class: 'rl' }, p.label), svg('text', { x: lx + (side === 'start' ? -8 : side === 'end' ? 8 : 0), y: ly + 11, 'text-anchor': side, class: 'rv' }, `${p.value}%`));
+  });
+  return g;
+}
+
+// Players and games per day. Hover or tap a day for its numbers.
+function timeChart(days) {
+  const W = 560, H = 190, L = 30, B = 24, T = 12, n = days.length;
+  const max = Math.max(3, ...days.map(d => Math.max(d.games, d.players))), top = Math.ceil(max / 4) * 4;
+  const x = i => L + (n === 1 ? (W - L - 8) / 2 : i * (W - L - 8) / (n - 1)), y = v => T + (H - T - B) * (1 - v / top);
+  const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'tchart', role: 'img', 'aria-label': 'Players and games per day' });
+  for (let k = 0; k <= 4; k++) { const v = top * k / 4; g.append(svg('line', { x1: L, x2: W - 8, y1: y(v), y2: y(v), class: 'grid-l' }), svg('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'rv' }, String(Math.round(v)))); }
+  const line = (key, cls) => g.append(svg('polyline', { points: days.map((d, i) => `${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`).join(' '), class: 'ln ' + cls }));
+  line('games', 'a'); line('players', 'b');
+  const tip = svg('text', { x: W - 8, y: 10, 'text-anchor': 'end', class: 'rl' }, '');
+  days.forEach((d, i) => {
+    g.append(svg('circle', { cx: x(i), cy: y(d.players), r: 3, class: 'pt b' }), svg('circle', { cx: x(i), cy: y(d.games), r: 3, class: 'pt a' }));
+    const hit = svg('rect', { x: x(i) - (W - L) / n / 2, y: T, width: (W - L) / n, height: H - T - B, class: 'hit' });
+    const show = () => { tip.textContent = `${new Date(d.at).toLocaleDateString([], { day: 'numeric', month: 'short' })}: ${d.players} ${d.players === 1 ? 'player' : 'players'}, ${d.games} ${d.games === 1 ? 'game' : 'games'}`; };
+    hit.addEventListener('mouseenter', show); hit.addEventListener('click', show); g.append(hit);
+    if (i === 0 || i === n - 1 || i % 7 === 0) g.append(svg('text', { x: x(i), y: H - 6, 'text-anchor': i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle', class: 'rv' }, new Date(d.at).toLocaleDateString([], { day: 'numeric', month: 'short' })));
+  });
+  g.append(tip);
+  return g;
+}
+const pct = r => (r == null ? '–' : r + '%');
+const tileSm = (big, label) => box('div', 'mini', el('b', big), el('span', label, 'muted'));
+
+// A player's numbers, the hexagon, and their games as bars with a win rate for each.
 function playerDetails(st, allGames) {
   const most = Math.max(1, ...st.byGame.map(g => g.n));
-  const bars = st.byGame.map(g => { const fill = el('i'); fill.style.width = `${Math.round(100 * g.n / most)}%`; return box('div', 'game', box('div', null, el('b', g.name), el('span', `${g.n} started`, 'muted')), box('div', 'bar', fill)); });
+  const bars = st.byGame.map(g => {
+    const fill = el('i'); fill.style.width = `${Math.round(100 * g.n / most)}%`;
+    const wins = g.played ? `${g.wins} of ${g.played} won (${Math.round(100 * g.wins / g.played)}%)` : 'no result yet';
+    return box('div', 'game', box('div', null, el('b', g.name), el('span', `${g.n} started · ${wins}`, 'muted')), box('div', 'bar', fill));
+  });
   const missing = allGames.filter(n => !st.byGame.some(g => g.name === n));
-  return box('div', 'details', ...bars, missing.length ? note('Not played yet: ' + missing.join(', ')) : null);
+  return box('div', 'details',
+    box('div', 'minis', tileSm(pct(st.rate), 'win rate'), tileSm(`${st.wins} of ${st.finished}`, 'games won'), tileSm(st.best ? `${st.best.name} ${pct(st.best.rate)}` : '–', 'best game (3+ played)'), tileSm(String(st.avgTable), 'average table size')),
+    st.mates.length ? note('Plays most with: ' + st.mates.map(m => `${m.name} (${m.n})`).join(', ')) : null,
+    el('h3', 'Play style', 'sub'), radar(st.radar), note('Each corner is the share of their games that were that kind. A game can count for two (Dixit is Words and Social).'),
+    el('h3', 'Games', 'sub'), ...bars, missing.length ? note('Not played yet: ' + missing.join(', ')) : null,
+    note('Win rates count games finished since results started being saved, and games with two or more people.'));
+}
+
+// The top players by win rate (three finished games or more).
+function leaderboard(stats, people) {
+  const rows = Object.entries(stats).filter(([, s]) => s.finished >= 3).sort((a, b) => b[1].rate - a[1].rate || b[1].finished - a[1].finished).slice(0, 5)
+    .map(([key, s], i) => { const nm = s.display || (people.find(x => x.name.toLowerCase() === key) || {}).name || key; return box('div', 'item', el('b', `${i + 1}`, 'rank'), face(nm), box('div', 'grow', el('b', nm), el('div', `${s.wins} of ${s.finished} won`, 'muted')), el('b', pct(s.rate))); });
+  return panel('Top players', ...(rows.length ? rows : [note('Nobody has finished three games with results saved yet. This fills in as people play.')]));
 }
 
 // The row, with a Details button that opens that player's bars underneath.
@@ -88,6 +148,9 @@ function show(data) {
     box('div', 'grid',
       box('div', 'col',
         panel('Active rooms', ...(data.rooms.length ? data.rooms.map(roomItem) : [note('No rooms right now.')]), note('Rooms close on their own after 6 hours with nobody in them.')),
+        panel('Players over time', data.activity && data.activity.length ? box('div', 'legend', el('span', 'Games started', 'k a'), el('span', 'Different players', 'k b')) : null,
+          ...(data.activity && data.activity.length ? [timeChart(data.activity)] : [note('No games yet.')]), note('The last 30 days, in your time. Tap a day for its numbers.')),
+        leaderboard(stats, people),
         panel('Game suggestions', ...(data.suggestions.length ? data.suggestions.map(s =>
           box('div', 'item', face(s.name || '?'), box('div', 'grow', el('div', s.text), el('div', `${s.name || 'anonymous'} · ${when(s.at)}`, 'muted')))) : [note('None yet.')]))),
       box('div', 'col',
@@ -104,7 +167,7 @@ function show(data) {
 async function load(key, remove) {
   $('msg').textContent = 'Loading…';
   try {
-    const res = await fetch('/api/room', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'admin', key, remove }) });
+    const res = await fetch('/api/room', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'admin', key, remove, tz: new Date().getTimezoneOffset() }) });
     const data = await res.json();
     if (!res.ok) { if (res.status === 403) store.set('adminKey', ''); throw new Error(data.error); }
     store.set('adminKey', key); $('msg').textContent = ''; show(data);
