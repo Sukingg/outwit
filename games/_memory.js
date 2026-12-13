@@ -20,6 +20,7 @@ class MemoryGame {
     this.nextRound(Date.now());
   }
   revealExtra() { return {}; }
+  get penalty() { return false; } // a game can make each wrong pick cost a point
   nextRound(now) {
     if (this.round >= this.rounds) return this.finish();
     this.round++;
@@ -34,9 +35,11 @@ class MemoryGame {
     this.phase = 'over'; this.deadline = null; this.winners = this.order.filter(id => this.score[id] === top);
   }
   reveal(now) { // scores what everyone has picked, submitted or not
-    this.got = {};
+    this.got = {}; this.right = {}; // got: the points this round (right minus wrong when wrong picks cost); right: how many were correct
     for (const id of this.order) {
-      this.got[id] = (this.picks[id] || []).filter(c => this.kept.includes(c)).length;
+      const picks = this.picks[id] || [];
+      this.right[id] = picks.filter(c => this.kept.includes(c)).length;
+      this.got[id] = this.right[id] - (this.penalty ? picks.length - this.right[id] : 0);
       this.score[id] += this.got[id];
     }
     this.history.push({ ...this.got });
@@ -87,7 +90,7 @@ class MemoryGame {
     if (this.phase === 'memorize') v.seq = this.seq;
     if (this.phase === 'select') Object.assign(v, { grid: this.grid, picks: this.picks[pid] || [], submitted: this.order.filter(id => this.submitted[id]) });
     if (this.phase === 'reveal') {
-      Object.assign(v, { grid: this.grid, shown: this.seq.slice(0, SHOWN), kept: this.kept, picks: this.picks, got: this.got, ready: this.ready }, this.revealExtra());
+      Object.assign(v, { grid: this.grid, shown: this.seq.slice(0, SHOWN), kept: this.kept, picks: this.picks, got: this.got, right: this.right, penalty: this.penalty, ready: this.ready }, this.revealExtra());
     }
     return v;
   }

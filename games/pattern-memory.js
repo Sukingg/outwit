@@ -1,10 +1,11 @@
 // Pattern Memory: the same game as Flag Memory with made-up patterns instead of flags. Ten patterns flash past, one second
-// each, twice over. Then a grid of 30 appears with only five of them in it, and everyone taps the five they remember.
+// each, twice over. Then a grid of 25 appears with only five of them in it, and everyone taps the five they remember.
 // A pattern is just a short code, "p" + a colour set + 16 tiles ("p3" + "0120…"), and every phone draws it the same way
 // (public/pattern-art.js), so there are no pictures to license and no end of new ones. Patterns have no names.
 const { shuffle } = require('./_util');
-const { MemoryGame, SHOWN, KEPT, GRID, LEAD_MS, FLAG_MS, PICK_MS, REVEAL_MS } = require('./_memory');
+const { MemoryGame, SHOWN, KEPT, LEAD_MS, FLAG_MS, PICK_MS, REVEAL_MS } = require('./_memory');
 
+const GRID = 25; // a 5 × 5 grid to pick from
 const CELLS = 16, TILES = 8, PALETTES = 6; // a 4 × 4 board; 8 kinds of tile; 6 colour sets
 const SHOWN_APART = 8, OTHERS_APART = 6;   // how many of the 16 tiles two patterns must differ in (colours don't count)
 const LOOKALIKES = 6;                      // wrong answers made by changing a few tiles of a pattern that was shown
@@ -65,18 +66,23 @@ module.exports = {
     { id: '5', name: '5 rounds', note: 'About 7 minutes' },
     { id: '3', name: '3 rounds', note: 'About 4 minutes' },
   ] },
-  blurb: 'Ten patterns flash by, twice. Then spot the five that were among them in a grid of thirty.',
+  options2: { label: 'Scoring', choices: [
+    { id: 'standard', name: 'Standard', note: '+1 for each correct pick, wrong picks cost nothing' },
+    { id: 'hard', name: 'Hard', note: '+1 for each correct pick, −1 for each wrong pick' },
+  ] },
+  blurb: 'Ten patterns flash by, twice. Then spot the five that were among them in a grid of 25.',
   rules: `<p>Each round, <b>10 patterns</b> flash by on everyone’s phone, <b>one second each</b>. Then it all happens <b>again</b> with the same ten in a different order.</p>
-<p>Next, a grid of <b>30 patterns</b> appears. Only <b>5</b> of the ten you saw are in it; the other 25 are new. Tap the <b>5 you remember</b> and press Submit. You have 30 seconds, and everyone plays at once.</p>
-<p><b>Scoring:</b> one point for each correct pattern, so up to 5 a round. Wrong taps cost nothing, but you only have 5 taps. Patterns you picked but didn’t submit still count when time runs out.</p>
+<p>Next, a <b>5 × 5 grid</b> of 25 patterns appears. Only <b>5</b> of the ten you saw are in it; the other 20 are new. Tap the <b>5 you remember</b> and press Submit. You have 30 seconds, and everyone plays at once.</p>
+<p><b>Scoring</b> has two settings, chosen by the host:<br><b>Standard:</b> +1 for each correct pattern, up to 5 a round. Wrong taps cost nothing, but you only have 5 taps.<br><b>Hard:</b> +1 for each correct pattern and <b>−1</b> for each wrong one, so a round is worth anywhere from −5 to +5.<br>Patterns you picked but didn’t submit still count when time runs out.</p>
 <p>After the last round, the highest total wins. Every pattern is made up on the spot, so you can’t have seen it before, and some of the wrong answers are near copies of ones you saw. Look at the shapes, not just the colours.</p>
-<p><b>On your own?</b> You can play solo too: your goal is a high score out of 25 (5 rounds) or 15 (3 rounds), and the best one on your phone is kept.</p>`,
-  create(players, opts = {}) { return new PatternMemory(players, Number(opts.option) === 3 ? 3 : 5); },
+<p><b>On your own?</b> You can play solo too: your goal is a high score out of 25 (5 rounds) or 15 (3 rounds), or less in Hard, where every wrong pick loses a point, and the best one on your phone is kept.</p>`,
+  create(players, opts = {}) { const g = new PatternMemory(players, Number(opts.option) === 3 ? 3 : 5); g.hard = opts.option2 === 'hard'; return g; },
   _data: { SHOWN, KEPT, GRID, LEAD_MS, FLAG_MS, PICK_MS, REVEAL_MS, CELLS, TILES, PALETTES, SHOWN_APART, OTHERS_APART }, _deal: deal, _parse: parse, _diff: diff,
 };
 
 class PatternMemory extends MemoryGame {
   get noun() { return 'pattern'; }
+  get penalty() { return !!this.hard; } // only on Hard
   dealRound(used) { return deal(used); }
 }
 

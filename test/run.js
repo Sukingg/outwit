@@ -620,13 +620,13 @@ test('Pattern Memory: dealing, distinct patterns, secrecy, scoring and rounds', 
   const PM = G('pattern-memory'), D = PM._data, { parse, diff } = { parse: PM._parse, diff: PM._diff };
   const tilesOf = c => parse(c).tiles, valid = c => /^p[0-5][0-7]{16}$/.test(c);
   const minGap = codes => { let m = 99; for (let i = 0; i < codes.length; i++) for (let j = i + 1; j < codes.length; j++) m = Math.min(m, diff(tilesOf(codes[i]), tilesOf(codes[j]))); return m; };
-  // a deal: 10 shown twice (second pass reordered), 30 in the grid with exactly the 5 kept, all clearly different
+  // a deal: 10 shown twice (second pass reordered), 25 in the grid (5 × 5) with exactly the 5 kept, all clearly different
   for (let t = 0; t < 300; t++) {
     const d = PM._deal([]), shown = new Set(d.shown);
     assert.equal(shown.size, 10); assert.equal(d.seq.length, 20); assert.ok([...d.seq, ...d.grid].every(valid));
     assert.deepEqual(d.seq.slice(0, 10).sort(), d.shown.slice().sort()); assert.deepEqual(d.seq.slice(10).sort(), d.shown.slice().sort());
     assert.notDeepEqual(d.seq.slice(0, 10), d.seq.slice(10)); assert.notEqual(d.seq[9], d.seq[10], 'none twice in a row');
-    assert.equal(d.grid.length, 30); assert.equal(new Set(d.grid).size, 30);
+    assert.equal(d.grid.length, 25); assert.equal(new Set(d.grid).size, 25);
     assert.equal(d.kept.length, 5); assert.ok(d.kept.every(c => shown.has(c) && d.grid.includes(c)));
     assert.deepEqual(d.grid.filter(c => shown.has(c)).sort(), d.kept.slice().sort(), 'the only shown patterns in the grid are the kept five');
     assert.ok(minGap(d.shown) >= D.SHOWN_APART - 3, 'the ten shown are clearly different from each other');
@@ -657,8 +657,14 @@ test('Pattern Memory: dealing, distinct patterns, secrecy, scoring and rounds', 
   g.action('a', { type: 'picks', flags: [kept[0], decoys[0]] }); assert.deepEqual(g.view('b').picks, [], 'picks are private');
   assert.throws(() => g.action('a', { type: 'submit' }), /Pick 5 patterns first/);
   g.action('b', { type: 'submit', flags: kept }); g.tick(Date.now() + 1e8); assert.equal(g.phase, 'reveal');
-  assert.deepEqual(g.got, { a: 1, b: 5, c: 0 }); v = g.view('c');
+  assert.deepEqual(g.got, { a: 1, b: 5, c: 0 }, 'standard: wrong picks cost nothing'); assert.deepEqual(g.right, { a: 1, b: 5, c: 0 }); v = g.view('c'); assert.equal(v.penalty, false);
   assert.deepEqual([...v.kept].sort(), kept.slice().sort()); assert.deepEqual(v.shown.slice().sort(), wasShown.slice().sort()); assert.ok(!v.names, 'patterns have no names');
+  // on Hard, wrong picks cost a point each, so a round can go negative; the total follows; Flag Memory is unchanged
+  const neg = PM.create(players(2), { option: '3', option2: 'hard' }); neg.tick(neg.deadline + 1);
+  neg.action('a', { type: 'submit', flags: neg.grid.filter(c => !neg.kept.includes(c)).slice(0, 5) }); neg.action('b', { type: 'submit', flags: [...neg.kept.slice(0, 3), ...neg.grid.filter(c => !neg.kept.includes(c)).slice(0, 2)] });
+  assert.deepEqual(neg.got, { a: -5, b: 1 }); assert.deepEqual(neg.score, { a: -5, b: 1 });
+  const fm = G('flag-memory').create(players(2), { option: '3' }); fm.tick(fm.deadline + 1); fm.action('a', { type: 'submit', flags: fm.grid.filter(c => !fm.kept.includes(c)).slice(0, 5) }); fm.action('b', { type: 'submit', flags: fm.kept });
+  assert.deepEqual(fm.got, { a: 0, b: 5 }, 'flags: wrong picks still cost nothing');
   // rounds option, ties, and surviving a save and load between requests
   assert.equal(PM.create(players(2), { option: '3' }).rounds, 3); assert.equal(PM.create(players(2), {}).rounds, 5);
   const t = PM.create(players(3), { option: '3' });
@@ -922,6 +928,13 @@ async function e2e() {
   assert.deepEqual(other.room.players[1].look, { c: 7, k: 1 });
   const changed = await post({ op: 'look', code: made.joined.code, playerId: other.joined.playerId, look: { c: 11, k: 7 } });
   assert.deepEqual(changed.room.players.map(p => p.look), [{ c: 7, k: 2 }, { c: 11, k: 7 }]);
+  // Pattern Memory's second choice (scoring): host only, validated, stored on its own, defaults to Standard, and reaches the game
+  const sc = await post({ op: 'create', name: 'Scorer' }); const sh = sc.joined.playerId, scc = sc.joined.code;
+  await post({ op: 'select', code: scc, playerId: sh, gameId: 'pattern-memory' });
+  assert.equal((await post({ op: 'option', code: scc, playerId: sh, second: true, choice: 'nope' })).status, 400);
+  assert.equal((await post({ op: 'option', code: scc, playerId: sh, second: true, choice: 'hard' })).room.options['pattern-memory:2'], 'hard');
+  const hardGame = await post({ op: 'start', code: scc, playerId: sh }); assert.ok(hardGame.game, 'solo Pattern Memory starts');
+  await post({ op: 'leave', code: scc, playerId: sh });
   // the last person to leave closes the room
   const solo = await post({ op: 'create', name: 'Solo' });
   await post({ op: 'leave', code: solo.joined.code, playerId: solo.joined.playerId });

@@ -98,13 +98,13 @@ const MemoryUI = cfg => (v, ctx) => {
   }
 
   // ---- the answers
-  const kept = new Set(v.kept), mine = v.picks[ctx.me] || [], youGot = v.got[ctx.me];
+  const kept = new Set(v.kept), mine = v.picks[ctx.me] || [], youGot = v.right[ctx.me], pts = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
   const named = (code, cls = '') => h('figure', { class: 'fm-named ' + cls }, frame(code), cfg.caption ? h('figcaption', null, cfg.caption(v, code)) : null);
   const rest = v.shown.filter(c => !kept.has(c));
   const cellState = code => (kept.has(code) ? (mine.includes(code) ? ' right' : ' missed') : mine.includes(code) ? ' wrong' : '');
   const ready = v.ready.includes(ctx.me);
   root.append(head, chips(),
-    UI.banner(mine.length || youGot ? `You found ${youGot} of ${v.need}` : `You didn’t pick any ${nouns}`, youGot >= 4 ? 'win' : ''),
+    UI.banner(mine.length || youGot ? `You found ${youGot} of ${v.need}` + (v.penalty ? ` (${pts(v.got[ctx.me])} points)` : '') : `You didn’t pick any ${nouns}`, youGot >= 4 ? 'win' : ''),
     h('h3', { class: 'fm-title' }, `The ${v.need} that were in the grid`),
     h('div', { class: 'fm-answers' }, [...kept].map(c => named(c, mine.includes(c) ? 'right' : 'missed'))),
     h('h3', { class: 'fm-title' }, `The other ${rest.length} you saw (not in the grid)`),
@@ -115,7 +115,7 @@ const MemoryUI = cfg => (v, ctx) => {
     h('p', { class: 'muted small' }, 'Green: you got it. Red: not shown. Dashed: you missed it.'),
     h('h3', { class: 'fm-title' }, solo ? 'Your picks' : 'Everyone’s picks'),
     h('div', { class: 'fm-players' }, v.scores.slice().sort((a, b) => v.got[b.id] - v.got[a.id]).map(s => h('div', { class: 'fm-player' + (s.id === ctx.me ? ' me' : '') },
-      h('span', { class: 'fm-who' }, ctx.lookOf ? avatar(ctx.lookOf(s.id)) : null, h('b', null, s.id === ctx.me ? 'You' : ctx.nameOf(s.id)), h('em', null, `+${v.got[s.id]}`)),
+      h('span', { class: 'fm-who' }, ctx.lookOf ? avatar(ctx.lookOf(s.id)) : null, h('b', null, s.id === ctx.me ? 'You' : ctx.nameOf(s.id)), h('em', null, pts(v.got[s.id]))),
       h('span', { class: 'fm-picks' }, (v.picks[s.id] || []).map(c => frame(c, kept.has(c) ? 'right' : 'wrong')), (v.picks[s.id] || []).length ? null : h('small', { class: 'muted' }, 'no picks'))))),
     !playing ? null : h('button', { class: 'big', disabled: ready, onclick: () => ctx.send({ type: 'next' }) }, ready ? `Waiting for the others (${v.ready.length} of ${v.scores.length})` : v.round >= v.rounds ? 'See the final scores' : 'Ready for the next round'));
   return root;

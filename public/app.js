@@ -488,13 +488,15 @@ function roomView(st, isHost) {
 function optionPicker(def, room, isHost) {
   if (!def.options) return null;
   if (def.options.multi) return multiPicker(def, room, isHost);
-  const { label, choices } = def.options;
-  const on = choices.find(c => c.id === (room.options || {})[def.id]) || choices[0];
-  return h('div', { class: 'opts' },
-    h('div', { class: 'opts-row', role: 'group', 'aria-label': label }, h('span', { class: 'muted small' }, label),
-      isHost ? choices.map(c => h('button', { class: 'opt' + (c === on ? ' on' : ''), 'aria-pressed': String(c === on), onclick: () => sendRaw({ type: 'option', choice: c.id }) }, c.name))
+  const one = (spec, key, second) => {
+    const { label, choices } = spec;
+    const on = choices.find(c => c.id === (room.options || {})[key]) || choices[0];
+    return [h('div', { class: 'opts-row', role: 'group', 'aria-label': label }, h('span', { class: 'muted small' }, label),
+      isHost ? choices.map(c => h('button', { class: 'opt' + (c === on ? ' on' : ''), 'aria-pressed': String(c === on), onclick: () => sendRaw({ type: 'option', choice: c.id, ...(second ? { second: true } : {}) }) }, c.name))
         : h('b', null, on.name)),
-    h('div', { class: 'muted small' }, on.note));
+      h('div', { class: 'muted small' }, on.note)];
+  };
+  return h('div', { class: 'opts' }, one(def.options, def.id, false), def.options2 ? one(def.options2, def.id + ':2', true) : null);
 }
 
 // A pick of several (Dixit's card packs): tick any mix. "Both" and "Everything" are shortcuts that stand alone.
