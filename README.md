@@ -2,7 +2,7 @@
 
 **▶ Play it now: [outwit-club.vercel.app](https://outwit-club.vercel.app)**
 
-Party games of bluffing, memory, logic and hidden roles. One person makes a room, friends join on their phones with a QR code or 4-letter code. No accounts.
+Party games of bluffing, memory, logic and hidden roles. One person makes a room, friends join on their phones with a QR code or 4-letter code.
 
 A free, non-commercial fan project, not affiliated with or endorsed by any game publisher or TV show.
 
