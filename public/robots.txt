@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /room/
+Disallow: /api/
+Disallow: /map.html
+Disallow: /cards.html
+
+Sitemap: https://outwit-club.vercel.app/sitemap.xml
