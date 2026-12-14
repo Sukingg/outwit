@@ -1074,6 +1074,14 @@ async function e2e() {
     const hz = z.history; assert.equal(hz.length, 4); assert.ok(hz.every(m => m.game === 'Dixit' && m.with[0] === 'Yan'));
     assert.deepEqual(hz.map(m => m.outcome).sort(), ['draw', 'lost', 'won', 'won'], 'each game is matched to its result');
     assert.equal(all.yan.history.filter(m => m.outcome === 'won').length, 1);
+    // skills follow performance: placement at a table when the game has scores, a score against everyone's scores when played on your own
+    for (let i = 0; i < 4; i++) await social.logResult(st, 'splendor', ['Ann', 'Bo', 'Cy'], ['Ann'], t, { scores: { Ann: 15, Bo: 12, Cy: 5 } });
+    for (let i = 0; i < 9; i++) await social.logResult(st, 'flag-memory', ['Pip'], [], t, { scores: { Pip: 5 }, kind: 'flag-memory:5' });
+    await social.logResult(st, 'flag-memory', ['Quin'], [], t, { scores: { Quin: 20 }, kind: 'flag-memory:5' });
+    const perf = await social.playerStats(st), sk = (n, k) => perf[n].radar.find(r => r.label === k).value;
+    assert.deepEqual([sk('ann', 'Strategy'), sk('bo', 'Strategy'), sk('cy', 'Strategy')], [83, 50, 17], 'first, middle and last at a scored table');
+    assert.equal(sk('quin', 'Memory'), 65, 'a score above nearly everyone’s'); assert.equal(sk('pip', 'Memory'), 46, 'a common score is a little under the median');
+    assert.equal(perf.pip.wins, 0); assert.equal(perf.pip.finished, 0, 'playing alone is still not a win');
     // the admin can clear suggestions and remove a person
     await st.addFeedback(JSON.stringify({ at: 'a1', name: 'N', text: 'one' })); await st.addFeedback(JSON.stringify({ at: 'a2', name: 'N', text: 'two' }));
     const rep1 = await adm({ deleteSuggestion: { at: 'a1', text: 'one' } }); assert.ok(!rep1.suggestions.some(x => x.text === 'one') && rep1.suggestions.some(x => x.text === 'two'));
