@@ -217,7 +217,7 @@ After the last round, the highest total wins. The flags are the real ones (every
 
 **On your own?** You can play solo too: your goal is a high score out of 30 (5 rounds) or 18 (3 rounds), and the best one on your phone is kept.
 
-**High scores:** every finished **5-round** game can get on the shared top-ten list (tap **High scores** in the rules, or look at the end of a game).
+**High scores:** every finished **5-round** game can get on the shared top-ten list (tap **High scores** in the rules, or look at the end of a game). Only scores are shown, never names; your own entries say “You”.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/flag-memory-1.jpg" width="300" alt="Flag Memory: Ten flags flash by, one second each, then the same ten again."><br><sub>Ten flags flash by, one second each, then the same ten again.</sub></td><td width="320" valign="top"><img src="../public/guide/flag-memory-2.jpg" width="300" alt="Flag Memory: Tap the five that were in it, then Submit."><br><sub>Tap the five that were in it, then Submit.</sub></td><td width="320" valign="top"><img src="../public/guide/flag-memory-3.jpg" width="300" alt="Flag Memory: See what was in the grid, and what everyone picked."><br><sub>See what was in the grid, and what everyone picked.</sub></td></tr></table>
 
@@ -237,7 +237,7 @@ After the last round, the highest total wins. Every pattern is made up on the sp
 
 **On your own?** You can play solo too: your goal is a high score out of 30 (5 rounds) or 18 (3 rounds), and the best one on your phone is kept. On Hard, every wrong pick loses a point.
 
-**High scores:** every finished **5-round** game can get on the shared top-ten list (tap **High scores** in the rules, or look at the end of a game). Standard and Hard have their own lists.
+**High scores:** every finished **5-round** game can get on the shared top-ten list (tap **High scores** in the rules, or look at the end of a game). Only scores are shown, never names; your own entries say “You”. Standard and Hard have their own lists.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/pattern-memory-1.jpg" width="300" alt="Pattern Memory: Ten patterns flash by, one second each, then the same ten again."><br><sub>Ten patterns flash by, one second each, then the same ten again.</sub></td><td width="320" valign="top"><img src="../public/guide/pattern-memory-2.jpg" width="300" alt="Pattern Memory: Tap the five that were in it, then Submit."><br><sub>Tap the five that were in it, then Submit.</sub></td><td width="320" valign="top"><img src="../public/guide/pattern-memory-3.jpg" width="300" alt="Pattern Memory: See what was in the grid, and what everyone picked."><br><sub>See what was in the grid, and what everyone picked.</sub></td></tr></table>
 

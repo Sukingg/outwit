@@ -552,16 +552,14 @@ function bigCard(id) {
 const players = g => g.minPlayers === g.maxPlayers ? `${g.minPlayers} players` : `${g.minPlayers}–${g.maxPlayers} players`;
 
 // Shared bits for renderers
-// A top-ten list for the memory games: rank, who, when and with whom, score. `fresh` marks the entries a game just added.
+// A top-ten list for the memory games: rank, score and when. No names are shown; your own entries say "You".
 const sinceText = at => { const d = Math.floor((Date.now() - at) / 86400000); return d < 1 ? 'today' : d === 1 ? 'yesterday' : d < 14 ? `${d} days ago` : d < 60 ? `${Math.round(d / 7)} weeks ago` : `${Math.round(d / 30)} months ago`; };
-function highList(top, fresh = [], max = 10) {
+function highList(top, max = 10) { // top: [{score, at, mine, fresh}]
   if (!top.length) return h('p', { class: 'muted small' }, 'No scores yet. Finish a 5-round game to be the first.');
-  return h('ol', { class: 'hiscores' }, top.slice(0, max).map((e, i) => {
-    const isNew = fresh.includes(e.name + '|' + e.at);
-    return h('li', { class: isNew ? 'new' : '' }, h('span', { class: 'rk' }, i === 0 ? '👑' : String(i + 1)),
-      h('span', { class: 'nm' }, h('b', null, e.name), isNew ? h('span', { class: 'pbadge' }, 'NEW') : null,
-        h('small', null, sinceText(e.at) + (e.with && e.with.length ? ' · with ' + e.with.join(', ') : ' · solo'))), h('span', { class: 'sc' }, String(e.score)));
-  }));
+  return h('ol', { class: 'hiscores' }, top.slice(0, max).map((e, i) => h('li', { class: (e.fresh ? 'new' : '') + (e.mine ? ' mine' : '') },
+    h('span', { class: 'rk' }, i === 0 ? '👑' : String(i + 1)),
+    h('span', { class: 'nm' }, h('b', null, e.mine ? 'You' : 'A player'), e.fresh ? h('span', { class: 'pbadge' }, 'NEW') : null, h('small', null, sinceText(e.at))),
+    h('span', { class: 'sc' }, String(e.score)))));
 }
 // The shared high scores for a game, opened from its rules.
 async function showHighScores(def) {
@@ -569,10 +567,10 @@ async function showHighScores(def) {
   const bg = modal(h('div', { class: 'guide-head' }, h('div', null, h('h3', null, def.name + ' high scores'), h('small', { class: 'muted' }, 'Best 5-round games, from every room')),
     h('button', { class: 'link guide-x', 'aria-label': 'Close', onclick: () => bg.remove() }, '✕')), body);
   try {
-    const res = await fetch('/api/room?' + new URLSearchParams({ op: 'highscores', game: def.id })), out = await res.json();
+    const res = await fetch('/api/room?' + new URLSearchParams({ op: 'highscores', game: def.id, device: myDevice() })), out = await res.json();
     body.innerHTML = '';
-    for (const b of out.boards) body.append(h('h4', null, b.label.includes('·') ? b.label.split(' · ')[1] : '5 rounds'), highList(b.top));
-    body.append(h('p', { class: 'muted small' }, 'A perfect round is worth 6, so the most you can score is 30.'));
+    for (const b of out.boards) body.append(h('h4', null, b.label.includes('·') ? b.label.split(' · ')[1] : '5 rounds'), highList(b.top), b.best ? h('p', { class: 'small' }, 'Your best: ', h('b', null, String(b.best))) : null);
+    body.append(h('p', { class: 'muted small' }, 'Names are never shown. A perfect round is worth 6, so the most you can score is 30.'));
   } catch { body.innerHTML = ''; body.append(h('p', { class: 'err' }, 'Could not load the scores.')); }
 }
 const HIGH_SCORE_GAMES = ['flag-memory', 'pattern-memory'];

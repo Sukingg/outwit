@@ -77,7 +77,7 @@ module.exports = {
 <p><b>Perfect round bonus:</b> find <b>all 5</b> and you earn <b>1 extra point</b>, so a perfect round is worth 6 on either setting. A sparkling ring appears around you, and there’s confetti for everyone.</p>
 <p>After the last round, the highest total wins. Every pattern is made up on the spot, so you can’t have seen it before, and some of the wrong answers are near copies of ones you saw. Look at the shapes, not just the colours.</p>
 <p><b>On your own?</b> You can play solo too: your goal is a high score out of 30 (5 rounds) or 18 (3 rounds), and the best one on your phone is kept. On Hard, every wrong pick loses a point.</p>
-<p><b>High scores:</b> every finished <b>5-round</b> game can get on the shared top-ten list (tap <b>High scores</b> in the rules, or look at the end of a game). Standard and Hard have their own lists.</p>`,
+<p><b>High scores:</b> every finished <b>5-round</b> game can get on the shared top-ten list (tap <b>High scores</b> in the rules, or look at the end of a game). Only scores are shown, never names; your own entries say “You”. Standard and Hard have their own lists.</p>`,
   create(players, opts = {}) { const g = new PatternMemory(players, Number(opts.option) === 3 ? 3 : 5); g.hard = opts.option2 === 'hard'; return g; },
   _data: { SHOWN, KEPT, GRID, LEAD_MS, FLAG_MS, PICK_MS, REVEAL_MS, CELLS, TILES, PALETTES, SHOWN_APART, OTHERS_APART }, _deal: deal, _parse: parse, _diff: diff,
 };

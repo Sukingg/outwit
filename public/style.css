@@ -790,5 +790,6 @@ button.sp-deck small, .sp-card.back small { position: relative; display: block; 
 .pbadge { font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 99px; background: linear-gradient(135deg, #ffe45c, #ffb13b); color: #5b3b00; white-space: nowrap; margin-left: 6px; }
 .hiscores { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
 .hiscores li { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; background: rgba(127,127,127,.1); }
+.hiscores li.mine { outline: 2px solid rgba(127,127,127,.4); }
 .hiscores li.new { background: linear-gradient(135deg, rgb(255 228 92 / .45), rgb(255 177 59 / .35)); outline: 2px solid #ffc83d; }
 .hiscores .rk { width: 1.6em; text-align: center; font-weight: 800; } .hiscores .nm { flex: 1; min-width: 0; } .hiscores .nm small { display: block; opacity: .7; } .hiscores .sc { font-weight: 800; font-size: 18px; }

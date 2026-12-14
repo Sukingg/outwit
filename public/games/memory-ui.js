@@ -13,9 +13,11 @@ const MemoryUI = cfg => (v, ctx) => {
   // the shared top five, when this game counted (5 rounds), with a note when it made the list
   const highBlock = () => {
     if (!v.high) return null;
-    const mineNew = v.high.fresh.some(k => k.split('|')[0] === ctx.nameOf(ctx.me));
-    return h('div', { class: 'fm-high' }, mineNew ? UI.banner('You’re on the high score list!', 'win') : v.high.fresh.length ? UI.banner(`New high score: ${v.high.fresh.map(k => k.split('|')[0]).join(' and ')}`, 'win') : null,
-      h('h3', { class: 'fm-title' }, 'High scores · ' + v.high.label), highList(v.high.top, v.high.fresh, 5), h('p', { class: 'muted small' }, 'From every room. Tap High scores in the rules any time to see the full list.'));
+    const mineNew = v.high.top.some(e => e.fresh && e.mine), anyNew = v.high.top.some(e => e.fresh);
+    return h('div', { class: 'fm-high' }, mineNew ? UI.banner('You’re on the high score list!', 'win') : anyNew ? UI.banner('Someone just made the high score list', 'win') : null,
+      h('h3', { class: 'fm-title' }, 'High scores · ' + v.high.label), highList(v.high.top, 5),
+      v.high.best ? h('p', { class: 'small' }, 'Your best: ', h('b', null, String(v.high.best))) : null,
+      h('p', { class: 'muted small' }, 'From every room, no names. Tap High scores in the rules any time to see the full list.'));
   };
   // ---- the end
   if (v.phase === 'over') {

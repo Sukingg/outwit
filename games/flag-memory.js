@@ -82,7 +82,7 @@ module.exports = {
 <p><b>Perfect round bonus:</b> find <b>all 5</b> and you earn <b>1 extra point</b>, so a perfect round is worth 6. A sparkling ring appears around you, and there’s confetti for everyone.</p>
 <p>After the last round, the highest total wins. The flags are the real ones (every country, not just the famous ones), so some of the look-alikes are cruel.</p>
 <p><b>On your own?</b> You can play solo too: your goal is a high score out of 30 (5 rounds) or 18 (3 rounds), and the best one on your phone is kept.</p>
-<p><b>High scores:</b> every finished <b>5-round</b> game can get on the shared top-ten list (tap <b>High scores</b> in the rules, or look at the end of a game).</p>`,
+<p><b>High scores:</b> every finished <b>5-round</b> game can get on the shared top-ten list (tap <b>High scores</b> in the rules, or look at the end of a game). Only scores are shown, never names; your own entries say “You”.</p>`,
   create(players, opts = {}) { return new FlagMemory(players, Number(opts.option) === 3 ? 3 : 5); },
   _data: { NAMES, SHOWN, KEPT, GRID, LEAD_MS, FLAG_MS, PICK_MS, REVEAL_MS }, _deal: deal,
 };

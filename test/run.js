@@ -1148,8 +1148,8 @@ async function e2e() {
   // room scoreboard: wins and games played are kept per room, across games
   {
     const hub = require('../lib/hub'), { getStore } = require('../lib/store'), store = getStore();
-    const R = await post({ op: 'create', name: 'Ro' }), rc = R.joined.code, ra = R.joined.playerId;
-    const rb = (await post({ op: 'join', code: rc, name: 'Sy' })).joined.playerId;
+    const R = await post({ op: 'create', name: 'Ro', device: 'device-ro123456' }), rc = R.joined.code, ra = R.joined.playerId;
+    const rb = (await post({ op: 'join', code: rc, name: 'Sy', device: 'device-sy123456' })).joined.playerId;
     for (let n = 0; n < 2; n++) {
       await post({ op: 'select', code: rc, playerId: ra, gameId: 'pattern-memory' });
       await post({ op: n ? 'restart' : 'start', code: rc, playerId: ra, gameId: 'pattern-memory' });
@@ -1162,9 +1162,13 @@ async function e2e() {
     // high scores: shared across rooms, 5-round games only, with a NEW marker for the game that just ended
     const hs = await get({ op: 'highscores', game: 'pattern-memory' });
     assert.deepEqual(hs.boards.map(b => b.key), ['pattern-memory:5:standard', 'pattern-memory:5:hard']);
-    assert.deepEqual(hs.boards[0].top.map(e => [e.name, e.score]), [['Ro', 25], ['Sy', 21], ['Ro', 12], ['Sy', 9]]);
-    assert.deepEqual(hs.boards[0].top[1].with, ['Ro']); assert.deepEqual(hs.boards[1].top, []);
-    assert.equal(sc.game.view.high.fresh.length, 2); assert.equal(sc.game.view.high.label, 'Pattern Memory · Standard');
+    assert.deepEqual(hs.boards[0].top.map(e => e.score), [25, 21, 12, 9]); assert.deepEqual(hs.boards[1].top, []);
+    assert.ok(hs.boards[0].top.every(e => !('name' in e) && !('with' in e) && !('dev' in e) && e.mine === false), 'no names or devices go out');
+    const own = await get({ op: 'highscores', game: 'pattern-memory', device: 'device-ro123456' }); // the device Ro played from
+    assert.deepEqual(own.boards[0].top.map(e => e.mine), [true, false, true, false]); assert.equal(own.boards[0].best, 25);
+    const hv = sc.game.view.high; assert.deepEqual(hv.top.map(e => e.fresh), [false, true, true, false], 'the last game’s two scores are the new ones'); assert.deepEqual(hv.top.map(e => e.mine), [true, false, true, false]);
+    assert.ok(!JSON.stringify(sc).includes('"name":"Ro","dev"') && hv.top.every(e => !('name' in e)));
+    assert.equal(hv.top.filter(e => e.mine).length, 2); assert.equal(hv.best, 25);
     // admin history: each player's points and which games were records
     process.env.ADMIN_KEY = 'test-password';
     const adm = await post({ op: 'admin', key: 'test-password' }); delete process.env.ADMIN_KEY;
