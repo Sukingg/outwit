@@ -796,3 +796,8 @@ button.sp-deck small, .sp-card.back small { position: relative; display: block; 
 
 /* solo hint */
 .solo-note { margin: 10px 0 8px; }
+
+/* playable games in a room */
+.pick.fit .players-n { color: light-dark(#0e7a49, #8cf0bd); font-weight: 700; }
+.pick.fit { box-shadow: inset 3px 0 0 rgb(31 191 117 / .7); }
+.pick.fit.on { box-shadow: inset 4px 0 0 var(--gold); }

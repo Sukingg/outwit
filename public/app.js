@@ -406,6 +406,13 @@ function shelves(fits) {
     .sort((x, y) => first(x[1].some(fits), y[1].some(fits)));
 }
 
+// In a room: the games this many people can play come first, in green, the ones needing the most players at the top; the rest stay in their shelves.
+function playableShelves(fits, online) {
+  const ok = S.catalog.filter(fits).sort((x, y) => y.minPlayers - x.minPlayers || y.maxPlayers - x.maxPlayers);
+  const rest = shelves().map(([title, games]) => [title, games.filter(g => !fits(g))]).filter(([, games]) => games.length);
+  return ok.length ? [[`Playable now · ${online} ${online === 1 ? 'player' : 'players'}`, ok], ...rest] : rest;
+}
+
 function suggestGame() {
   const text = h('textarea', { id: 'fb-text', rows: 4, maxlength: 500, placeholder: 'e.g. Coup, or anything you’d change' });
   const name = h('input', { id: 'fb-name', maxlength: 30, placeholder: 'Your name (optional)', value: myName() });
@@ -488,8 +495,8 @@ function roomView(st, isHost) {
     scoreboard(r.players, st.you) ? h('section', { class: 'card' }, h('h3', null, 'Room scoreboard'), scoreboard(r.players, st.you), h('p', { class: 'muted small' }, 'Wins in this room since it opened. It resets when the room closes.')) : null,
     h('section', null,
       h('p', { class: 'section-title' }, isHost ? 'Choose a game' : `${hostName} is choosing a game`),
-      shelves(fits).map(([title, games]) => [h('h3', { class: 'shelf-title' }, title), h('div', { class: 'picker' }, games.map(g => h('button', {
-        class: 'pick' + (g.id === r.selected ? ' on' : '') + (g.id === r.selected && S.wiggled !== g.id ? ' wiggle' : '') + (fits(g) ? '' : ' unfit'), 'aria-pressed': g.id === r.selected,
+      playableShelves(fits, online).map(([title, games]) => [h('h3', { class: 'shelf-title' }, title), h('div', { class: 'picker' }, games.map(g => h('button', {
+        class: 'pick' + (g.id === r.selected ? ' on' : '') + (g.id === r.selected && S.wiggled !== g.id ? ' wiggle' : '') + (fits(g) ? ' fit' : ' unfit'), 'aria-pressed': g.id === r.selected,
         onclick: () => (isHost ? sendRaw({ type: 'select', gameId: g.id }) : showRules(g)) },
         h('span', { class: 'tile-art art-' + g.id }), h('span', null, h('b', null, g.name), h('small', null, g.blurb)), h('span', { class: 'players-n' }, players(g)))))]),
       sel ? h('div', { class: 'start-bar' },
