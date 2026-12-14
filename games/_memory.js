@@ -21,6 +21,8 @@ class MemoryGame {
   }
   revealExtra() { return {}; }
   get penalty() { return false; } // a game can make each wrong pick cost a point
+  get board() { return null; } // the high-score board this game counts for (5-round games only)
+  highKey() { return this.rounds === 5 ? this.board : null; }
   nextRound(now) {
     if (this.round >= this.rounds) return this.finish();
     this.round++;
@@ -35,11 +37,12 @@ class MemoryGame {
     this.phase = 'over'; this.deadline = null; this.winners = this.order.filter(id => this.score[id] === top);
   }
   reveal(now) { // scores what everyone has picked, submitted or not
-    this.got = {}; this.right = {}; // got: the points this round (right minus wrong when wrong picks cost); right: how many were correct
+    this.got = {}; this.right = {}; this.perfect = {}; // got: the points this round (right minus wrong when wrong picks cost, plus 1 for all five); right: how many were correct
     for (const id of this.order) {
       const picks = this.picks[id] || [];
       this.right[id] = picks.filter(c => this.kept.includes(c)).length;
-      this.got[id] = this.right[id] - (this.penalty ? picks.length - this.right[id] : 0);
+      this.perfect[id] = this.right[id] === KEPT; // all five: one extra point
+      this.got[id] = this.right[id] - (this.penalty ? picks.length - this.right[id] : 0) + (this.perfect[id] ? 1 : 0);
       this.score[id] += this.got[id];
     }
     this.history.push({ ...this.got });
@@ -90,7 +93,7 @@ class MemoryGame {
     if (this.phase === 'memorize') v.seq = this.seq;
     if (this.phase === 'select') Object.assign(v, { grid: this.grid, picks: this.picks[pid] || [], submitted: this.order.filter(id => this.submitted[id]) });
     if (this.phase === 'reveal') {
-      Object.assign(v, { grid: this.grid, shown: this.seq.slice(0, SHOWN), kept: this.kept, picks: this.picks, got: this.got, right: this.right, penalty: this.penalty, ready: this.ready }, this.revealExtra());
+      Object.assign(v, { grid: this.grid, shown: this.seq.slice(0, SHOWN), kept: this.kept, picks: this.picks, got: this.got, right: this.right, perfect: this.perfect, penalty: this.penalty, ready: this.ready }, this.revealExtra());
     }
     return v;
   }

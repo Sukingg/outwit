@@ -10,10 +10,17 @@ const MemoryUI = cfg => (v, ctx) => {
   const playing = v.scores.some(s => s.id === ctx.me), solo = v.scores.length === 1;
   const word = n => (n === 1 ? `1 ${noun}` : `${n} ${nouns}`);
 
+  // the shared top five, when this game counted (5 rounds), with a note when it made the list
+  const highBlock = () => {
+    if (!v.high) return null;
+    const mineNew = v.high.fresh.some(k => k.split('|')[0] === ctx.nameOf(ctx.me));
+    return h('div', { class: 'fm-high' }, mineNew ? UI.banner('You’re on the high score list!', 'win') : v.high.fresh.length ? UI.banner(`New high score: ${v.high.fresh.map(k => k.split('|')[0]).join(' and ')}`, 'win') : null,
+      h('h3', { class: 'fm-title' }, 'High scores · ' + v.high.label), highList(v.high.top, v.high.fresh, 5), h('p', { class: 'muted small' }, 'From every room. Tap High scores in the rules any time to see the full list.'));
+  };
   // ---- the end
   if (v.phase === 'over') {
     if (solo) { // on your own it is about the score: the best one on this phone is kept
-      const mine = v.scores[0].score, top = v.rounds * v.need, key = `best:${cfg.noun}:${v.rounds}`;
+      const mine = v.scores[0].score, top = v.rounds * (v.need + 1), key = `best:${cfg.noun}:${v.rounds}`;
       const sig = key + ':' + v.history.map(r => r[v.scores[0].id]).join(',');
       if (L.soloSig !== sig) { // worked out once per finished game, so a redraw doesn't turn "new best" into "not new"
         let before = null; try { before = Number(localStorage.getItem(key)); if (!Number.isFinite(before) || localStorage.getItem(key) === null) before = null; } catch {}
@@ -24,14 +31,14 @@ const MemoryUI = cfg => (v, ctx) => {
       root.append(UI.banner(fresh && before !== null ? `New best: ${mine} of ${top}!` : `You scored ${mine} of ${top}`, fresh ? 'win' : ''),
         h('div', { class: 'fm-solo' }, h('div', null, h('small', null, 'Your score'), h('b', null, `${mine}`), h('small', null, `of ${top}`)),
           h('div', null, h('small', null, 'Best on this phone'), h('b', null, String(fresh ? mine : before)), h('small', null, `${v.rounds} rounds`))),
-        h('p', { class: 'muted small' }, 'Round by round: ' + v.history.map(r => r[v.scores[0].id]).join(' · ') + '. Start a new game to beat it.'));
+        h('p', { class: 'muted small' }, 'Round by round: ' + v.history.map(r => r[v.scores[0].id]).join(' · ') + '. Start a new game to beat it.'), ...[highBlock()].filter(Boolean));
       return root;
     }
     const top = v.winners.map(ctx.nameOf).join(' and ');
     root.append(UI.banner(v.winners.length > 1 ? `${top} share the win!` : `${top} wins!`, v.winners.includes(ctx.me) ? 'win' : ''),
       UI.scoreboard(v.scores.slice().sort((a, b) => b.score - a.score).map(s => ({ name: ctx.nameOf(s.id), value: s.score, highlight: s.id === ctx.me,
         note: v.history.map(r => r[s.id]).join(' · ') }))),
-      h('p', { class: 'muted small' }, 'Each number after a name is that round’s score.'));
+      h('p', { class: 'muted small' }, 'Each number after a name is that round’s score.'), ...[highBlock()].filter(Boolean));
     return root;
   }
 
@@ -104,8 +111,14 @@ const MemoryUI = cfg => (v, ctx) => {
   const rest = v.shown.filter(c => !kept.has(c));
   const cellState = code => (kept.has(code) ? (mine.includes(code) ? ' right' : ' missed') : mine.includes(code) ? ' wrong' : '');
   const ready = v.ready.includes(ctx.me);
+  const perfects = v.scores.filter(s => v.perfect && v.perfect[s.id]).map(s => s.id), others = perfects.filter(id => id !== ctx.me).map(ctx.nameOf);
+  if (perfects.length && L.fxRound !== v.round) { // sparkles and confetti, once for this round
+    L.fxRound = v.round;
+    const fx = h('div', { class: 'perfect-fx' }); document.body.append(fx); confetti(fx); setTimeout(() => fx.remove(), 5000);
+  }
   root.append(head, chips(),
-    UI.banner(mine.length || youGot ? `You found ${youGot} of ${v.need}` + (v.penalty ? ` (${pts(v.got[ctx.me])} points)` : '') : `You didn’t pick any ${nouns}`, youGot >= 4 ? 'win' : ''),
+    UI.banner(v.perfect && v.perfect[ctx.me] ? `Perfect! You found all ${v.need}: +1 bonus (${pts(v.got[ctx.me])} points)` : mine.length || youGot ? `You found ${youGot} of ${v.need}` + (v.penalty ? ` (${pts(v.got[ctx.me])} points)` : '') : `You didn’t pick any ${nouns}`, youGot >= 4 ? 'win' : ''),
+    ...(others.length ? [UI.banner(`${others.join(' and ')} got all ${v.need}! +1 bonus`, 'win')] : []),
     h('h3', { class: 'fm-title' }, `The ${v.need} that were in the grid`),
     h('div', { class: 'fm-answers' }, [...kept].map(c => named(c, mine.includes(c) ? 'right' : 'missed'))),
     h('h3', { class: 'fm-title' }, `The other ${rest.length} you saw (not in the grid)`),
@@ -116,7 +129,7 @@ const MemoryUI = cfg => (v, ctx) => {
     h('p', { class: 'muted small' }, 'Green: you got it. Red: not shown. Dashed: you missed it.'),
     h('h3', { class: 'fm-title' }, solo ? 'Your picks' : 'Everyone’s picks'),
     h('div', { class: 'fm-players' }, v.scores.slice().sort((a, b) => v.got[b.id] - v.got[a.id]).map(s => h('div', { class: 'fm-player' + (s.id === ctx.me ? ' me' : '') },
-      h('span', { class: 'fm-who' }, ctx.lookOf ? avatar(ctx.lookOf(s.id)) : null, h('b', null, s.id === ctx.me ? 'You' : ctx.nameOf(s.id)), h('em', null, pts(v.got[s.id]))),
+      h('span', { class: 'fm-who' }, ctx.lookOf ? (v.perfect && v.perfect[s.id] ? h('span', { class: 'ring' }, avatar(ctx.lookOf(s.id))) : avatar(ctx.lookOf(s.id))) : null, h('b', null, s.id === ctx.me ? 'You' : ctx.nameOf(s.id)), v.perfect && v.perfect[s.id] ? h('span', { class: 'pbadge' }, '✦ Perfect +1') : null, h('em', null, pts(v.got[s.id]))),
       h('span', { class: 'fm-picks' }, (v.picks[s.id] || []).map(c => frame(c, kept.has(c) ? 'right' : 'wrong')), (v.picks[s.id] || []).length ? null : h('small', { class: 'muted' }, 'no picks'))))),
     !playing ? null : h('button', { class: 'big', disabled: ready, onclick: () => ctx.send({ type: 'next' }) }, ready ? `Waiting for the others (${v.ready.length} of ${v.scores.length})` : v.round >= v.rounds ? 'See the final scores' : 'Ready for the next round'));
   return root;

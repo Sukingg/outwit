@@ -657,19 +657,20 @@ test('Pattern Memory: dealing, distinct patterns, secrecy, scoring and rounds', 
   g.action('a', { type: 'picks', flags: [kept[0], decoys[0]] }); assert.deepEqual(g.view('b').picks, [], 'picks are private');
   assert.throws(() => g.action('a', { type: 'submit' }), /Pick 5 patterns first/);
   g.action('b', { type: 'submit', flags: kept }); g.tick(Date.now() + 1e8); assert.equal(g.phase, 'reveal');
-  assert.deepEqual(g.got, { a: 1, b: 5, c: 0 }, 'standard: wrong picks cost nothing'); assert.deepEqual(g.right, { a: 1, b: 5, c: 0 }); v = g.view('c'); assert.equal(v.penalty, false);
+  assert.deepEqual(g.got, { a: 1, b: 6, c: 0 }, 'standard: wrong picks cost nothing, and all five right earns a bonus point'); assert.deepEqual(g.perfect, { a: false, b: true, c: false }); assert.deepEqual(g.view('a').perfect, g.perfect); assert.deepEqual(g.right, { a: 1, b: 5, c: 0 }); v = g.view('c'); assert.equal(v.penalty, false);
   assert.deepEqual([...v.kept].sort(), kept.slice().sort()); assert.deepEqual(v.shown.slice().sort(), wasShown.slice().sort()); assert.ok(!v.names, 'patterns have no names');
   // on Hard, wrong picks cost a point each, so a round can go negative; the total follows; Flag Memory is unchanged
   const neg = PM.create(players(2), { option: '3', option2: 'hard' }); neg.tick(neg.deadline + 1);
   neg.action('a', { type: 'submit', flags: neg.grid.filter(c => !neg.kept.includes(c)).slice(0, 5) }); neg.action('b', { type: 'submit', flags: [...neg.kept.slice(0, 3), ...neg.grid.filter(c => !neg.kept.includes(c)).slice(0, 2)] });
   assert.deepEqual(neg.got, { a: -5, b: 1 }); assert.deepEqual(neg.score, { a: -5, b: 1 });
   const fm = G('flag-memory').create(players(2), { option: '3' }); fm.tick(fm.deadline + 1); fm.action('a', { type: 'submit', flags: fm.grid.filter(c => !fm.kept.includes(c)).slice(0, 5) }); fm.action('b', { type: 'submit', flags: fm.kept });
-  assert.deepEqual(fm.got, { a: 0, b: 5 }, 'flags: wrong picks still cost nothing');
+  assert.deepEqual(fm.got, { a: 0, b: 6 }, 'flags: wrong picks still cost nothing, and a perfect round is worth 6');
+  const hp = PM.create(players(1), { option: '3', option2: 'hard' }); hp.tick(hp.deadline + 1); hp.action('a', { type: 'submit', flags: hp.kept }); assert.deepEqual(hp.got, { a: 6 }, 'hard: a perfect round also gets the bonus');
   // rounds option, ties, and surviving a save and load between requests
   assert.equal(PM.create(players(2), { option: '3' }).rounds, 3); assert.equal(PM.create(players(2), {}).rounds, 5);
   const t = PM.create(players(3), { option: '3' });
   for (let r = 0; r < 3; r++) { t.tick(t.deadline + 1); for (const id of ['a', 'b']) t.action(id, { type: 'submit', flags: t.kept }); t.tick(t.deadline + 1); for (const id of ['a', 'b', 'c']) t.action(id, { type: 'next' }); }
-  assert.equal(t.phase, 'over'); assert.deepEqual(t.winners, ['a', 'b']); assert.deepEqual(t.score, { a: 15, b: 15, c: 0 });
+  assert.equal(t.phase, 'over'); assert.deepEqual(t.winners, ['a', 'b']); assert.deepEqual(t.score, { a: 18, b: 18, c: 0 });
   const saved = JSON.parse(JSON.stringify(PM.create(players(3), fakeApi))), back = Object.assign(Object.create(PM.Class.prototype), saved);
   back.tick(Date.now() + 1e7); assert.equal(back.phase, 'select'); back.action('a', { type: 'picks', flags: [back.grid[0]] });
   // bots: whole games, with the turn bar kept honest
@@ -750,13 +751,13 @@ test('Flag Memory: dealing, secrecy, picks, scoring and rounds', () => {
   assert.throws(() => g.action('b', { type: 'picks', flags: [] }), /already submitted/);
   // time runs out: a's unsubmitted picks count as they are, c's empty picks score 0
   assert.equal(g.tick(Date.now() + D.LEAD_MS + 21000 + 31000 + 40000), true); assert.equal(g.phase, 'reveal');
-  assert.deepEqual(g.got, { a: 1, b: 5, c: 0 }); assert.deepEqual(g.score, { a: 1, b: 5, c: 0 });
+  assert.deepEqual(g.got, { a: 1, b: 6, c: 0 }); assert.deepEqual(g.score, { a: 1, b: 6, c: 0 });
   v = g.view('c');
   assert.deepEqual([...v.kept].sort(), kept.slice().sort()); assert.deepEqual(v.shown.slice().sort(), wasShown.slice().sort()); assert.equal(v.names[kept[0]], D.NAMES[kept[0]]);
-  assert.deepEqual(v.picks.a, [kept[0], decoys[0]]); assert.deepEqual(v.got, { a: 1, b: 5, c: 0 });
+  assert.deepEqual(v.picks.a, [kept[0], decoys[0]]); assert.deepEqual(v.got, { a: 1, b: 6, c: 0 });
   // everyone ready starts the next round; one alone doesn't
   g.action('a', { type: 'next' }); g.action('a', { type: 'next' }); assert.equal(g.phase, 'reveal'); g.action('b', { type: 'next' }); assert.equal(g.round, 1);
-  g.action('c', { type: 'next' }); assert.equal(g.round, 2); assert.equal(g.phase, 'memorize'); assert.deepEqual(g.view('a').scores.map(s => s.score), [1, 5, 0], 'scores carry over');
+  g.action('c', { type: 'next' }); assert.equal(g.round, 2); assert.equal(g.phase, 'memorize'); assert.deepEqual(g.view('a').scores.map(s => s.score), [1, 6, 0], 'scores carry over');
   assert.throws(() => g.action('a', { type: 'next' }), /Not yet/);
   // the rounds option, and ties share the win
   assert.equal(FM.create(players(2), { option: '3' }).rounds, 3); assert.equal(FM.create(players(2), { option: '5' }).rounds, 5); assert.equal(FM.create(players(2), {}).rounds, 5);
@@ -766,7 +767,7 @@ test('Flag Memory: dealing, secrecy, picks, scoring and rounds', () => {
     assert.equal(t.phase, 'select'); t.tick(t.deadline + 1);
     assert.equal(t.phase, 'reveal'); for (const id of ['a', 'b', 'c']) t.action(id, { type: 'next' });
   }
-  assert.equal(t.phase, 'over'); assert.deepEqual(t.winners, ['a', 'b']); assert.deepEqual(t.score, { a: 15, b: 15, c: 0 }); assert.equal(t.history.length, 3);
+  assert.equal(t.phase, 'over'); assert.deepEqual(t.winners, ['a', 'b']); assert.deepEqual(t.score, { a: 18, b: 18, c: 0 }); assert.equal(t.history.length, 3);
   assert.deepEqual(t.view('c').winners, ['a', 'b']); assert.ok(!t.view('c').grid && !t.view('c').kept);
   // the game survives being saved and loaded between requests
   const saved = JSON.parse(JSON.stringify(FM.create(players(3), fakeApi))), back = Object.assign(Object.create(FM.Class.prototype), saved);
@@ -1105,6 +1106,9 @@ async function e2e() {
   await post({ op: 'visit', device: '<img src=x>' });
   const hosted = await post({ op: 'create', name: 'Vee', device: dev });
   await post({ op: 'join', code: hosted.joined.code, name: 'Vee', device: dev, playerId: hosted.joined.playerId }); // a refresh
+  // country: only from the host's header, never from what the client sends
+  await fetch(base + '/api/room', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-vercel-ip-country': 'SG' }, body: JSON.stringify({ op: 'visit', device: 'device-sg123456', country: 'US' }) });
+  await post({ op: 'visit', device: 'device-none1234', country: 'US' });
   delete process.env.ADMIN_KEY;
   assert.equal((await post({ op: 'admin', key: '' })).status, 404);
   process.env.ADMIN_KEY = 'test-password';
@@ -1112,6 +1116,8 @@ async function e2e() {
   const rep = await post({ op: 'admin', key: 'test-password' });
   const mine = rep.devices.find(d => d.id === dev);
   assert.deepEqual([mine.views, mine.hosted, mine.joined, mine.names], [2, 1, 0, ['Vee']]);
+  assert.equal(rep.devices.find(d => d.id === 'device-sg123456').country, 'SG');
+  assert.equal(rep.devices.find(d => d.id === 'device-none1234').country, undefined);
   assert.ok(rep.devices.every(d => /^[a-z0-9-]+$/i.test(d.id) && !JSON.stringify(d).includes('127.0.0.1')));
   for (let i = 0; i < 10; i++) await post({ op: 'admin', key: 'nope' });
   assert.equal((await post({ op: 'admin', key: 'nope' })).status, 429);
@@ -1139,6 +1145,32 @@ async function e2e() {
   s = await get({ op: 'state', code, playerId: b });
   assert.equal(s.game, null); assert.equal(s.room.hostId, b); assert.equal(s.room.players.length, 2);
   assert.equal((await get({ op: 'state', code, playerId: a })).status, 403);
+  // room scoreboard: wins and games played are kept per room, across games
+  {
+    const hub = require('../lib/hub'), { getStore } = require('../lib/store'), store = getStore();
+    const R = await post({ op: 'create', name: 'Ro' }), rc = R.joined.code, ra = R.joined.playerId;
+    const rb = (await post({ op: 'join', code: rc, name: 'Sy' })).joined.playerId;
+    for (let n = 0; n < 2; n++) {
+      await post({ op: 'select', code: rc, playerId: ra, gameId: 'pattern-memory' });
+      await post({ op: n ? 'restart' : 'start', code: rc, playerId: ra, gameId: 'pattern-memory' });
+      await store.lock(rc, async () => { const room = hub.deserialize(await store.get(rc)); room.game.inst.phase = 'over'; room.game.inst.winners = [n ? rb : ra]; room.game.inst.score = n ? { [ra]: 12, [rb]: 21 } : { [ra]: 25, [rb]: 9 }; await store.set(rc, hub.serialize(room)); });
+      await post({ op: 'select', code: rc, playerId: ra, gameId: 'pattern-memory' }); // any move afterwards notices the game is over
+    }
+    const sc = await get({ op: 'state', code: rc, playerId: ra });
+    const by = Object.fromEntries(sc.room.players.map(p => [p.name, [p.wins, p.played]]));
+    assert.deepEqual(by, { Ro: [1, 2], Sy: [1, 2] });
+    // high scores: shared across rooms, 5-round games only, with a NEW marker for the game that just ended
+    const hs = await get({ op: 'highscores', game: 'pattern-memory' });
+    assert.deepEqual(hs.boards.map(b => b.key), ['pattern-memory:5:standard', 'pattern-memory:5:hard']);
+    assert.deepEqual(hs.boards[0].top.map(e => [e.name, e.score]), [['Ro', 25], ['Sy', 21], ['Ro', 12], ['Sy', 9]]);
+    assert.deepEqual(hs.boards[0].top[1].with, ['Ro']); assert.deepEqual(hs.boards[1].top, []);
+    assert.equal(sc.game.view.high.fresh.length, 2); assert.equal(sc.game.view.high.label, 'Pattern Memory · Standard');
+    // admin history: each player's points and which games were records
+    process.env.ADMIN_KEY = 'test-password';
+    const adm = await post({ op: 'admin', key: 'test-password' }); delete process.env.ADMIN_KEY;
+    const ro = adm.playerStats.ro; assert.deepEqual(ro.history.map(h => [h.score, h.rec]).sort(), [[12, false], [25, true]]);
+    assert.deepEqual(ro.bests, [{ label: 'Pattern Memory · Standard', score: 25 }]);
+  }
   server.close();
 }
 Promise.all([aiTest, judgeTest]).then(e2e).then(() => { passed++; console.log('✓ End-to-end room flow over HTTP'); console.log(`\n${passed} test groups passed${process.exitCode ? ', some FAILED' : ''}`); process.exit(process.exitCode || 0); })

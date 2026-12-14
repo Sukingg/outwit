@@ -158,6 +158,7 @@ function celebrate(st, isHost) {
       h('div', { class: 'champs' + (won.length > 2 ? ' many' : '') }, (won.length ? won : st.room.players.filter(p => p.inGame)).map(p => avatar(p.look, 'huge'))),
       h('h2', null, title),
       won.length ? h('div', { class: 'win-title' }, `“${TITLES[st.game.id] || 'Champion'}”`) : null,
+      st.room.players.filter(p => p.played).length > 1 && st.room.players.some(p => p.wins) ? h('div', { class: 'win-board' }, h('small', null, 'Room scoreboard'), scoreboard(st.room.players, st.you)) : null,
       isHost ? h('button', { class: 'big', onclick: () => { closeWinner(); sendRaw({ type: 'restart' }); } }, 'Play again') : null,
       h('button', { class: 'link', onclick: closeWinner }, 'See the final board')));
     closeWinner();
@@ -361,6 +362,7 @@ function showRules(def) {
       body,
       h('div', { class: 'guide-foot' },
         h('button', { class: 'link', onclick: () => { all = !all; draw(); } }, all ? 'Back to steps' : 'All rules'),
+        HIGH_SCORE_GAMES.includes(def.id) ? h('button', { class: 'link', onclick: () => showHighScores(def) }, 'High scores') : null,
         all ? h('button', { onclick: () => bg.remove() }, 'Got it')
           : h('div', { class: 'row' }, h('button', { class: 'ghost', disabled: i === 0, onclick: () => go(i - 1) }, 'Back'),
             h('button', { onclick: () => (last ? bg.remove() : go(i + 1)) }, last ? 'Got it' : 'Next')))
@@ -446,6 +448,18 @@ function homeView() {
       suggestButton()));
 }
 
+// The room's running score: who has won how many of the games played here.
+function scoreboard(players, you) {
+  const rows = players.filter(p => p.played).sort((a, b) => b.wins - a.wins || a.played - b.played || a.name.localeCompare(b.name));
+  if (!rows.length || players.length < 2) return null;
+  let rank = 0;
+  return h('ol', { class: 'board' }, rows.map((p, i) => {
+    if (!i || p.wins !== rows[i - 1].wins) rank = i + 1;
+    return h('li', { class: p.id === you ? 'me' : '' }, h('span', { class: 'rk' }, rank === 1 && p.wins ? '👑' : String(rank)), avatar(p.look), h('span', { class: 'nm' }, p.name),
+      h('span', { class: 'wl' }, h('b', null, p.wins), ` ${p.wins === 1 ? 'win' : 'wins'} · ${p.played} played`));
+  }));
+}
+
 function roomView(st, isHost) {
   const r = st.room;
   const sel = S.catalog.find(g => g.id === r.selected) || S.catalog[0];
@@ -470,6 +484,7 @@ function roomView(st, isHost) {
         h('span', null, p.name), p.id === st.you ? h('span', { class: 'tag me' }, 'you') : null, p.id === r.hostId ? h('span', { class: 'tag' }, 'host') : null,
         !p.connected ? h('span', { class: 'muted small' }, 'away') : null,
         isHost && !p.connected ? h('button', { class: 'tiny ghost', onclick: () => sendRaw({ type: 'kick', playerId: p.id }) }, 'Remove') : null)))),
+    scoreboard(r.players, st.you) ? h('section', { class: 'card' }, h('h3', null, 'Room scoreboard'), scoreboard(r.players, st.you), h('p', { class: 'muted small' }, 'Wins in this room since it opened. It resets when the room closes.')) : null,
     h('section', null,
       h('p', { class: 'section-title' }, isHost ? 'Choose a game' : `${hostName} is choosing a game`),
       shelves(fits).map(([title, games]) => [h('h3', { class: 'shelf-title' }, title), h('div', { class: 'picker' }, games.map(g => h('button', {
@@ -537,6 +552,31 @@ function bigCard(id) {
 const players = g => g.minPlayers === g.maxPlayers ? `${g.minPlayers} players` : `${g.minPlayers}–${g.maxPlayers} players`;
 
 // Shared bits for renderers
+// A top-ten list for the memory games: rank, who, when and with whom, score. `fresh` marks the entries a game just added.
+const sinceText = at => { const d = Math.floor((Date.now() - at) / 86400000); return d < 1 ? 'today' : d === 1 ? 'yesterday' : d < 14 ? `${d} days ago` : d < 60 ? `${Math.round(d / 7)} weeks ago` : `${Math.round(d / 30)} months ago`; };
+function highList(top, fresh = [], max = 10) {
+  if (!top.length) return h('p', { class: 'muted small' }, 'No scores yet. Finish a 5-round game to be the first.');
+  return h('ol', { class: 'hiscores' }, top.slice(0, max).map((e, i) => {
+    const isNew = fresh.includes(e.name + '|' + e.at);
+    return h('li', { class: isNew ? 'new' : '' }, h('span', { class: 'rk' }, i === 0 ? '👑' : String(i + 1)),
+      h('span', { class: 'nm' }, h('b', null, e.name), isNew ? h('span', { class: 'pbadge' }, 'NEW') : null,
+        h('small', null, sinceText(e.at) + (e.with && e.with.length ? ' · with ' + e.with.join(', ') : ' · solo'))), h('span', { class: 'sc' }, String(e.score)));
+  }));
+}
+// The shared high scores for a game, opened from its rules.
+async function showHighScores(def) {
+  const body = h('div', { class: 'guide-body' }, h('p', { class: 'muted' }, 'Loading…'));
+  const bg = modal(h('div', { class: 'guide-head' }, h('div', null, h('h3', null, def.name + ' high scores'), h('small', { class: 'muted' }, 'Best 5-round games, from every room')),
+    h('button', { class: 'link guide-x', 'aria-label': 'Close', onclick: () => bg.remove() }, '✕')), body);
+  try {
+    const res = await fetch('/api/room?' + new URLSearchParams({ op: 'highscores', game: def.id })), out = await res.json();
+    body.innerHTML = '';
+    for (const b of out.boards) body.append(h('h4', null, b.label.includes('·') ? b.label.split(' · ')[1] : '5 rounds'), highList(b.top));
+    body.append(h('p', { class: 'muted small' }, 'A perfect round is worth 6, so the most you can score is 30.'));
+  } catch { body.innerHTML = ''; body.append(h('p', { class: 'err' }, 'Could not load the scores.')); }
+}
+const HIGH_SCORE_GAMES = ['flag-memory', 'pattern-memory'];
+
 const UI = {
   scoreboard(rows) { // rows: [{name, value, highlight, note}]
     return h('ul', { class: 'scores' }, rows.map(r => h('li', { class: r.highlight ? 'hl' : '' }, h('span', null, r.name, r.note ? h('small', { class: 'muted' }, ' ' + r.note) : null), h('b', null, r.value))));

@@ -211,9 +211,13 @@ Next, a grid of **30 flags** appears. Only **5** of the ten you saw are in it; t
 
 **Scoring:** one point for each correct flag, so up to 5 a round. Wrong taps cost nothing, but you only have 5 taps. Flags you picked but didn’t submit still count when time runs out.
 
+**Perfect round bonus:** find **all 5** and you earn **1 extra point**, so a perfect round is worth 6. A sparkling ring appears around you, and there’s confetti for everyone.
+
 After the last round, the highest total wins. The flags are the real ones (every country, not just the famous ones), so some of the look-alikes are cruel.
 
-**On your own?** You can play solo too: your goal is a high score out of 25 (5 rounds) or 15 (3 rounds), and the best one on your phone is kept.
+**On your own?** You can play solo too: your goal is a high score out of 30 (5 rounds) or 18 (3 rounds), and the best one on your phone is kept.
+
+**High scores:** every finished **5-round** game can get on the shared top-ten list (tap **High scores** in the rules, or look at the end of a game).
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/flag-memory-1.jpg" width="300" alt="Flag Memory: Ten flags flash by, one second each, then the same ten again."><br><sub>Ten flags flash by, one second each, then the same ten again.</sub></td><td width="320" valign="top"><img src="../public/guide/flag-memory-2.jpg" width="300" alt="Flag Memory: Tap the five that were in it, then Submit."><br><sub>Tap the five that were in it, then Submit.</sub></td><td width="320" valign="top"><img src="../public/guide/flag-memory-3.jpg" width="300" alt="Flag Memory: See what was in the grid, and what everyone picked."><br><sub>See what was in the grid, and what everyone picked.</sub></td></tr></table>
 
@@ -227,9 +231,13 @@ Next, a **5 × 5 grid** of 25 patterns appears. Only **5** of the ten you saw ar
 
 **Scoring** has two settings, chosen by the host:**Standard:** +1 for each correct pattern, up to 5 a round. Wrong taps cost nothing, but you only have 5 taps.**Hard:** +1 for each correct pattern and **−1** for each wrong one, so a round is worth anywhere from −5 to +5.Patterns you picked but didn’t submit still count when time runs out.
 
+**Perfect round bonus:** find **all 5** and you earn **1 extra point**, so a perfect round is worth 6 on either setting. A sparkling ring appears around you, and there’s confetti for everyone.
+
 After the last round, the highest total wins. Every pattern is made up on the spot, so you can’t have seen it before, and some of the wrong answers are near copies of ones you saw. Look at the shapes, not just the colours.
 
-**On your own?** You can play solo too: your goal is a high score out of 25 (5 rounds) or 15 (3 rounds), and the best one on your phone is kept. On Hard, every wrong pick loses a point.
+**On your own?** You can play solo too: your goal is a high score out of 30 (5 rounds) or 18 (3 rounds), and the best one on your phone is kept. On Hard, every wrong pick loses a point.
+
+**High scores:** every finished **5-round** game can get on the shared top-ten list (tap **High scores** in the rules, or look at the end of a game). Standard and Hard have their own lists.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/pattern-memory-1.jpg" width="300" alt="Pattern Memory: Ten patterns flash by, one second each, then the same ten again."><br><sub>Ten patterns flash by, one second each, then the same ten again.</sub></td><td width="320" valign="top"><img src="../public/guide/pattern-memory-2.jpg" width="300" alt="Pattern Memory: Tap the five that were in it, then Submit."><br><sub>Tap the five that were in it, then Submit.</sub></td><td width="320" valign="top"><img src="../public/guide/pattern-memory-3.jpg" width="300" alt="Pattern Memory: See what was in the grid, and what everyone picked."><br><sub>See what was in the grid, and what everyone picked.</sub></td></tr></table>
 

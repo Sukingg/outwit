@@ -79,14 +79,17 @@ module.exports = {
   rules: `<p>Each round, <b>10 country flags</b> flash by on everyone’s phone, <b>one second each</b>. Then it all happens <b>again</b> with the same ten in a different order.</p>
 <p>Next, a grid of <b>30 flags</b> appears. Only <b>5</b> of the ten you saw are in it; the other 25 are new. Tap the <b>5 you remember</b> and press Submit. You have 30 seconds, and everyone plays at once.</p>
 <p><b>Scoring:</b> one point for each correct flag, so up to 5 a round. Wrong taps cost nothing, but you only have 5 taps. Flags you picked but didn’t submit still count when time runs out.</p>
+<p><b>Perfect round bonus:</b> find <b>all 5</b> and you earn <b>1 extra point</b>, so a perfect round is worth 6. A sparkling ring appears around you, and there’s confetti for everyone.</p>
 <p>After the last round, the highest total wins. The flags are the real ones (every country, not just the famous ones), so some of the look-alikes are cruel.</p>
-<p><b>On your own?</b> You can play solo too: your goal is a high score out of 25 (5 rounds) or 15 (3 rounds), and the best one on your phone is kept.</p>`,
+<p><b>On your own?</b> You can play solo too: your goal is a high score out of 30 (5 rounds) or 18 (3 rounds), and the best one on your phone is kept.</p>
+<p><b>High scores:</b> every finished <b>5-round</b> game can get on the shared top-ten list (tap <b>High scores</b> in the rules, or look at the end of a game).</p>`,
   create(players, opts = {}) { return new FlagMemory(players, Number(opts.option) === 3 ? 3 : 5); },
   _data: { NAMES, SHOWN, KEPT, GRID, LEAD_MS, FLAG_MS, PICK_MS, REVEAL_MS }, _deal: deal,
 };
 
 class FlagMemory extends MemoryGame {
   get noun() { return 'flag'; }
+  get board() { return 'flag-memory:5'; }
   dealRound(used) { return deal(used); }
   revealExtra() { // names only come out with the answers
     const names = {}; for (const c of [...this.shown, ...this.grid]) names[c] = NAMES[c];
