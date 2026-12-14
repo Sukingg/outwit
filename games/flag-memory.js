@@ -70,7 +70,7 @@ function deal(used) {
 module.exports = {
   id: 'flag-memory', order: 8.5,
   name: 'Flag Memory',
-  minPlayers: 1, maxPlayers: 8,
+  minPlayers: 1, maxPlayers: 50,
   options: { label: 'Rounds', choices: [
     { id: '5', name: '5 rounds', note: 'About 7 minutes' },
     { id: '3', name: '3 rounds', note: 'About 4 minutes' },
