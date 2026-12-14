@@ -1106,9 +1106,6 @@ async function e2e() {
   await post({ op: 'visit', device: '<img src=x>' });
   const hosted = await post({ op: 'create', name: 'Vee', device: dev });
   await post({ op: 'join', code: hosted.joined.code, name: 'Vee', device: dev, playerId: hosted.joined.playerId }); // a refresh
-  // country: only from the host's header, never from what the client sends
-  await fetch(base + '/api/room', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-vercel-ip-country': 'SG' }, body: JSON.stringify({ op: 'visit', device: 'device-sg123456', country: 'US' }) });
-  await post({ op: 'visit', device: 'device-none1234', country: 'US' });
   delete process.env.ADMIN_KEY;
   assert.equal((await post({ op: 'admin', key: '' })).status, 404);
   process.env.ADMIN_KEY = 'test-password';
@@ -1116,8 +1113,6 @@ async function e2e() {
   const rep = await post({ op: 'admin', key: 'test-password' });
   const mine = rep.devices.find(d => d.id === dev);
   assert.deepEqual([mine.views, mine.hosted, mine.joined, mine.names], [2, 1, 0, ['Vee']]);
-  assert.equal(rep.devices.find(d => d.id === 'device-sg123456').country, 'SG');
-  assert.equal(rep.devices.find(d => d.id === 'device-none1234').country, undefined);
   assert.ok(rep.devices.every(d => /^[a-z0-9-]+$/i.test(d.id) && !JSON.stringify(d).includes('127.0.0.1')));
   for (let i = 0; i < 10; i++) await post({ op: 'admin', key: 'nope' });
   assert.equal((await post({ op: 'admin', key: 'nope' })).status, 429);

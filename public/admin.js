@@ -16,19 +16,14 @@ function face(name) {
   return f;
 }
 
-// Two-letter country code to flag and name (the browser knows the names).
-const flag = c => String.fromCodePoint(...[...c].map(ch => 127397 + ch.charCodeAt(0)));
-let regions; try { regions = new Intl.DisplayNames([], { type: 'region' }); } catch { regions = null; }
-const countryName = c => { try { return (regions && regions.of(c)) || c; } catch { return c; } };
-
 // One entry per name, whatever device it was used on. Visitors who never gave a name are left out.
 function logins(devices) {
   const byName = new Map();
   for (const d of devices) { // newest first, so the first spelling and time seen are the latest
     if (!d.names.length) continue;
     const key = d.names[0].toLowerCase();
-    const p = byName.get(key) || { name: d.names[0], countries: new Set(), types: new Set(), devices: 0, first: d.first, last: d.last, here: false };
-    p.devices++; p.types.add(d.type); if (d.country) p.countries.add(d.country); p.first = Math.min(p.first, d.first); p.last = Math.max(p.last, d.last);
+    const p = byName.get(key) || { name: d.names[0], types: new Set(), devices: 0, first: d.first, last: d.last, here: false };
+    p.devices++; p.types.add(d.type); p.first = Math.min(p.first, d.first); p.last = Math.max(p.last, d.last);
     p.here = p.here || d.id === store.get('device');
     byName.set(key, p);
   }
@@ -157,17 +152,6 @@ function detailed(p, st, allGames, row) {
   return wrap;
 }
 
-function countryPanel(devices) {
-  const n = {};
-  for (const d of devices) if (d.country) n[d.country] = (n[d.country] || 0) + 1;
-  const rows = Object.entries(n).sort((a, b) => b[1] - a[1]);
-  const most = rows.length ? rows[0][1] : 1, unknown = devices.filter(d => !d.country).length;
-  return panel('Where players are from', ...(rows.length ? rows.map(([c, k]) => {
-    const fill = el('i'); fill.style.width = `${Math.round(100 * k / most)}%`;
-    return box('div', 'game', box('div', null, el('b', `${flag(c)} ${countryName(c)}`), el('span', `${k} ${k === 1 ? 'device' : 'devices'}`, 'muted')), box('div', 'bar', fill));
-  }) : [note('No countries yet.')]), note(`Counted per device, from the country of the connection (VPNs can change it). No addresses are kept.${unknown ? ` ${unknown} ${unknown === 1 ? 'device has' : 'devices have'} not visited since this was added.` : ''}`));
-}
-
 function show(data) {
   const out = $('out'); out.innerHTML = '';
   const people = logins(data.devices), stats = data.playerStats || {};
@@ -181,7 +165,6 @@ function show(data) {
         panel('Players over time', data.activity && data.activity.length ? box('div', 'legend', el('span', 'Games started', 'k a'), el('span', 'Different players', 'k b')) : null,
           ...(data.activity && data.activity.length ? [timeChart(data.activity)] : [note('No games yet.')]), note('The last 30 days, in your time. Tap a day for its numbers.')),
         leaderboard(stats, people),
-        countryPanel(data.devices),
         panel('Game suggestions', ...(data.suggestions.length ? [...data.suggestions.map(s => {
             const del = el('button', 'Delete', 'del'); del.onclick = () => { if (confirm('Delete this suggestion?')) load(store.get('adminKey'), undefined, { deleteSuggestion: { at: s.at, text: s.text } }); };
             return box('div', 'item', face(s.name || '?'), box('div', 'grow', el('div', s.text), el('div', `${s.name || 'anonymous'} · ${when(s.at)}`, 'muted')), del);
@@ -191,7 +174,7 @@ function show(data) {
         panel('Unique logins', ...(people.length ? people.map(p => detailed(p, stats[p.name.toLowerCase()], data.games.map(g => g.name), box('div', 'item', face(p.name),
           box('div', 'grow', box('div', null, el('b', p.name), p.here ? el('span', 'you', 'tag') : null),
             (stats[p.name.toLowerCase()] ? el('div', `${stats[p.name.toLowerCase()].games} ${stats[p.name.toLowerCase()].games === 1 ? 'game' : 'games'} started`, 'games-line') : el('div', 'No games started yet', 'muted')),
-            el('div', (p.devices > 1 ? `${p.devices} devices: ` : '') + [...p.types].join(', ') + (p.countries.size ? ' · ' + [...p.countries].map(c => `${flag(c)} ${countryName(c)}`).join(', ') : ''), 'muted'),
+            el('div', (p.devices > 1 ? `${p.devices} devices: ` : '') + [...p.types].join(', '), 'muted'),
             el('div', `Last seen ${when(p.last)} · first ${when(p.first)}`, 'muted'))))) : [note('Nobody has played yet.')]),
           note('Each name is listed once. Two people using the same name show as one. Game counts are games started since the player map was added, up to the latest 3,000.')))));
   out.hidden = false; $('actions').hidden = false; $('login').hidden = true;
