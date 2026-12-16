@@ -219,8 +219,8 @@ test('Equation Traffic Light: validation, feedback, win', () => {
   assert.throws(() => h.action('a', { type: 'guess', eq: '123' }), /exactly 8/);
   h.action('a', { type: 'guess', eq: '++==1234' }); h.action('b', { type: 'guess', eq: '12+35=48' });
   assert.equal(h.round, 2); assert.equal(h.guesses.a[0].eq, '++==1234');
-  // Hard: guesses have to make sense too, and a refused guess changes nothing
-  const hard = E.create(players(2), { option: 'hard' });
+  // Easy: guesses have to make sense too, and a refused guess changes nothing
+  const hard = E.create(players(2), { option: 'easy' });
   hard.action('a', { type: 'secret', eq: '12+35=47' }); hard.action('b', { type: 'secret', eq: '2^0+9=10' });
   assert.equal(hard.view('a').hard, true); assert.equal(E.create(players(2), fakeApi).view('a').hard, false);
   assert.throws(() => hard.action('a', { type: 'guess', eq: '++==1234' }), /exactly one =|left side/);
@@ -228,6 +228,15 @@ test('Equation Traffic Light: validation, feedback, win', () => {
   assert.equal(hard.pending.a, undefined);
   hard.action('a', { type: 'guess', eq: '3*4+5=17' }); hard.action('b', { type: 'guess', eq: '12+35=47' });
   assert.deepEqual(hard.result.winners, ['b']);
+  // Hard: 9 characters, true equations only
+  const h9 = E.create(players(2), { option: 'hard' });
+  assert.equal(h9.view('a').len, 9);
+  assert.throws(() => h9.action('a', { type: 'secret', eq: '12+35=47' }), /exactly 9/);
+  h9.action('a', { type: 'secret', eq: '1+345=346' }); h9.action('b', { type: 'secret', eq: '2^0+98=99' });
+  assert.throws(() => h9.action('a', { type: 'guess', eq: '12+35=47' }), /exactly 9/);
+  assert.throws(() => h9.action('a', { type: 'guess', eq: '1+345=347' }), /add up/);
+  h9.action('a', { type: 'guess', eq: '2^0+98=99' }); h9.action('b', { type: 'guess', eq: '1+345=346' });
+  assert.equal(h9.guesses.a[0].fb, 'ggggggggg'); assert.equal(h9.phase, 'over');
 });
 
 test('Color Link: path checking and challenge flow', () => {

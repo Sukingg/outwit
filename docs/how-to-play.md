@@ -139,7 +139,7 @@ Each player writes a secret **8-character equation**, like `12+35=47` or `2^0+9=
 - Digits and **+ − × ÷ ^** on the left, exactly one **=**, and a single whole number on the right.
 - Normal math order: ^ first, then × ÷, then + −. No leading zeros.
 
-Then both players guess the other's equation **at the same time** each round. On **Simple** a guess can be any 8 characters and doesn't have to add up; on **Hard** (the host chooses before starting) every guess must be a true equation too. Each character lights up:
+Then both players guess the other's equation **at the same time** each round. On **Simple** a guess can be any 8 characters and doesn't have to add up; on **Easy** every guess must be a true equation too; on **Hard** it's true equations of **9 characters** instead of 8. The host chooses before starting. Each character lights up:
 
 🟩 **green**: right character, right spot · 🟨 **yellow**: in the equation, wrong spot · 🟥 **red**: not in the equation (or no more copies of it).
 

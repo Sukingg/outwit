@@ -54,8 +54,8 @@ const GUIDES = {
   ],
   'equation-light': [
     ['The goal', '<p>Crack your opponent’s secret equation before they crack yours. 2 players.</p>'],
-    ['Write your secret', '<p>Exactly <b>8 characters</b> that add up, like <b>12+35=47</b>. Use digits, + − × ÷ ^, one =, and a single number after it.</p><p>^ is worked out first, then × ÷, then + −. No leading zeros.</p>', 1],
-    ['Guess together', '<p>Each round you both guess at the same time, then tap <b>Enter</b>. On <b>Simple</b> a guess can be any 8 characters; it doesn’t have to add up. On <b>Hard</b> (the host picks before starting) it must be a true equation.</p>'],
+    ['Write your secret', '<p>Exactly <b>8 characters</b> (9 on Hard) that add up, like <b>12+35=47</b>. Use digits, + − × ÷ ^, one =, and a single number after it.</p><p>^ is worked out first, then × ÷, then + −. No leading zeros.</p>', 1],
+    ['Guess together', '<p>Each round you both guess at the same time, then tap <b>Enter</b>. On <b>Simple</b> a guess can be any 8 characters; it doesn’t have to add up. On <b>Easy</b> it must be a true equation. On <b>Hard</b> it must be a true equation too, and equations are <b>9 characters</b> instead of 8. The host picks before starting.</p>'],
     ['Read the lights', '<p>🟩 right character, right spot<br>🟨 in the equation, wrong spot<br>🟥 not in it, or no more copies of it</p><p>The keypad remembers what you’ve learned.</p>', 2],
     ['Winning', '<p>First to crack it wins. Both in the same round, or nobody after 12 rounds, is a draw.</p><p class="tip"><b>Tip:</b> early on, guess eight different characters to learn as much as possible.</p>'],
   ],

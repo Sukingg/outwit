@@ -801,3 +801,4 @@ button.sp-deck small, .sp-card.back small { position: relative; display: block; 
 .pick.fit .players-n { color: light-dark(#0e7a49, #8cf0bd); font-weight: 700; }
 .pick.fit { box-shadow: inset 3px 0 0 rgb(31 191 117 / .7); }
 .pick.fit.on { box-shadow: inset 4px 0 0 var(--gold); }
+.eq-cell.n9, .eq-row.n9 .eq-cell { width: 34px; height: 42px; font-size: 17px; }

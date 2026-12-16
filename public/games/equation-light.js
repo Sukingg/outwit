@@ -3,7 +3,7 @@ GameUI['equation-light'] = (v, ctx) => {
   const root = h('div', { class: 'eq' });
   const KEYS = '0123456789+-*/^='.split('');
   const show = ch => ch === '*' ? '×' : ch === '/' ? '÷' : ch;
-  const row = (eq, fb) => h('div', { class: 'eq-row' }, Array.from({ length: v.len }, (_, i) => h('div', { class: 'eq-cell ' + (fb ? fb[i] : '') }, eq && eq[i] ? show(eq[i]) : '')));
+  const row = (eq, fb) => h('div', { class: 'eq-row' + (v.len > 8 ? ' n9' : '') }, Array.from({ length: v.len }, (_, i) => h('div', { class: 'eq-cell ' + (fb ? fb[i] : '') }, eq && eq[i] ? show(eq[i]) : '')));
 
   if (L.phaseKey !== v.phase + v.round) { L.buf = ''; L.phaseKey = v.phase + v.round; }
   const canType = (v.phase === 'setup' && !v.mySecret) || (v.phase === 'guess' && !v.myPending);
@@ -41,14 +41,14 @@ GameUI['equation-light'] = (v, ctx) => {
     if (v.mySecret) {
       root.append(h('p', null, 'Your secret:'), row(v.mySecret), h('p', { class: 'muted' }, v.oppReady ? 'Starting…' : `Waiting for ${ctx.nameOf(v.opp)} to write theirs…`));
     } else {
-      root.append(h('p', { class: 'muted' }, `Exactly ${v.len} characters, e.g. 12+35=47 or 2^0+9=10. Type or tap the keys.`), row(L.buf), keypad);
+      root.append(h('p', { class: 'muted' }, `Exactly ${v.len} characters, e.g. ${v.len === 9 ? '1+345=346 or 2^0+98=99' : '12+35=47 or 2^0+9=10'}. Type or tap the keys.`), row(L.buf), keypad);
     }
     return root;
   }
 
   const mine = h('div', null, h('h3', null, `Your guesses at ${ctx.nameOf(v.opp)}'s equation`),
     v.myGuesses.map(g => row(g.eq, g.fb)),
-    v.phase === 'guess' && v.hard && !v.myPending ? h('p', { class: 'muted small' }, 'Hard: your guess must be a true equation, like 12+35=47.') : null,
+    v.phase === 'guess' && v.hard && !v.myPending ? h('p', { class: 'muted small' }, 'Your guess must be a true equation, like 12+35=47.') : null,
     v.phase === 'guess' ? (v.myPending ? h('div', null, row(v.myPending), h('p', { class: 'muted' }, `Locked in. Waiting for ${ctx.nameOf(v.opp)}…`)) : h('div', null, row(L.buf), keypad)) : null,
     v.oppSecret ? h('div', null, h('p', null, 'Their equation was:'), row(v.oppSecret, 'g'.repeat(v.len))) : null);
 
