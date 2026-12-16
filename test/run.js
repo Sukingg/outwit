@@ -239,6 +239,17 @@ test('Equation Traffic Light: validation, feedback, win', () => {
   assert.equal(h9.guesses.a[0].fb, 'ggggggggg'); assert.equal(h9.phase, 'over');
 });
 
+test('High scores: Pattern Memory\'s old Hard list becomes its only list, once', async () => {
+  const hsm = require('../lib/highscores'); let saved = JSON.stringify({ 'pattern-memory:5:hard': [{ name: 'A', dev: 'd1', score: 20, at: 1 }], 'pattern-memory:5:standard': [{ name: 'B', dev: 'd2', score: 25, at: 2 }], bests: { 'pattern-memory:5:hard': { d1: 20 }, 'pattern-memory:5:standard': { d2: 25 } } });
+  const store = { highScores: async () => saved, saveHighScores: async j => { saved = j; }, lock: async (k, fn) => fn() };
+  let b = await hsm.boards(store, 'pattern-memory', 'd1');
+  assert.deepEqual(b.map(x => [x.key, x.top.map(e => e.score), x.best]), [['pattern-memory:5', [20], 20]]);
+  await hsm.record(store, 'pattern-memory:5', [{ name: 'C', dev: 'd3', score: 9 }], 5);
+  b = await hsm.boards(store, 'pattern-memory', 'd1');
+  assert.deepEqual(b.map(x => x.top.map(e => e.score)), [[20, 9]], 'migrating twice must not touch the new scores');
+  assert.ok(!JSON.parse(saved)['pattern-memory:5:hard'] && !JSON.parse(saved)['pattern-memory:5:standard']);
+});
+
 test('Color Link: path checking and challenge flow', () => {
   const CL = G('color-link');
   for (const [name, shape] of Object.entries(CL._boards)) {
@@ -666,15 +677,16 @@ test('Pattern Memory: dealing, distinct patterns, secrecy, scoring and rounds', 
   g.action('a', { type: 'picks', flags: [kept[0], decoys[0]] }); assert.deepEqual(g.view('b').picks, [], 'picks are private');
   assert.throws(() => g.action('a', { type: 'submit' }), /Pick 5 patterns first/);
   g.action('b', { type: 'submit', flags: kept }); g.tick(Date.now() + 1e8); assert.equal(g.phase, 'reveal');
-  assert.deepEqual(g.got, { a: 1, b: 6, c: 0 }, 'standard: wrong picks cost nothing, and all five right earns a bonus point'); assert.deepEqual(g.perfect, { a: false, b: true, c: false }); assert.deepEqual(g.view('a').perfect, g.perfect); assert.deepEqual(g.right, { a: 1, b: 5, c: 0 }); v = g.view('c'); assert.equal(v.penalty, false);
+  assert.deepEqual(g.got, { a: 0, b: 6, c: 0 }, 'standard: wrong picks cost a point, and all five right earns a bonus point'); assert.deepEqual(g.perfect, { a: false, b: true, c: false }); assert.deepEqual(g.view('a').perfect, g.perfect); assert.deepEqual(g.right, { a: 1, b: 5, c: 0 }); v = g.view('c'); assert.equal(v.penalty, true);
   assert.deepEqual([...v.kept].sort(), kept.slice().sort()); assert.deepEqual(v.shown.slice().sort(), wasShown.slice().sort()); assert.ok(!v.names, 'patterns have no names');
-  // on Hard, wrong picks cost a point each, so a round can go negative; the total follows; Flag Memory is unchanged
-  const neg = PM.create(players(2), { option: '3', option2: 'hard' }); neg.tick(neg.deadline + 1);
+  // wrong picks cost a point each, so a round can go negative; the total follows; Flag Memory is unchanged
+  const neg = PM.create(players(2), { option: '3' }); neg.tick(neg.deadline + 1);
   neg.action('a', { type: 'submit', flags: neg.grid.filter(c => !neg.kept.includes(c)).slice(0, 5) }); neg.action('b', { type: 'submit', flags: [...neg.kept.slice(0, 3), ...neg.grid.filter(c => !neg.kept.includes(c)).slice(0, 2)] });
   assert.deepEqual(neg.got, { a: -5, b: 1 }); assert.deepEqual(neg.score, { a: -5, b: 1 });
   const fm = G('flag-memory').create(players(2), { option: '3' }); fm.tick(fm.deadline + 1); fm.action('a', { type: 'submit', flags: fm.grid.filter(c => !fm.kept.includes(c)).slice(0, 5) }); fm.action('b', { type: 'submit', flags: fm.kept });
   assert.deepEqual(fm.got, { a: 0, b: 6 }, 'flags: wrong picks still cost nothing, and a perfect round is worth 6');
   const hp = PM.create(players(1), { option: '3', option2: 'hard' }); hp.tick(hp.deadline + 1); hp.action('a', { type: 'submit', flags: hp.kept }); assert.deepEqual(hp.got, { a: 6 }, 'hard: a perfect round also gets the bonus');
+  assert.equal(PM.tag.text, 'Hard'); assert.equal(G('flag-memory').tag.text, 'Easy');
   // rounds option, ties, and surviving a save and load between requests
   assert.equal(PM.create(players(2), { option: '3' }).rounds, 3); assert.equal(PM.create(players(2), {}).rounds, 5);
   const t = PM.create(players(3), { option: '3' });
@@ -942,7 +954,7 @@ async function e2e() {
   const sc = await post({ op: 'create', name: 'Scorer' }); const sh = sc.joined.playerId, scc = sc.joined.code;
   await post({ op: 'select', code: scc, playerId: sh, gameId: 'pattern-memory' });
   assert.equal((await post({ op: 'option', code: scc, playerId: sh, second: true, choice: 'nope' })).status, 400);
-  assert.equal((await post({ op: 'option', code: scc, playerId: sh, second: true, choice: 'hard' })).room.options['pattern-memory:2'], 'hard');
+  assert.equal((await post({ op: 'option', code: scc, playerId: sh, second: true, choice: 'hard' })).status, 400, 'Pattern Memory has one way to score');
   const hardGame = await post({ op: 'start', code: scc, playerId: sh }); assert.ok(hardGame.game, 'solo Pattern Memory starts');
   await post({ op: 'leave', code: scc, playerId: sh });
   // the last person to leave closes the room
@@ -1173,8 +1185,8 @@ async function e2e() {
     assert.deepEqual(by, { Ro: [1, 2], Sy: [1, 2] });
     // high scores: shared across rooms, 5-round games only, with a NEW marker for the game that just ended
     const hs = await get({ op: 'highscores', game: 'pattern-memory' });
-    assert.deepEqual(hs.boards.map(b => b.key), ['pattern-memory:5:standard', 'pattern-memory:5:hard']);
-    assert.deepEqual(hs.boards[0].top.map(e => e.score), [25, 21, 12, 9]); assert.deepEqual(hs.boards[1].top, []);
+    assert.deepEqual(hs.boards.map(b => b.key), ['pattern-memory:5']);
+    assert.deepEqual(hs.boards[0].top.map(e => e.score), [25, 21, 12, 9]);
     assert.ok(hs.boards[0].top.every(e => !('name' in e) && !('with' in e) && !('dev' in e) && e.mine === false), 'no names or devices go out');
     const own = await get({ op: 'highscores', game: 'pattern-memory', device: 'device-ro123456' }); // the device Ro played from
     assert.deepEqual(own.boards[0].top.map(e => e.mine), [true, false, true, false]); assert.equal(own.boards[0].best, 25);
@@ -1185,7 +1197,7 @@ async function e2e() {
     process.env.ADMIN_KEY = 'test-password';
     const adm = await post({ op: 'admin', key: 'test-password' }); delete process.env.ADMIN_KEY;
     const ro = adm.playerStats.ro; assert.deepEqual(ro.history.map(h => [h.score, h.rec]).sort(), [[12, false], [25, true]]);
-    assert.deepEqual(ro.bests, [{ label: 'Pattern Memory · Standard', score: 25 }]);
+    assert.deepEqual(ro.bests, [{ label: 'Pattern Memory', score: 25 }]);
   }
   server.close();
 }

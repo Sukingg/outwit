@@ -802,3 +802,5 @@ button.sp-deck small, .sp-card.back small { position: relative; display: block; 
 .pick.fit { box-shadow: inset 3px 0 0 rgb(31 191 117 / .7); }
 .pick.fit.on { box-shadow: inset 4px 0 0 var(--gold); }
 .eq-cell.n9, .eq-row.n9 .eq-cell { width: 34px; height: 42px; font-size: 17px; }
+.lvl { display: inline-block; margin-left: 7px; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .02em; vertical-align: middle; }
+.lvl.easy { background: #7fe0a8; color: #10381f; } .lvl.hard { background: #ff5c7a; color: #fff; }

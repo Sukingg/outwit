@@ -426,6 +426,8 @@ function suggestGame() {
     h('div', { class: 'fb' }, text, name), h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => bg.remove() }, 'Cancel'), send));
   text.focus();
 }
+// A small "Easy" or "Hard" tag by a game's name, when the game has one.
+const levelTag = g => (g.tag ? h('span', { class: 'lvl ' + g.tag.kind }, g.tag.text) : null);
 const suggestButton = () => h('div', { class: 'suggest' }, h('button', { class: 'secondary', onclick: suggestGame }, '💡 Suggest a game to add'));
 
 function homeView() {
@@ -452,7 +454,7 @@ function homeView() {
     h('section', null, h('p', { class: 'section-title' }, 'The games'),
       shelves().map(([title, games]) => [h('h3', { class: 'shelf-title' }, title),
         h('div', { class: 'catalog' }, games.map(g => h('div', { class: 'game-tile', role: 'button', tabindex: 0, onclick: () => showRules(g), onkeydown: e => { if (e.key === 'Enter') showRules(g); } },
-          h('div', { class: 'tile-art art-' + g.id }), h('h3', null, g.name), h('p', null, g.blurb), h('small', null, players(g), ' · How to play'))))]),
+          h('div', { class: 'tile-art art-' + g.id }), h('h3', null, g.name, levelTag(g)), h('p', null, g.blurb), h('small', null, players(g), ' · How to play'))))]),
       suggestButton()));
 }
 
@@ -498,7 +500,7 @@ function roomView(st, isHost) {
       playableShelves(fits, online).map(([title, games]) => [h('h3', { class: 'shelf-title' }, title), h('div', { class: 'picker' }, games.map(g => h('button', {
         class: 'pick' + (g.id === r.selected ? ' on' : '') + (g.id === r.selected && S.wiggled !== g.id ? ' wiggle' : '') + (fits(g) ? ' fit' : ' unfit'), 'aria-pressed': g.id === r.selected,
         onclick: () => (isHost ? sendRaw({ type: 'select', gameId: g.id }) : showRules(g)) },
-        h('span', { class: 'tile-art art-' + g.id }), h('span', null, h('b', null, g.name), h('small', null, g.blurb)), h('span', { class: 'players-n' }, players(g)))))]),
+        h('span', { class: 'tile-art art-' + g.id }), h('span', null, h('b', null, g.name, levelTag(g)), h('small', null, g.blurb)), h('span', { class: 'players-n' }, players(g)))))]),
       sel ? h('div', { class: 'start-bar' },
         optionPicker(sel, r, isHost),
         h('div', null, h('b', null, sel.name), h('div', { class: 'muted small' }, need), h('button', { class: 'link start-how', onclick: () => showRules(sel) }, 'How to play')),

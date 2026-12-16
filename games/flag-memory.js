@@ -75,6 +75,7 @@ module.exports = {
     { id: '5', name: '5 rounds', note: 'About 7 minutes' },
     { id: '3', name: '3 rounds', note: 'About 4 minutes' },
   ] },
+  tag: { text: 'Easy', kind: 'easy' },
   blurb: 'Ten flags flash by, twice. Then spot the five that were among them in a grid of thirty.',
   rules: `<p>Each round, <b>10 country flags</b> flash by on everyone’s phone, <b>one second each</b>. Then it all happens <b>again</b> with the same ten in a different order.</p>
 <p>Next, a grid of <b>30 flags</b> appears. Only <b>5</b> of the ten you saw are in it; the other 25 are new. Tap the <b>5 you remember</b> and press Submit. You have 30 seconds, and everyone plays at once.</p>

@@ -66,26 +66,23 @@ module.exports = {
     { id: '5', name: '5 rounds', note: 'About 7 minutes' },
     { id: '3', name: '3 rounds', note: 'About 4 minutes' },
   ] },
-  options2: { label: 'Scoring', choices: [
-    { id: 'standard', name: 'Standard', note: '+1 for each correct pick, wrong picks cost nothing' },
-    { id: 'hard', name: 'Hard', note: '+1 for each correct pick, −1 for each wrong pick' },
-  ] },
+  tag: { text: 'Hard', kind: 'hard' },
   blurb: 'Ten patterns flash by, twice. Then spot the five that were among them in a grid of 25.',
   rules: `<p>Each round, <b>10 patterns</b> flash by on everyone’s phone, <b>one second each</b>. Then it all happens <b>again</b> with the same ten in a different order.</p>
 <p>Next, a <b>5 × 5 grid</b> of 25 patterns appears. Only <b>5</b> of the ten you saw are in it; the other 20 are new. Tap the <b>5 you remember</b> and press Submit. You have 30 seconds, and everyone plays at once.</p>
-<p><b>Scoring</b> has two settings, chosen by the host:<br><b>Standard:</b> +1 for each correct pattern, up to 5 a round. Wrong taps cost nothing, but you only have 5 taps.<br><b>Hard:</b> +1 for each correct pattern and <b>−1</b> for each wrong one, so a round is worth anywhere from −5 to +5.<br>Patterns you picked but didn’t submit still count when time runs out.</p>
-<p><b>Perfect round bonus:</b> find <b>all 5</b> and you earn <b>1 extra point</b>, so a perfect round is worth 6 on either setting. A sparkling ring appears around you, and there’s confetti for everyone.</p>
+<p><b>Scoring:</b> +1 for each correct pattern and <b>−1</b> for each wrong one, so a round is worth anywhere from −5 to +5. Patterns you picked but didn’t submit still count when time runs out.</p>
+<p><b>Perfect round bonus:</b> find <b>all 5</b> and you earn <b>1 extra point</b>, so a perfect round is worth 6. A sparkling ring appears around you, and there’s confetti for everyone.</p>
 <p>After the last round, the highest total wins. Every pattern is made up on the spot, so you can’t have seen it before, and some of the wrong answers are near copies of ones you saw. Look at the shapes, not just the colours.</p>
-<p><b>On your own?</b> You can play solo too: your goal is a high score out of 30 (5 rounds) or 18 (3 rounds), and the best one on your phone is kept. On Hard, every wrong pick loses a point.</p>
-<p><b>High scores:</b> every finished <b>5-round</b> game can get on the shared top-ten list (tap <b>High scores</b> in the rules, or look at the end of a game). Only scores are shown, never names; your own entries say “You”. Standard and Hard have their own lists.</p>`,
-  create(players, opts = {}) { const g = new PatternMemory(players, Number(opts.option) === 3 ? 3 : 5); g.hard = opts.option2 === 'hard'; return g; },
+<p><b>On your own?</b> You can play solo too: your goal is a high score out of 30 (5 rounds) or 18 (3 rounds), and the best one on your phone is kept. Every wrong pick loses a point.</p>
+<p><b>High scores:</b> every finished <b>5-round</b> game can get on the shared top-ten list (tap <b>High scores</b> in the rules, or look at the end of a game). Only scores are shown, never names; your own entries say “You”.</p>`,
+  create(players, opts = {}) { return new PatternMemory(players, Number(opts.option) === 3 ? 3 : 5); },
   _data: { SHOWN, KEPT, GRID, LEAD_MS, FLAG_MS, PICK_MS, REVEAL_MS, CELLS, TILES, PALETTES, SHOWN_APART, OTHERS_APART }, _deal: deal, _parse: parse, _diff: diff,
 };
 
 class PatternMemory extends MemoryGame {
   get noun() { return 'pattern'; }
-  get board() { return 'pattern-memory:5:' + (this.hard ? 'hard' : 'standard'); }
-  get penalty() { return !!this.hard; } // only on Hard
+  get board() { return 'pattern-memory:5'; }
+  get penalty() { return true; } // a wrong pick costs a point
   dealRound(used) { return deal(used); }
 }
 
