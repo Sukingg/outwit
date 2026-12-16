@@ -1,12 +1,14 @@
 // A temporary year-end touch: soft snow, a hat on the logo, a string of lights and a short greeting.
-// It switches itself on from 15 to 31 December, with a New Year's Eve greeting and a burst of confetti on the 31st
-// (add ?festive=1 to the address to preview it, ?festive=nye to preview New Year's Eve, ?festive=0 to hide it),
+// It switches itself on from 15 December to 3 January, with a New Year's Eve greeting on the 31st and a New Year greeting from
+// 1 to 3 January, each with a burst of confetti on the first visit (add ?festive=1 to the address to preview it, ?festive=nye or
+// ?festive=ny for the two greetings, ?festive=0 to hide it),
 // and anyone can turn it off with the snowflake button; that choice is remembered on their phone. To remove it for good,
 // delete this file, festive.css and the two lines in index.html.
 (() => {
   const q = new URLSearchParams(location.search).get('festive');
   const now = new Date(), m = now.getMonth(), d = now.getDate();
-  const season = m === 11 && d >= 15, nye = (m === 11 && d === 31) || q === 'nye';
+  const season = (m === 11 && d >= 15) || (m === 0 && d <= 3), nye = (m === 11 && d === 31) || q === 'nye', ny = (m === 0 && d <= 3) || q === 'ny';
+  const year = m === 0 ? now.getFullYear() : now.getFullYear() + 1;
   let off = false; try { off = localStorage.getItem('festive') === 'off'; } catch {}
   if (q === '0' || (!season && q !== '1')) return;
   if (off && q !== '1') { addButton(true); return; }
@@ -40,12 +42,12 @@
     document.documentElement.classList.add('festive');
     addButton(false);
     const bar = document.createElement('div'); bar.className = 'festive-greet';
-    bar.innerHTML = nye ? '🎆 Happy New Year’s Eve! One last game night of the year, then cheers to a great new one.' : '🎄 Happy holidays! Gather the family and friends for a game night.';
-    if (nye) bar.classList.add('nye');
+    bar.innerHTML = ny ? `🎉 Happy New Year ${year}! Here’s to a year of great game nights.` : nye ? '🎆 Happy New Year’s Eve! One last game night of the year, then cheers to a great new one.' : '🎄 Happy holidays! Gather the family and friends for a game night.';
+    if (nye || ny) bar.classList.add('nye');
     const x = document.createElement('button'); x.className = 'link'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close'); x.onclick = () => bar.remove();
     bar.append(x);
     document.body.insertBefore(bar, document.getElementById('app'));
-    if (nye && !sessionStorage.getItem('nye-fx')) { try { sessionStorage.setItem('nye-fx', '1'); } catch {} if (!matchMedia('(prefers-reduced-motion: reduce)').matches) burst(); }
+    if ((nye || ny) && !sessionStorage.getItem('nye-fx')) { try { sessionStorage.setItem('nye-fx', '1'); } catch {} if (!matchMedia('(prefers-reduced-motion: reduce)').matches) burst(); }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // no falling snow for those who ask for less motion
     const c = document.createElement('canvas'); c.className = 'festive-snow'; c.setAttribute('aria-hidden', 'true'); document.body.append(c);
     const g = c.getContext('2d'); let w = 0, h = 0, flakes = [], last = 0, ink = '#fff', checked = -9999;
