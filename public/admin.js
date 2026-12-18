@@ -169,7 +169,7 @@ function show(data) {
             return box('div', 'item', face(s.name || '?'), box('div', 'grow', el('div', s.text), el('div', `${s.name || 'anonymous'} · ${when(s.at)}`, 'muted')), del);
           }), (() => { const b = el('button', `Clear all ${data.suggestions.length}`, 'del'); b.onclick = () => { if (confirm(`Delete all ${data.suggestions.length} suggestions? This can’t be undone.`)) load(store.get('adminKey'), undefined, { clearSuggestions: true }); }; return box('div', 'clear-row', b); })()] : [note('None yet.')]))),
       box('div', 'col',
-        data.daily ? panel('Daily equation', ...data.daily.map(d => box('div', 'item', box('div', 'grow', el('div', d.label + ' · ' + d.day, 'muted'), el('b', d.answer.replace(/\*/g, '×').replace(/\//g, '÷')))) ), note('Admin only. Players see the puzzle for their own date, so near midnight two of these can be live at once.')) : null,
+        data.daily ? dailyPanel(data.daily) : null,
         panel('Games played', ...gameRows(data.games), note('One game counts once, however many hands or rounds it has. “Started” includes games ended early or still going.')),
         panel('Unique logins', ...(people.length ? people.map(p => detailed(p, stats[p.name.toLowerCase()], data.games.map(g => g.name), box('div', 'item', face(p.name),
           box('div', 'grow', box('div', null, el('b', p.name), p.here ? el('span', 'you', 'tag') : null),
@@ -178,6 +178,25 @@ function show(data) {
             el('div', `Last seen ${when(p.last)} · first ${when(p.first)}`, 'muted'))))) : [note('Nobody has played yet.')]),
           note('Each name is listed once. Two people using the same name show as one. Game counts are games started since the player map was added, up to the latest 3,000.')))));
   out.hidden = false; $('actions').hidden = false; $('login').hidden = true;
+}
+
+// The daily equation: today's answer and the next few days, each of which can be changed by hand.
+async function setDaily(day, equation) {
+  try {
+    const res = await fetch('/api/room', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'admin', key: store.get('adminKey'), setDaily: { day, equation }, tz: new Date().getTimezoneOffset() }) });
+    const data = await res.json();
+    if (!res.ok) return alert(data.error); // a wrong equation stays on the page, with the reason
+    load(store.get('adminKey'));
+  } catch { alert('Could not save that. Check your connection.'); }
+}
+function dailyPanel(days) {
+  const pretty = a => a.replace(/\*/g, '×').replace(/\//g, '÷');
+  return panel('Daily equation', ...days.map(d => {
+    const input = el('input'); input.placeholder = 'Type your own, like 12+35=47'; input.maxLength = 8; input.setAttribute('aria-label', 'Equation for ' + d.day); input.style.cssText = 'min-height:36px;width:190px;text-align:left;padding:4px 14px';
+    const set = el('button', 'Set', 'del'); set.onclick = () => input.value.trim() ? setDaily(d.day, input.value.trim()) : alert('Type an 8-character equation first');
+    const reset = d.custom ? Object.assign(el('button', 'Reset', 'del'), { onclick: () => setDaily(d.day, '') }) : null;
+    return box('div', 'item', box('div', 'grow', el('div', d.label + ' · ' + d.day + (d.custom ? ' · chosen by you' : ''), 'muted'), el('b', pretty(d.answer))), input, set, reset);
+  }), note('Admin only. An equation has to be true and exactly 8 characters, with × as * and ÷ as /. Players see the puzzle for their own date, so near midnight two of these can be live at once. If you change today’s, people midway through get the new answer on their next guess.'));
 }
 
 async function load(key, remove, extra) {

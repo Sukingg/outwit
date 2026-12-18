@@ -5,8 +5,11 @@ const G = n => require(path.join(__dirname, '..', 'games', n));
 const fakeApi = { timer: () => 0, clear() {}, changed() {}, dispose() {} };
 const pickR = a => a[Math.floor(Math.random() * a.length)];
 const players = n => ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].slice(0, n).map(id => ({ id, name: id }));
-let passed = 0;
-function test(name, fn) { try { fn(); passed++; console.log('✓', name); } catch (e) { console.error('✗', name, '\n ', e.stack); process.exitCode = 1; } }
+let passed = 0; const later = []; // tests that wait for something are collected and finished before the summary
+function test(name, fn) {
+  const ok = () => { passed++; console.log('✓', name); }, bad = e => { console.error('✗', name, '\n ', e.stack); process.exitCode = 1; };
+  try { const r = fn(); if (r && typeof r.then === 'function') later.push(r.then(ok, bad)); else ok(); } catch (e) { bad(e); }
+}
 
 // Every successful move in every test below must come from someone the "Your turn" bar was pointing at,
 // and a game that still needs a move must be waiting on someone.
@@ -270,7 +273,7 @@ test('Equation Traffic Light: solo against the computer', () => {
   assert.equal(E.create(players(2), fakeApi).solo, false);
 });
 
-test('Daily equation: same puzzle per day, checked on the server, answer only at the end', () => {
+test('Daily equation: same puzzle per day, checked on the server, answer only at the end', async () => {
   const D = require('../lib/daily'), now = Date.parse('2026-12-18T10:00:00Z');
   assert.equal(D.puzzle('2026-12-18'), D.puzzle('2026-12-18')); assert.equal(D.puzzle('2026-12-18').length, 8);
   const days = new Set(Array.from({ length: 30 }, (_, i) => D.puzzle('2026-12-' + String(i + 1).padStart(2, '0')))); assert.ok(days.size >= 25, 'a different puzzle most days');
@@ -280,8 +283,17 @@ test('Daily equation: same puzzle per day, checked on the server, answer only at
   assert.throws(() => D.check('2026-11-01', ['12+35=47'], now), /clock/); assert.throws(() => D.check('2026-12-18', [], now));
   r = D.check('2026-12-18', [secret], now); assert.equal(r.won, true); assert.equal(r.answer, secret);
   const six = Array(6).fill('1+1+1=3'.length === 7 ? '12+35=47' : '12+35=47'); if (secret !== '12+35=47') { r = D.check('2026-12-18', six, now); assert.equal(r.over, true); assert.equal(r.won, false); assert.equal(r.answer, secret); }
-  const ans = D.answers(now); assert.deepEqual(ans.map(a => a.label), ['Yesterday', 'Today', 'Tomorrow']); assert.equal(ans[1].answer, secret); assert.equal(ans[1].day, '2026-12-18');
+  const ans = D.answers(now); assert.deepEqual(ans.slice(0, 3).map(a => a.label), ['Yesterday', 'Today', 'Tomorrow']); assert.equal(ans.length, 7); assert.equal(ans[1].answer, secret); assert.equal(ans[1].day, '2026-12-18'); assert.ok(ans.every(a => !a.custom));
   assert.throws(() => D.check('2026-12-18', Array(7).fill('12+35=47'), now), /6 guesses/);
+  // the admin can choose a day's equation, and clear it again
+    let saved = null; const store = { dailySet: async () => saved, saveDailySet: async j => { saved = j; }, lock: async (k, f) => f() };
+  return (async () => {
+      await D.setDay(store, '2026-12-19', '12+35=47', now); let set = await D.readSet(store);
+      assert.equal(D.check('2026-12-19', ['12+35=47'], now, set).won, true); assert.equal(D.answers(now, set).find(a => a.day === '2026-12-19').custom, true);
+      assert.equal(D.check('2026-12-18', [secret], now, set).won, true, 'other days are untouched');
+      await assert.rejects(() => D.setDay(store, '2026-12-19', '12+35=48', now), /add up/); await assert.rejects(() => D.setDay(store, '2027-06-01', '12+35=47', now), /month ahead/);
+      await D.setDay(store, '2026-12-19', '', now); set = await D.readSet(store); assert.equal(D.answers(now, set).find(a => a.day === '2026-12-19').custom, false);
+  })();
 });
 
 test('Color Link: path checking and challenge flow', () => {
@@ -1235,5 +1247,5 @@ async function e2e() {
   }
   server.close();
 }
-Promise.all([aiTest, judgeTest]).then(e2e).then(() => { passed++; console.log('✓ End-to-end room flow over HTTP'); console.log(`\n${passed} test groups passed${process.exitCode ? ', some FAILED' : ''}`); process.exit(process.exitCode || 0); })
+Promise.all([aiTest, judgeTest, ...later]).then(e2e).then(() => { passed++; console.log('✓ End-to-end room flow over HTTP'); console.log(`\n${passed} test groups passed${process.exitCode ? ', some FAILED' : ''}`); process.exit(process.exitCode || 0); })
   .catch(e => { console.error('✗ e2e', e); process.exit(1); });
