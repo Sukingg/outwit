@@ -56,7 +56,7 @@
     const size = () => { const r = devicePixelRatio || 1; w = innerWidth; h = innerHeight; c.width = w * r; c.height = h * r; g.setTransform(r, 0, 0, r, 0, 0); };
     size(); addEventListener('resize', size);
     const N = w < 600 ? 40 : 70;
-    for (let i = 0; i < N; i++) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.6, v: 18 + Math.random() * 32, s: Math.random() * 6.28, a: .35 + Math.random() * .5 });
+    for (let i = 0; i < N; i++) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 4 + Math.random() * 6, rot: Math.random() * 6.28, spin: (Math.random() - .5) * 1.2, v: 18 + Math.random() * 32, s: Math.random() * 6.28, a: .5 + Math.random() * .45 });
     const frame = t => {
       requestAnimationFrame(frame);
       if (document.hidden) { last = t; return; }
@@ -64,9 +64,16 @@
       if (t - checked > 1000) { checked = t; ink = dark() ? '#fff' : '#8aa4e6'; }
       g.clearRect(0, 0, w, h);
       for (const f of flakes) {
-        f.y += f.v * dt; f.s += dt; f.x += Math.sin(f.s) * 12 * dt;
+        f.y += f.v * dt; f.s += dt; f.x += Math.sin(f.s) * 12 * dt; f.rot += f.spin * dt;
         if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
-        g.globalAlpha = f.a; g.fillStyle = ink; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fill();
+        // a six-armed snowflake, each arm with two small branches
+        g.globalAlpha = f.a; g.strokeStyle = ink; g.lineWidth = Math.max(1, f.r / 5); g.lineCap = 'round';
+        g.save(); g.translate(f.x, f.y); g.rotate(f.rot); g.beginPath();
+        for (let k = 0; k < 6; k++) {
+          g.rotate(Math.PI / 3); g.moveTo(0, 0); g.lineTo(f.r, 0);
+          g.moveTo(f.r * .55, 0); g.lineTo(f.r * .8, f.r * .25); g.moveTo(f.r * .55, 0); g.lineTo(f.r * .8, -f.r * .25);
+        }
+        g.stroke(); g.restore();
       }
     };
     requestAnimationFrame(frame);
