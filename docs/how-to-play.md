@@ -8,7 +8,7 @@ _Generated from the in-app rules by `npm run docs`. Edit the rules in `games/`, 
 - [Hit or Stay](#hit-or-stay) (2–8 players)
 - [Wall Go](#wall-go) (2–4 players)
 - [Clue Me Not](#clue-me-not) (2–8 players)
-- [Equation Traffic Light](#equation-traffic-light) (2 players)
+- [Equation Traffic Light](#equation-traffic-light) (1–2 players)
 - [Tower of Equations](#tower-of-equations) (2–4 players)
 - [Color Link](#color-link) (2 players)
 - [Bananagrams](#bananagrams) (2–8 players)
@@ -132,7 +132,7 @@ Scores come from ConceptNet Numberbatch word vectors (CC BY-SA 4.0), plus a hand
 
 ## Equation Traffic Light
 
-*2 players.* Write a secret equation. Crack your opponent’s first using green, yellow and red lights.
+*1–2 players.* Crack a secret equation with green, yellow and red lights. Race a friend, or play alone against the computer.
 
 Each player writes a secret **8-character equation**, like `12+35=47` or `2^0+9=10`.
 
@@ -143,7 +143,9 @@ Then both players guess the other's equation **at the same time** each round. On
 
 🟩 **green**: right character, right spot · 🟨 **yellow**: in the equation, wrong spot · 🟥 **red**: not in the equation (or no more copies of it).
 
-First to crack the other's equation wins. Both in the same round is a draw. After 12 rounds with no winner, it's a draw.
+**On your own** it's like Wordle: the computer picks a true equation, and you have 8 guesses to find it. The same lights, and the same Simple, Easy and Hard settings.
+
+With two players, the first to crack the other's equation wins. Both in the same round is a draw. After 12 rounds with no winner, it's a draw.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/equation-light-1.jpg" width="300" alt="Equation Traffic Light: Write your secret equation."><br><sub>Write your secret equation.</sub></td><td width="320" valign="top"><img src="../public/guide/equation-light-2.jpg" width="300" alt="Equation Traffic Light: Green, yellow and red show how close each guess is."><br><sub>Green, yellow and red show how close each guess is.</sub></td></tr></table>
 

@@ -60,7 +60,7 @@ function gameRows(games) {
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
 
-// The play-style hexagon: one corner per kind of game, how much of this person's play is that kind.
+// The skills hexagon: one corner per kind of skill, how good this person is at it.
 function radar(points) {
   const S = 240, C = S / 2, R = 78, n = points.length;
   const at = (i, r) => [C + r * Math.sin(2 * Math.PI * i / n), C - r * Math.cos(2 * Math.PI * i / n)];
@@ -69,7 +69,6 @@ function radar(points) {
   for (const f of [0.25, 0.5, 0.75, 1]) g.append(svg('polygon', { points: poly(points.map((_, i) => at(i, R * f))), class: 'ring' }));
   points.forEach((_, i) => g.append(svg('line', { x1: C, y1: C, x2: at(i, R)[0], y2: at(i, R)[1], class: 'ring' })));
   const lvl = p => Math.max(0.03, (p.value == null ? 0 : p.value) / 100);
-  if (points.some(p => p.played)) g.append(svg('polygon', { points: poly(points.map((p, i) => at(i, R * Math.max(0.03, p.played / 100)))), class: 'won' }));
   g.append(svg('polygon', { points: poly(points.map((p, i) => at(i, R * lvl(p)))), class: 'shape' }));
   points.forEach((p, i) => {
     const [x, y] = at(i, R * lvl(p)); g.append(svg('circle', { cx: x, cy: y, r: 3, class: 'dot-r' }));
@@ -123,7 +122,7 @@ function playerDetails(st, allGames) {
   return box('div', 'details',
     box('div', 'minis', tileSm(pct(st.rate), 'win rate'), tileSm(`${st.wins} of ${st.finished}`, 'games won'), tileSm(st.best ? `${st.best.name} ${pct(st.best.rate)}` : '–', 'best game (3+ played)'), tileSm(String(st.avgTable), 'average table size'), ...(st.bests || []).map(x => tileSm(String(x.score), `best ${x.label} (5 rounds)`))),
     st.mates.length ? note('Plays most with: ' + st.mates.map(m => `${m.name} (${m.n})`).join(', ')) : null,
-    el('h3', 'Skills', 'sub'), radar(st.radar), note('How good they are at each skill. Each game tests some skills (Flag Memory is mostly Memory; Secret Hitler is mostly Bluffing), and the score is how well they did against what an average player would do. Games with scores are judged by finishing place at the table (and, on your own like Flag Memory, by how the score compares with everyone’s); games with only a winner by wins against the chance of winning. 50 is average, 100 is twice as good. A dash means no finished game for that skill yet. The dashed line shows how much they play each skill.'),
+    el('h3', 'Skills', 'sub'), radar(st.radar), note('How good they are at each skill. Each game tests some skills (Flag Memory is mostly Memory; Secret Hitler is mostly Bluffing), and the score is how well they did against what an average player would do. Games with scores are judged by finishing place at the table (and, on your own like Flag Memory, by how the score compares with everyone’s); games with only a winner by wins against the chance of winning. 50 is average, 100 is twice as good. A dash means no finished game for that skill yet.'),
     el('h3', 'Match history', 'sub'), history(st.history),
     el('h3', 'Games', 'sub'), ...bars, missing.length ? note('Not played yet: ' + missing.join(', ')) : null,
     note('Win rates count games finished since results started being saved, and games with two or more people. “No result” means the game was still going, ended early, or was before results were saved. The history shows their latest 20 games.'));

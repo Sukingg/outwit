@@ -1,7 +1,7 @@
 // Equation Traffic Light: guess your opponent's secret equation with green/yellow/red feedback.
 const { assert } = require('./_util');
 
-const LEN = 8, HARD_LEN = 9, MAX_ROUNDS = 12;
+const LEN = 8, HARD_LEN = 9, MAX_ROUNDS = 12, SOLO_TRIES = 8;
 const OPS = '+-*/^';
 
 function tokenize(side) {
@@ -62,24 +62,47 @@ function feedback(guess, secret) {
   return res.join('');
 }
 
+// The computer's equation for a solo game: a true equation of exactly `len` characters, never one that is too plain.
+function generate(len, rand = Math.random) { // `rand` can be a seeded generator, which is how the daily puzzle is the same for everyone
+  const rnd = n => Math.floor(rand() * n), pickOf = list => list[rnd(list.length)];
+  const term = () => { // a number, or a product, a quotient that comes out whole, or a small power
+    const k = rnd(10), d = 2 + rnd(8);
+    if (k < 3) return String(1 + rnd(99));
+    if (k < 6) return (1 + rnd(30)) + '*' + (2 + rnd(12));
+    if (k < 8) return d * (1 + rnd(20)) + '/' + d;
+    return (2 + rnd(8)) + '^' + rnd(4);
+  };
+  for (let t = 0; t < 200000; t++) {
+    let left = term(); const n = rnd(3); // up to three terms joined by + or -
+    for (let i = 0; i < n; i++) left += pickOf(['+', '-']) + term();
+    if (!/[-+*/^]/.test(left) || left.length > len - 2) continue;
+    let val; try { val = evaluate(tokenize(left)); } catch { continue; }
+    if (!Number.isInteger(val) || val < 0 || val > 99999) continue;
+    const eq = left + '=' + val;
+    if (eq.length !== len) continue;
+    try { return validate(eq, len); } catch { /* try another */ }
+  }
+  return len === HARD_LEN ? '1+345=346' : '12+35=47';
+}
+
 module.exports = {
   id: 'equation-light', order: 6,
   name: 'Equation Traffic Light',
-  minPlayers: 2, maxPlayers: 2,
+  minPlayers: 1, maxPlayers: 2,
   options: { label: 'Guesses', choices: [
     { id: 'simple', name: 'Simple', note: 'A guess can be any 8 characters' },
     { id: 'easy', name: 'Easy', note: 'A guess must be a true equation, like a secret (8 characters)' },
     { id: 'hard', name: 'Hard', note: 'True equations only, and 9 characters instead of 8' },
   ] },
-  blurb: 'Write a secret equation. Crack your opponent’s first using green, yellow and red lights.',
+  blurb: 'Crack a secret equation with green, yellow and red lights. Race a friend, or play alone against the computer.',
   rules: `<p>Each player writes a secret <b>${LEN}-character equation</b>, like <code>12+35=47</code> or <code>2^0+9=10</code>.</p>
 <ul><li>Digits and <b>+ − × ÷ ^</b> on the left, exactly one <b>=</b>, and a single whole number on the right.</li>
 <li>Normal math order: ^ first, then × ÷, then + −. No leading zeros.</li></ul>
 <p>Then both players guess the other's equation <b>at the same time</b> each round. On <b>Simple</b> a guess can be any ${LEN} characters and doesn't have to add up; on <b>Easy</b> every guess must be a true equation too; on <b>Hard</b> it's true equations of <b>${HARD_LEN} characters</b> instead of ${LEN}. The host chooses before starting. Each character lights up:</p>
 <p>🟩 <b>green</b>: right character, right spot · 🟨 <b>yellow</b>: in the equation, wrong spot · 🟥 <b>red</b>: not in the equation (or no more copies of it).</p>
-<p>First to crack the other's equation wins. Both in the same round is a draw. After ${MAX_ROUNDS} rounds with no winner, it's a draw.</p>`,
+<p><b>On your own</b> it's like Wordle: the computer picks a true equation, and you have ${SOLO_TRIES} guesses to find it. The same lights, and the same Simple, Easy and Hard settings.</p>\n<p>With two players, the first to crack the other's equation wins. Both in the same round is a draw. After ${MAX_ROUNDS} rounds with no winner, it's a draw.</p>`,
   create(players, opts = {}) { return new EqLight(players, opts.option); },
-  _validate: validate, _feedback: feedback,
+  _validate: validate, _feedback: feedback, _generate: generate, _data: { LEN, HARD_LEN, SOLO_TRIES },
 };
 
 class EqLight {
@@ -88,8 +111,10 @@ class EqLight {
     this.strict = this.mode !== 'simple'; // guesses must be true equations
     this.len = this.mode === 'hard' ? HARD_LEN : LEN;
     this.order = players.map(p => p.id);
+    this.solo = this.order.length === 1; // one player: the computer's equation, and a limited number of guesses
     this.secret = {}; this.guesses = Object.fromEntries(this.order.map(id => [id, []]));
     this.pending = {}; this.phase = 'setup'; this.round = 0; this.result = null;
+    if (this.solo) { this.cpu = generate(this.len); this.phase = 'guess'; this.round = 1; }
   }
   opp(id) { return this.order.find(x => x !== id); }
   action(id, d) {
@@ -98,6 +123,15 @@ class EqLight {
       assert(!this.secret[id], 'Already set');
       this.secret[id] = validate(d.eq, this.len);
       if (this.order.every(x => this.secret[x])) { this.phase = 'guess'; this.round = 1; }
+      return;
+    }
+    if (this.phase === 'guess' && this.solo) {
+      assert(d.type === 'guess', 'Make a guess');
+      const eq = this.strict ? validate(d.eq, this.len) : clean(d.eq, 'guess', this.len);
+      const fb = feedback(eq, this.cpu); this.guesses[id].push({ eq, fb });
+      if (fb === 'g'.repeat(this.len)) { this.phase = 'over'; this.result = { winners: [id], draw: false, solo: true }; }
+      else if (this.round >= SOLO_TRIES) { this.phase = 'over'; this.result = { winners: [], draw: false, solo: true }; }
+      else this.round++;
       return;
     }
     if (this.phase === 'guess') {
@@ -120,6 +154,10 @@ class EqLight {
     throw new Error('Game over');
   }
   view(me) {
+    if (this.solo) return {
+      phase: this.phase, solo: true, hard: this.strict, mode: this.mode, round: this.round, len: this.len, maxRounds: SOLO_TRIES,
+      myGuesses: this.guesses[me] || [], oppGuesses: [], oppSecret: this.phase === 'over' ? this.cpu : null, result: this.result,
+    };
     const opp = this.opp(me);
     return {
       phase: this.phase, hard: this.strict, mode: this.mode, round: this.round, len: this.len, maxRounds: MAX_ROUNDS,

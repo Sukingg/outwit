@@ -250,6 +250,39 @@ test('High scores: Pattern Memory\'s old Hard list becomes its only list, once',
   assert.ok(!JSON.parse(saved)['pattern-memory:5:hard'] && !JSON.parse(saved)['pattern-memory:5:standard']);
 });
 
+test('Equation Traffic Light: solo against the computer', () => {
+  const E = G('equation-light');
+  for (const len of [8, 9]) for (let i = 0; i < 200; i++) { const e = E._generate(len); assert.equal(e.length, len); E._validate(e, len); }
+  const g = E.create(players(1), fakeApi);
+  assert.equal(g.phase, 'guess'); assert.equal(g.round, 1);
+  const v = g.view('a'); assert.equal(v.solo, true); assert.equal(v.maxRounds, 8); assert.equal(v.oppSecret, null);
+  assert.ok(!JSON.stringify(v).includes(g.cpu), 'the answer is not sent while playing');
+  g.action('a', { type: 'guess', eq: '++==1234' }); assert.equal(g.round, 2); assert.equal(g.guesses.a[0].eq, '++==1234');
+  g.action('a', { type: 'guess', eq: g.cpu }); assert.equal(g.phase, 'over'); assert.deepEqual(g.result.winners, ['a']);
+  assert.equal(g.view('a').oppSecret, g.cpu);
+  // out of guesses: the game ends, the answer is shown, nobody wins
+  const l = E.create(players(1), fakeApi);
+  for (let i = 0; i < 8; i++) l.action('a', { type: 'guess', eq: '++==1234' });
+  assert.equal(l.phase, 'over'); assert.deepEqual(l.result.winners, []); assert.equal(l.view('a').oppSecret, l.cpu);
+  // Easy and Hard: guesses must be true equations, and Hard is 9 characters
+  const e = E.create(players(1), { option: 'easy' }); assert.throws(() => e.action('a', { type: 'guess', eq: '++==1234' }), /exactly one =|left side/);
+  const h9 = E.create(players(1), { option: 'hard' }); assert.equal(h9.cpu.length, 9); assert.equal(h9.view('a').len, 9);
+  assert.equal(E.create(players(2), fakeApi).solo, false);
+});
+
+test('Daily equation: same puzzle per day, checked on the server, answer only at the end', () => {
+  const D = require('../lib/daily'), now = Date.parse('2026-12-18T10:00:00Z');
+  assert.equal(D.puzzle('2026-12-18'), D.puzzle('2026-12-18')); assert.equal(D.puzzle('2026-12-18').length, 8);
+  const days = new Set(Array.from({ length: 30 }, (_, i) => D.puzzle('2026-12-' + String(i + 1).padStart(2, '0')))); assert.ok(days.size >= 25, 'a different puzzle most days');
+  const secret = D.puzzle('2026-12-18');
+  let r = D.check('2026-12-18', ['12+35=47'], now); assert.equal(r.results.length, 1); assert.equal(r.over, secret === '12+35=47'); if (!r.over) assert.equal(r.answer, null);
+  assert.throws(() => D.check('2026-12-18', ['12+35=48'], now), /add up/); assert.throws(() => D.check('2026-12-18', ['123'], now), /exactly 8/);
+  assert.throws(() => D.check('2026-11-01', ['12+35=47'], now), /clock/); assert.throws(() => D.check('2026-12-18', [], now));
+  r = D.check('2026-12-18', [secret], now); assert.equal(r.won, true); assert.equal(r.answer, secret);
+  const six = Array(6).fill('1+1+1=3'.length === 7 ? '12+35=47' : '12+35=47'); if (secret !== '12+35=47') { r = D.check('2026-12-18', six, now); assert.equal(r.over, true); assert.equal(r.won, false); assert.equal(r.answer, secret); }
+  assert.throws(() => D.check('2026-12-18', Array(7).fill('12+35=47'), now), /6 guesses/);
+});
+
 test('Color Link: path checking and challenge flow', () => {
   const CL = G('color-link');
   for (const [name, shape] of Object.entries(CL._boards)) {

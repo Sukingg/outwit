@@ -442,6 +442,7 @@ function homeView() {
     h('section', { class: 'hero' },
       h('h1', null, fromUrl ? `You're invited to room ${fromUrl.toUpperCase()}` : 'Outwit your friends'),
       h('p', null, fromUrl ? 'Type your name and you’re in.' : 'Party games of bluffing, memory, logic and hidden roles.')),
+    fromUrl || typeof Daily === 'undefined' ? null : Daily.card(),
     fromUrl ? h('section', { class: 'card entry solo' },
       h('div', null, h('div', { class: 'me-row' }, h('button', { class: 'me-face', 'aria-label': 'Change your character', onclick: pickCharacter }, avatar(myLook(), 'big')), h('div', null, h('label', { for: 'name' }, 'Your name'), nameIn, h('button', { class: 'link', onclick: pickCharacter }, 'Change character'))),
         h('button', { class: 'big', onclick: () => { if (saveName()) join(fromUrl.toUpperCase()); } }, `Join ${fromUrl.toUpperCase()}`),
