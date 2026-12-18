@@ -280,6 +280,7 @@ test('Daily equation: same puzzle per day, checked on the server, answer only at
   assert.throws(() => D.check('2026-11-01', ['12+35=47'], now), /clock/); assert.throws(() => D.check('2026-12-18', [], now));
   r = D.check('2026-12-18', [secret], now); assert.equal(r.won, true); assert.equal(r.answer, secret);
   const six = Array(6).fill('1+1+1=3'.length === 7 ? '12+35=47' : '12+35=47'); if (secret !== '12+35=47') { r = D.check('2026-12-18', six, now); assert.equal(r.over, true); assert.equal(r.won, false); assert.equal(r.answer, secret); }
+  const ans = D.answers(now); assert.deepEqual(ans.map(a => a.label), ['Yesterday', 'Today', 'Tomorrow']); assert.equal(ans[1].answer, secret); assert.equal(ans[1].day, '2026-12-18');
   assert.throws(() => D.check('2026-12-18', Array(7).fill('12+35=47'), now), /6 guesses/);
 });
 
