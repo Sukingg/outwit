@@ -22,8 +22,7 @@ const Daily = (() => {
     while (all[d] && all[d].won) { streak++; d = new Date(Date.parse(d + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10); }
     return { played: days.length, won: won.length, streak, best, dist };
   }
-  const shareText = (day, rec) => `Outwit Daily Equation #${numberOf(day)} · ${rec.won ? rec.g.length : 'X'}/${TRIES}\n` +
-    rec.g.map(r => [...r.fb].map(c => (c === 'g' ? '🟩' : c === 'y' ? '🟨' : '🟥')).join('')).join('\n') + '\n' + location.host;
+  const shareText = (day, rec) => `Outwit Daily Equation #${numberOf(day)}: ${rec.won ? `solved in ${rec.g.length} ${rec.g.length === 1 ? 'try' : 'tries'}` : 'could not solve it'}\nPlay: ${location.origin}`;
 
   const cell = (ch, cls = '') => h('div', { class: 'eq-cell ' + cls }, ch ? show(ch) : '');
   const row = (eq, fb) => h('div', { class: 'eq-row' }, Array.from({ length: LEN }, (_, i) => cell(eq && eq[i], fb ? fb[i] : '')));
@@ -84,14 +83,14 @@ const Daily = (() => {
       for (let i = rec.g.length + (rec.done ? 0 : 1); i < TRIES; i++) board.append(row(''));
       if (rec.done) {
         const st = stats(all), max = Math.max(1, ...st.dist);
-        body.append(h('div', { class: 'status' }, rec.won ? `Solved in ${rec.g.length}/${TRIES} 🎉` : 'Not this time'), board,
+        body.append(...[h('div', { class: 'status' }, rec.won ? `Solved in ${rec.g.length}/${TRIES} 🎉` : 'Not this time'), board,
           rec.won ? null : h('div', null, h('p', { class: 'muted small' }, 'The equation was:'), row(rec.ans, 'g'.repeat(LEN))),
           h('pre', { class: 'daily-share' }, shareText(day, rec)),
           h('button', { class: 'big', onclick: async () => { const t = shareText(day, rec); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('Copied. Paste it to your friends.'); } } catch { try { await navigator.clipboard.writeText(t); toast('Copied. Paste it to your friends.'); } catch { toast('Could not copy'); } } } }, 'Copy & share'),
           h('div', { class: 'daily-stats' }, [['played', st.played], ['solved', st.played ? Math.round(100 * st.won / st.played) + '%' : '–'], ['streak', st.streak], ['best streak', st.best]].map(([l, v]) => h('div', null, h('b', null, String(v)), h('span', null, l)))),
           h('p', { class: 'daily-cap' }, 'How many guesses your wins took'),
           st.dist.map((n, i) => h('div', { class: 'daily-bar' }, String(i + 1), h('i', { class: rec.won && rec.g.length === i + 1 ? 'me' : '', style: { width: Math.max(8, 100 * n / max * .8) + '%' } }, String(n)))),
-          h('p', { class: 'muted small daily-next' }, 'Next puzzle in ', h('b', { id: 'daily-clock' }, untilMidnight())));
+          h('p', { class: 'muted small daily-next' }, 'Next puzzle in ', h('b', { id: 'daily-clock' }, untilMidnight()))].flat(Infinity).filter(Boolean));
         clearInterval(timer); timer = setInterval(() => { const c = document.getElementById('daily-clock'); if (c) c.textContent = untilMidnight(); }, 1000);
         return;
       }

@@ -19,3 +19,6 @@ html.festive .topbar::after { content: ''; position: absolute; left: 0; right: 0
 @media (prefers-reduced-motion: reduce) { html.festive .topbar::after { animation: none; } }
 #festive-btn { font-size: 18px; }
 .festive-greet.nye { background: linear-gradient(90deg, #1b1740, #6a2cc8 50%, #e8336b); }
+
+/* snow falls on the home screen only, not in rooms or games */
+body:not([data-screen="home"]) .festive-snow:not(.fx) { display: none; }

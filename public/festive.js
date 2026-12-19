@@ -25,7 +25,7 @@
 
   // a short shower of gold, pink and blue confetti, once per visit
   function burst() {
-    const c = document.createElement('canvas'); c.className = 'festive-snow'; c.setAttribute('aria-hidden', 'true'); c.style.zIndex = 40; document.body.append(c);
+    const c = document.createElement('canvas'); c.className = 'festive-snow fx'; c.setAttribute('aria-hidden', 'true'); c.style.zIndex = 40; document.body.append(c);
     const g = c.getContext('2d'), r = devicePixelRatio || 1, w = innerWidth, h = innerHeight; c.width = w * r; c.height = h * r; g.setTransform(r, 0, 0, r, 0, 0);
     const cols = ['#ffd24a', '#ff5c8a', '#3d8bff', '#22c37a', '#ffffff', '#b28cff'];
     const bits = Array.from({ length: 130 }, () => ({ x: w / 2 + (Math.random() - .5) * w * .3, y: h * .25, vx: (Math.random() - .5) * 900, vy: -200 - Math.random() * 600, s: 4 + Math.random() * 5, a: Math.random() * 6, va: (Math.random() - .5) * 12, c: cols[Math.floor(Math.random() * cols.length)] }));
