@@ -170,6 +170,7 @@ function show(data) {
           }), (() => { const b = el('button', `Clear all ${data.suggestions.length}`, 'del'); b.onclick = () => { if (confirm(`Delete all ${data.suggestions.length} suggestions? This can’t be undone.`)) load(store.get('adminKey'), undefined, { clearSuggestions: true }); }; return box('div', 'clear-row', b); })()] : [note('None yet.')]))),
       box('div', 'col',
         data.daily ? dailyPanel(data.daily) : null,
+        data.dailyPlayers ? dailyPlayersPanel(data.dailyPlayers) : null,
         panel('Games played', ...gameRows(data.games), note('One game counts once, however many hands or rounds it has. “Started” includes games ended early or still going.')),
         panel('Unique logins', ...(people.length ? people.map(p => detailed(p, stats[p.name.toLowerCase()], data.games.map(g => g.name), box('div', 'item', face(p.name),
           box('div', 'grow', box('div', null, el('b', p.name), p.here ? el('span', 'you', 'tag') : null),
@@ -189,6 +190,15 @@ async function setDaily(day, equation) {
     load(store.get('adminKey'));
   } catch { alert('Could not save that. Check your connection.'); }
 }
+function dailyPlayersPanel(days) {
+  const rows = days.filter(d => d.list.length);
+  if (!rows.length) return panel('Daily equation: who played', note('Nobody has finished a daily puzzle yet.'));
+  return panel('Daily equation: who played', ...rows.map(d => box('div', 'item',
+    box('div', 'grow', el('b', d.day + ' · ' + d.list.filter(p => p.won).length + ' solved of ' + d.list.length + ' finished'),
+      el('div', d.list.map(p => (p.name || 'Anonymous') + (p.won ? ' ✓' + p.tries : ' ✗')).join(', '), 'muted')))),
+    note('✓ and a number means solved in that many tries, ✗ means used all six. Only people who finished are listed, and only if they typed a name once.'));
+}
+
 function dailyPanel(days) {
   const pretty = a => a.replace(/\*/g, '×').replace(/\//g, '÷');
   return panel('Daily equation', ...days.map(d => {

@@ -57,7 +57,7 @@ const Daily = (() => {
       if (buf.length !== LEN) return toast(`Use all ${LEN} characters`);
       busy = true; draw();
       try {
-        const out = await api({ op: 'daily', day, guesses: [...rec.g.map(r => r.eq), buf] });
+        const out = await api({ op: 'daily', day, device: myDevice(), name: myName(), guesses: [...rec.g.map(r => r.eq), buf] });
         rec.g = out.results.map(r => ({ eq: r.eq, fb: r.fb })); rec.done = out.over; rec.won = out.won; rec.ans = out.answer; buf = '';
         all[day] = rec; save(all);
       } catch (e) { toast(e.message); }
