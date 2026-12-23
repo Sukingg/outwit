@@ -819,3 +819,5 @@ button.sp-deck small, .sp-card.back small { position: relative; display: block; 
 .daily-cap { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 12px 0 4px; }
 .daily-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 3px 0; } .daily-bar i { display: block; height: 16px; background: color-mix(in srgb, var(--muted) 45%, transparent); border-radius: 4px; min-width: 22px; padding-right: 6px; text-align: right; color: #fff; font-style: normal; font-size: 11px; line-height: 16px; } .daily-bar i.me { background: var(--gold); }
 .daily-next { text-align: center; margin-top: 12px; }
+
+.daily-past { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 40vh; overflow: auto; }

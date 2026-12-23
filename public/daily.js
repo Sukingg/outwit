@@ -34,20 +34,23 @@ const Daily = (() => {
     if (rec && rec.done) return h('section', { class: 'card daily' },
       h('div', { class: 'daily-top' }, h('span', { class: 'daily-pill' }, 'DAILY #' + n), h('b', null, rec.won ? `✓ Solved in ${rec.g.length}/${TRIES}` : 'Not this time')),
       h('p', { class: 'muted small' }, (st.streak ? `🔥 ${st.streak} day streak · ` : '') + 'next puzzle in ' + untilMidnight().slice(0, 5).replace(':', 'h ') + 'm'),
-      h('button', { class: 'dark', onclick: open }, 'View result & share'));
+      h('button', { class: 'dark', onclick: open }, 'View result & share'), h('button', { class: 'link', onclick: () => more() }, 'Play more puzzles'));
     return h('section', { class: 'card daily' },
       h('div', { class: 'daily-top' }, h('span', { class: 'daily-pill' }, 'DAILY #' + n), rec && rec.g.length ? h('b', null, `Guess ${rec.g.length + 1} of ${TRIES}`) : null),
       h('h3', null, 'Today’s equation'), h('p', { class: 'muted small' }, 'A new puzzle every day. No room needed.'),
       h('div', { class: 'eq-row daily-preview' }, Array.from({ length: LEN }, () => cell(''))),
-      h('button', { class: 'big', onclick: open }, rec && rec.g.length ? 'Continue today’s puzzle' : 'Play today’s puzzle'));
+      h('button', { class: 'big', onclick: open }, rec && rec.g.length ? 'Continue today’s puzzle' : 'Play today’s puzzle'), h('button', { class: 'link', onclick: () => more() }, 'Practice & earlier days'));
   }
 
   // The window to play in.
-  function show_() {
-    const day = today(), all = load(), rec = all[day] || (all[day] = { g: [], done: false, won: false });
+  // opts: {} for today's puzzle, { practice: 'abc123' } for an endless random one, { day: '2026-12-18' } to replay an earlier day.
+  // Only today's puzzle counts towards your history, streak and the admin list.
+  function show_(opts = {}) {
+    const live = !opts.practice && !opts.day, day = opts.day || today(), all = load();
+    const rec = live ? (all[day] || (all[day] = { g: [], done: false, won: false })) : { g: [], done: false, won: false };
     let buf = '', busy = false, timer = null;
     const body = h('div', { class: 'daily-body' });
-    const bg = modal(h('div', { class: 'guide-head' }, h('div', null, h('h3', null, 'Daily #' + numberOf(day)), h('small', { class: 'muted' }, 'Find the equation in ' + TRIES + ' guesses')),
+    const bg = modal(h('div', { class: 'guide-head' }, h('div', null, h('h3', null, opts.practice ? 'Practice' : (live ? '' : 'Replay ') + 'Daily #' + numberOf(day)), h('small', { class: 'muted' }, 'Find the equation in ' + TRIES + ' guesses')),
       h('button', { class: 'link guide-x', 'aria-label': 'Close', onclick: () => close() }, '✕')), body);
     const close = () => { clearInterval(timer); removeEventListener('keydown', onKey, true); bg.remove(); render(); };
     const keyState = {}, rank = { g: 3, y: 2, r: 1 };
@@ -57,9 +60,9 @@ const Daily = (() => {
       if (buf.length !== LEN) return toast(`Use all ${LEN} characters`);
       busy = true; draw();
       try {
-        const out = await api({ op: 'daily', day, device: myDevice(), name: myName(), guesses: [...rec.g.map(r => r.eq), buf] });
+        const out = await api({ op: 'daily', day, practice: opts.practice, past: opts.day ? true : undefined, device: myDevice(), name: myName(), guesses: [...rec.g.map(r => r.eq), buf] });
         rec.g = out.results.map(r => ({ eq: r.eq, fb: r.fb })); rec.done = out.over; rec.won = out.won; rec.ans = out.answer; buf = '';
-        all[day] = rec; save(all);
+        if (live) { all[day] = rec; save(all); }
       } catch (e) { toast(e.message); }
       busy = false; draw();
     };
@@ -81,6 +84,14 @@ const Daily = (() => {
       const board = h('div', { class: 'eq-solo' }, rec.g.map(g => row(g.eq, g.fb)));
       if (!rec.done) board.append(row(buf));
       for (let i = rec.g.length + (rec.done ? 0 : 1); i < TRIES; i++) board.append(row(''));
+      if (rec.done && !live) {
+        body.append(h('div', { class: 'status' }, rec.won ? `Solved in ${rec.g.length}/${TRIES} 🎉` : 'Not this time'), board,
+          rec.won ? null : h('div', null, h('p', { class: 'muted small' }, 'The equation was:'), row(rec.ans, 'g'.repeat(LEN))),
+          h('p', { class: 'muted small daily-next' }, 'This one doesn’t count towards your streak.'),
+          h('button', { class: 'big', onclick: () => { close(); show_({ practice: fresh() }); } }, 'Another random puzzle'),
+          h('button', { class: 'secondary', onclick: () => { close(); more(); } }, 'More puzzles'));
+        return;
+      }
       if (rec.done) {
         const st = stats(all), max = Math.max(1, ...st.dist);
         body.append(...[h('div', { class: 'status' }, rec.won ? `Solved in ${rec.g.length}/${TRIES} 🎉` : 'Not this time'), board,
@@ -90,6 +101,7 @@ const Daily = (() => {
           h('div', { class: 'daily-stats' }, [['played', st.played], ['solved', st.played ? Math.round(100 * st.won / st.played) + '%' : '–'], ['streak', st.streak], ['best streak', st.best]].map(([l, v]) => h('div', null, h('b', null, String(v)), h('span', null, l)))),
           h('p', { class: 'daily-cap' }, 'How many guesses your wins took'),
           st.dist.map((n, i) => h('div', { class: 'daily-bar' }, String(i + 1), h('i', { class: rec.won && rec.g.length === i + 1 ? 'me' : '', style: { width: Math.max(8, 100 * n / max * .8) + '%' } }, String(n)))),
+          h('button', { class: 'secondary', onclick: () => { close(); more(); } }, 'Play more puzzles'),
           h('p', { class: 'muted small daily-next' }, 'Next puzzle in ', h('b', { id: 'daily-clock' }, untilMidnight()))].flat(Infinity).filter(Boolean));
         clearInterval(timer); timer = setInterval(() => { const c = document.getElementById('daily-clock'); if (c) c.textContent = untilMidnight(); }, 1000);
         return;
@@ -101,5 +113,16 @@ const Daily = (() => {
     }
     draw();
   }
-  return { card };
+  // Endless practice and the earlier days.
+  const fresh = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join('');
+  function more() {
+    const all = load(), t = today(), days = [];
+    for (let d = new Date(Date.parse(t + 'T00:00:00Z') - 86400000); d.toISOString().slice(0, 10) >= '2026-12-18' && days.length < 30; d = new Date(+d - 86400000)) days.push(d.toISOString().slice(0, 10));
+    const bg = modal(h('div', { class: 'guide-head' }, h('div', null, h('h3', null, 'More puzzles'), h('small', { class: 'muted' }, 'These don’t affect your streak')),
+      h('button', { class: 'link guide-x', 'aria-label': 'Close', onclick: () => bg.remove() }, '✕')),
+      h('button', { class: 'big', onclick: () => { bg.remove(); show_({ practice: fresh() }); } }, '🎲 Random puzzle (unlimited)'),
+      days.length ? h('p', { class: 'daily-cap' }, 'Earlier days') : null,
+      h('div', { class: 'daily-past' }, days.map(d => h('button', { class: 'secondary', onclick: () => { bg.remove(); show_({ day: d }); } }, `#${numberOf(d)} · ${d.slice(5)}`, all[d] && all[d].won ? ' ✓' : ''))));
+  }
+  return { card, more };
 })();

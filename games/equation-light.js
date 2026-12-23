@@ -65,6 +65,8 @@ function feedback(guess, secret) {
 // The computer's equation for a solo game: a true equation of exactly `len` characters, never one that is too plain.
 function generate(len, rand = Math.random) { // `rand` can be a seeded generator, which is how the daily puzzle is the same for everyone
   const rnd = n => Math.floor(rand() * n), pickOf = list => list[rnd(list.length)];
+  const digit = () => 1 + rnd(9), num = () => (rnd(3) ? 1 + rnd(9) : 10 + rnd(90)), ops = ['+', '-', '*', '/', '^'];
+  const divisor = n => { const ds = []; for (let d = 2; d <= Math.min(n, 12); d++) if (n % d === 0) ds.push(d); return ds.length ? pickOf(ds) : 1; };
   const term = () => { // a number, or a product, a quotient that comes out whole, or a small power
     const k = rnd(10), d = 2 + rnd(8);
     if (k < 3) return String(1 + rnd(99));
@@ -72,10 +74,21 @@ function generate(len, rand = Math.random) { // `rand` can be a seeded generator
     if (k < 8) return d * (1 + rnd(20)) + '/' + d;
     return (2 + rnd(8)) + '^' + rnd(4);
   };
+  // A different "shape" each time, so the puzzles mix every operator and the answer can be 1 to 5 digits long.
+  const flavours = [
+    () => { let l = String(num()); for (let i = 1 + rnd(2); i > 0; i--) { const o = pickOf(ops); l += o + (o === '^' ? 2 + rnd(4) : o === '/' ? 1 + rnd(9) : num()); } return l; }, // a mix of any operators
+    () => { let l = String(digit()); for (let i = 3; i > 0; i--) l += pickOf(['+', '-', '*', '/', '^']) + digit(); return l; }, // four single digits, three operators
+    () => `${2 + rnd(8)}^${2 + rnd(4)}${pickOf(['+', '-', '*', '/'])}${num()}`, // a power and something else
+    () => { const a = 2 + rnd(30), b = 2 + rnd(12); return `${a}*${b}/${divisor(a * b)}${pickOf(['', '+' + digit(), '-' + digit()])}`; }, // times then divide, whole
+    () => `${num()}${pickOf(['*', '*', '^'])}${2 + rnd(9)}`, // a big answer, up to 5 digits
+    () => `${digit()}${pickOf(ops)}${digit()}${pickOf(ops)}${digit()}`, // three small numbers
+    () => { const d = 2 + rnd(8); return `${d * (2 + rnd(30))}/${d}${pickOf(['+', '-', '*'])}${num()}`; }, // divide first, then something else
+    () => `${10 + rnd(990)}-${num()}${pickOf(['', '*' + digit(), '/' + (2 + rnd(8))])}`, // a bigger number take away
+    () => { let l = term(); for (let i = rnd(3); i > 0; i--) l += pickOf(['+', '-']) + term(); return l; }, // the classic: a few sums of products, quotients and powers
+  ];
   for (let t = 0; t < 200000; t++) {
-    let left = term(); const n = rnd(3); // up to three terms joined by + or -
-    for (let i = 0; i < n; i++) left += pickOf(['+', '-']) + term();
-    if (!/[-+*/^]/.test(left) || left.length > len - 2) continue;
+    const left = pickOf(flavours)();
+    if (!/[-+*/^]/.test(left) || left.length > len - 2 || /\^\d*0*\d{2,}/.test(left) || /\/0/.test(left) || /(^|\D)1[*^]|[*/]1(\D|$)|\^[01](\D|$)/.test(left)) continue;
     let val; try { val = evaluate(tokenize(left)); } catch { continue; }
     if (!Number.isInteger(val) || val < 0 || val > 99999) continue;
     const eq = left + '=' + val;
