@@ -39,7 +39,7 @@ const Daily = (() => {
       h('div', { class: 'daily-top' }, h('span', { class: 'daily-pill' }, 'DAILY #' + n), rec && rec.g.length ? h('b', null, `Guess ${rec.g.length + 1} of ${TRIES}`) : null),
       h('h3', null, 'Today’s equation'), h('p', { class: 'muted small' }, 'A new puzzle every day. No room needed.'),
       h('div', { class: 'eq-row daily-preview' }, Array.from({ length: LEN }, () => cell(''))),
-      h('button', { class: 'big', onclick: open }, rec && rec.g.length ? 'Continue today’s puzzle' : 'Play today’s puzzle'), h('button', { class: 'link', onclick: () => more() }, 'Practice & earlier days'));
+      h('button', { class: 'big', onclick: open }, rec && rec.g.length ? 'Continue today’s puzzle' : 'Play today’s puzzle'), h('button', { class: 'link', onclick: () => more() }, 'Unlimited play & earlier days'));
   }
 
   // The window to play in.
@@ -50,7 +50,7 @@ const Daily = (() => {
     const rec = live ? (all[day] || (all[day] = { g: [], done: false, won: false })) : { g: [], done: false, won: false };
     let buf = '', busy = false, timer = null;
     const body = h('div', { class: 'daily-body' });
-    const bg = modal(h('div', { class: 'guide-head' }, h('div', null, h('h3', null, opts.practice ? 'Practice' : (live ? '' : 'Replay ') + 'Daily #' + numberOf(day)), h('small', { class: 'muted' }, 'Find the equation in ' + TRIES + ' guesses')),
+    const bg = modal(h('div', { class: 'guide-head' }, h('div', null, h('h3', null, opts.practice ? 'Unlimited play' : (live ? '' : 'Replay ') + 'Daily #' + numberOf(day)), h('small', { class: 'muted' }, 'Find the equation in ' + TRIES + ' guesses')),
       h('button', { class: 'link guide-x', 'aria-label': 'Close', onclick: () => close() }, '✕')), body);
     const close = () => { clearInterval(timer); removeEventListener('keydown', onKey, true); bg.remove(); render(); };
     const keyState = {}, rank = { g: 3, y: 2, r: 1 };
