@@ -191,3 +191,6 @@ button.opt.on { background: var(--text); color: var(--bg); }
 .try-link b { font-size: 17px; }
 .try-link:hover b { text-decoration: underline; }
 .try-logo { width: 64px; height: 56px; flex: none; object-fit: contain; }
+
+.try-link .try-head { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px; }
+.tag.wip { background: rgb(255 184 0 / .2); color: var(--text); border: 1px solid rgb(255 184 0 / .55); }
