@@ -460,7 +460,7 @@ function homeView() {
         h('p', { class: 'section-title' }, 'Fancy something different?'),
         h('a', { class: 'try-link', href: 'https://brewillion.vercel.app', target: '_blank', rel: 'noopener' },
           h('img', { class: 'try-logo', src: '/brewillion-logo.svg', alt: '', width: 64, height: 56 }),
-          h('span', null, h('b', null, 'Brewillion'), h('span', { class: 'muted' }, 'A Singapore trivia game with a new daily round. Type one answer: a common one earns a few points, a rare one fills the whole cup. Solo, free, opens in a new tab.')))),
+          h('span', null, h('b', null, 'Brewillion'), h('span', { class: 'muted' }, 'A single-player Singapore trivia game, with a new daily round. Type one answer per question: a common answer earns a few points, a rare one fills the whole cup. Free, plays on your own, opens in a new tab.')))),
       suggestButton()));
 }
 
