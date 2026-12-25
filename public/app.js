@@ -456,6 +456,11 @@ function homeView() {
       shelves().map(([title, games]) => [h('h3', { class: 'shelf-title' }, title),
         h('div', { class: 'catalog' }, games.map(g => h('div', { class: 'game-tile', role: 'button', tabindex: 0, onclick: () => showRules(g), onkeydown: e => { if (e.key === 'Enter') showRules(g); } },
           h('div', { class: 'tile-art art-' + g.id }), h('h3', null, g.name, levelTag(g)), h('p', null, g.blurb), h('small', null, players(g), ' · How to play'))))]),
+      h('section', { class: 'card try-too' },
+        h('p', { class: 'section-title' }, 'Fancy something different?'),
+        h('a', { class: 'try-link', href: 'https://brewillion.vercel.app', target: '_blank', rel: 'noopener' },
+          h('img', { class: 'try-logo', src: '/brewillion-logo.svg', alt: '', width: 64, height: 56 }),
+          h('span', null, h('b', null, 'Brewillion'), h('span', { class: 'muted' }, 'A Singapore trivia game with a new daily round. Type one answer: a common one earns a few points, a rare one fills the whole cup. Solo, free, opens in a new tab.')))),
       suggestButton()));
 }
 

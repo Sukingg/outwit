@@ -182,3 +182,12 @@ html[data-look=sticker] .guide-bar button { border: 0; box-shadow: none; }
 .opts-row > span { margin-right: 4px; }
 button.opt { padding: 6px 14px; font-size: 14px; background: var(--panel2); color: var(--text); box-shadow: none; }
 button.opt.on { background: var(--text); color: var(--bg); }
+
+/* "Fancy something different": a link to another game */
+.try-too { margin: 18px 0; }
+.try-too .section-title { margin: 0 0 10px; }
+.try-link { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--text); }
+.try-link span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.try-link b { font-size: 17px; }
+.try-link:hover b { text-decoration: underline; }
+.try-logo { width: 64px; height: 56px; flex: none; object-fit: contain; }
