@@ -452,15 +452,15 @@ function homeView() {
       h('div', null, h('h3', null, 'Join a room'), h('p', null, 'Got a code? Or just scan the QR code.'), codeIn, h('button', { onclick: doJoin }, 'Join')),
       h('div', null, h('h3', null, 'Host a room'), h('p', null, 'Make a room, then share the code or QR with your friends.'), h('button', { class: 'big', onclick: () => saveName() && sendRaw({ type: 'create', name: myName() }) }, 'Create room'),
         h('p', { class: 'muted small solo-note' }, 'You need a room to play.'))),
+    h('section', { class: 'card try-too' },
+        h('p', { class: 'section-title' }, 'Fancy something different?'),
+        h('a', { class: 'try-link', href: 'https://brewillion.vercel.app', target: '_blank', rel: 'noopener' },
+          h('img', { class: 'try-logo', src: '/brewillion-logo.svg', alt: '', width: 64, height: 56 }),
+          h('span', null, h('b', null, 'Brewillion'), h('span', { class: 'muted' }, 'Krillion-style, but Singapore trivia. Single-player: type one answer per question, and the rarer your answer, the more points you score. Aim for the rarest answer possible. New daily round, free, opens in a new tab.')))),
     h('section', null, h('p', { class: 'section-title' }, 'The games'),
       shelves().map(([title, games]) => [h('h3', { class: 'shelf-title' }, title),
         h('div', { class: 'catalog' }, games.map(g => h('div', { class: 'game-tile', role: 'button', tabindex: 0, onclick: () => showRules(g), onkeydown: e => { if (e.key === 'Enter') showRules(g); } },
           h('div', { class: 'tile-art art-' + g.id }), h('h3', null, g.name, levelTag(g)), h('p', null, g.blurb), h('small', null, players(g), ' · How to play'))))]),
-      h('section', { class: 'card try-too' },
-        h('p', { class: 'section-title' }, 'Fancy something different?'),
-        h('a', { class: 'try-link', href: 'https://brewillion.vercel.app', target: '_blank', rel: 'noopener' },
-          h('img', { class: 'try-logo', src: '/brewillion-logo.svg', alt: '', width: 64, height: 56 }),
-          h('span', null, h('b', null, 'Brewillion'), h('span', { class: 'muted' }, 'A single-player Singapore trivia game, with a new daily round. Type one answer per question: a common answer earns a few points, a rare one fills the whole cup. Free, plays on your own, opens in a new tab.')))),
       suggestButton()));
 }
 
