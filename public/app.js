@@ -456,7 +456,7 @@ function homeView() {
         h('p', { class: 'section-title' }, 'Fancy something different?'),
         h('a', { class: 'try-link', href: 'https://brewillion.vercel.app', target: '_blank', rel: 'noopener' },
           h('img', { class: 'try-logo', src: '/brewillion-logo.svg', alt: '', width: 64, height: 56 }),
-          h('span', null, h('span', { class: 'try-head' }, h('b', null, 'Brewillion'), h('span', { class: 'tag wip' }, 'Still brewing · playable now')), h('span', { class: 'muted' }, 'Krillion-style, but Singapore trivia. Single-player: type one answer per question, and the rarer your answer, the more points you score. Aim for the rarest answer possible. New daily round, free, opens in a new tab.')))),
+          h('span', null, h('span', { class: 'try-head' }, h('b', null, 'Brewillion'), h('span', { class: 'tag wip' }, 'Still brewing · playable now')), h('span', { class: 'muted' }, 'Krillion-style SG trivia. Solo, daily, rarest answer wins.')))),
     h('section', null, h('p', { class: 'section-title' }, 'The games'),
       shelves().map(([title, games]) => [h('h3', { class: 'shelf-title' }, title),
         h('div', { class: 'catalog' }, games.map(g => h('div', { class: 'game-tile', role: 'button', tabindex: 0, onclick: () => showRules(g), onkeydown: e => { if (e.key === 'Enter') showRules(g); } },
