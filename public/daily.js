@@ -85,11 +85,11 @@ const Daily = (() => {
       if (!rec.done) board.append(row(buf));
       for (let i = rec.g.length + (rec.done ? 0 : 1); i < TRIES; i++) board.append(row(''));
       if (rec.done && !live) {
-        body.append(h('div', { class: 'status' }, rec.won ? `Solved in ${rec.g.length}/${TRIES} 🎉` : 'Not this time'), board,
+        body.append(...[h('div', { class: 'status' }, rec.won ? `Solved in ${rec.g.length}/${TRIES} 🎉` : 'Not this time'), board,
           rec.won ? null : h('div', null, h('p', { class: 'muted small' }, 'The equation was:'), row(rec.ans, 'g'.repeat(LEN))),
           h('p', { class: 'muted small daily-next' }, 'This one doesn’t count towards your streak.'),
           h('button', { class: 'big', onclick: () => { close(); show_({ practice: fresh() }); } }, 'Another random puzzle'),
-          h('button', { class: 'secondary', onclick: () => { close(); more(); } }, 'More puzzles'));
+          h('button', { class: 'secondary', onclick: () => { close(); more(); } }, 'More puzzles')].filter(Boolean));
         return;
       }
       if (rec.done) {

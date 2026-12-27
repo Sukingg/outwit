@@ -589,7 +589,7 @@ async function showHighScores(def) {
   try {
     const res = await fetch('/api/room?' + new URLSearchParams({ op: 'highscores', game: def.id, device: myDevice() })), out = await res.json();
     body.innerHTML = '';
-    for (const b of out.boards) body.append(h('h4', null, b.label.includes('·') ? b.label.split(' · ')[1] : '5 rounds'), highList(b.top), b.best ? h('p', { class: 'small' }, 'Your best: ', h('b', null, String(b.best))) : null);
+    for (const b of out.boards) body.append(...[h('h4', null, b.label.includes('·') ? b.label.split(' · ')[1] : '5 rounds'), highList(b.top), b.best ? h('p', { class: 'small' }, 'Your best: ', h('b', null, String(b.best))) : null].filter(Boolean));
     body.append(h('p', { class: 'muted small' }, 'Names are never shown. A perfect round is worth 6, so the most you can score is 30.'));
   } catch { body.innerHTML = ''; body.append(h('p', { class: 'err' }, 'Could not load the scores.')); }
 }

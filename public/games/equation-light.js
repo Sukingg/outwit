@@ -44,7 +44,7 @@ GameUI['equation-light'] = (v, ctx) => {
     if (v.phase === 'guess') board.append(row(L.buf));
     for (let i = n + (v.phase === 'guess' ? 1 : 0); i < v.maxRounds; i++) board.append(row('', null));
     root.append(board);
-    if (v.phase === 'over') root.append(UI.banner(won ? 'You cracked the computer’s equation!' : 'Not this time. The equation was:', won ? 'win' : ''), won ? null : row(v.oppSecret, 'g'.repeat(v.len)));
+    if (v.phase === 'over') root.append(...[UI.banner(won ? 'You cracked the computer’s equation!' : 'Not this time. The equation was:', won ? 'win' : ''), won ? null : row(v.oppSecret, 'g'.repeat(v.len))].filter(Boolean));
     else root.append(keypad);
     return root;
   }
