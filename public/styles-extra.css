@@ -194,3 +194,6 @@ button.opt.on { background: var(--text); color: var(--bg); }
 
 .try-link .try-head { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px; }
 .tag.wip { background: rgb(255 184 0 / .2); color: var(--text); border: 1px solid rgb(255 184 0 / .55); }
+
+.try-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 24px; }
+.try-emoji { display: grid !important; place-items: center; font-size: 34px; width: 64px; height: 56px; border-radius: 12px; background: var(--panel2); }
