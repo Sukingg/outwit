@@ -76,5 +76,9 @@
   "dixit": [
     "The storyteller picks a card and gives a clue.",
     "After the vote you see whose card was whose."
+  ],
+  "bridge": [
+    "Bid for the contract. The highest bid wins and becomes the declarer.",
+    "The declarer called a card. Whoever holds it is the secret partner, and stays hidden until it is played."
   ]
 }

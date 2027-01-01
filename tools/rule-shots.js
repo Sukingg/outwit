@@ -135,6 +135,19 @@ const SCENES = {
     g.action(g.turn, { type: 'show', from: 0, count: 1 });
     return [first, shot('Show something stronger, or scout a card from the table.', g, g.turn)];
   },
+  bridge() {
+    const g = make('bridge', 4), go = (id, d) => g.action(id, d), turn = () => g.view('a').turn;
+    go(turn(), { type: 'pass' }); go(turn(), { type: 'bid', level: 1, strain: 'H' }); go(turn(), { type: 'pass' });
+    const first = shot('Bid for the contract. The highest bid wins and becomes the declarer.', g, turn());
+    go(turn(), { type: 'bid', level: 2, strain: 'H' }); for (let i = 0; i < 3; i++) go(turn(), { type: 'pass' });
+    const declarer = turn();
+    const held = new Set(g.hands[g.contract.declarer].map(c => c.r + c.s));
+    const pick = ['A♠', 'K♠', 'A♦', 'A♣'].map(x => ({ r: x.slice(0, -1), s: x.slice(-1) })).find(c => !held.has(c.r + c.s));
+    go(declarer, { type: 'call', card: pick });
+    for (let i = 0; i < 6; i++) { const id = turn(); go(id, { type: 'play', card: g.view(id).legal[0] }); }
+    const partner = g.order[g.partnerSeat];
+    return [first, shot('The declarer called a card. Whoever holds it is the secret partner, and stays hidden until it is played.', g, partner)];
+  },
   'tower-of-equations'() {
     const g = make('tower-of-equations', 3);
     const first = shot('Each round: a target number and a tower height. Work it out on your own copy.', g, 'a');
@@ -210,12 +223,14 @@ async function main() {
   };
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: 1.6, mobile: true });
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
-  await cdp('Page.navigate', { url: base + '/' });
+  await cdp('Page.navigate', { url: base + '/?festive=0' }); // no holiday banner or confetti in the pictures
   await sleep(2500);
   await run(`const st = document.createElement('style'); st.textContent = '.topbar, .fine { display: none } body::before { display: none } html { background: #f3eefc } main { padding: 12px }'; document.head.append(st); 0`);
 
-  const captions = {};
+  const only = process.env.ONLY; // ONLY=bridge npm run shots: redo one game and keep the others' pictures and captions
+  const captions = only && fs.existsSync(CAPTIONS) ? JSON.parse(fs.readFileSync(CAPTIONS, 'utf8')) : {};
   for (const [id, scene] of Object.entries(SCENES)) {
+    if (only && id !== only) continue;
     const shots = await scene();
     captions[id] = [];
     for (const [i, s] of shots.entries()) {
