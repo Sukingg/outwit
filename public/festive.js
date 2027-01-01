@@ -1,5 +1,5 @@
 // A festive touch that follows the Singapore calendar: a greeting bar, a string of lights, a badge on the logo, a short burst of
-// confetti (some themes) and light falling decorations. Each theme switches itself on for its holiday (see THEMES and windows()).
+// confetti (some themes) and light falling decorations (snow, glyphs, or fireworks for New Year). Each theme switches itself on for its holiday (see THEMES and windows()).
 // Fixed dates repeat every year. Lunar and religious holidays are listed per year in MOVING (2027 from the MOM list), so add
 // the next year's dates there when MOM publishes them; until then those themes simply stay off.
 // Preview any theme with ?festive=<id> (christmas, nye, ny, cny, valentines, fools, goodfriday, puasa, labour, mothers, vesak, haji,
@@ -11,8 +11,8 @@
   // greeting, banner (css), ink on the banner, badge on the logo, lights (4 colours), falling glyph (or 'snow'), confetti colours (or none)
   const THEMES = {
     christmas: { msg: '🎄 Happy holidays! Gather the family and friends for a game night.', bg: 'linear-gradient(90deg,#c8102e,#0b7a43)', ink: '#fff', badge: '', lights: ['#ff4d5e', '#ffc83d', '#22c37a', '#3d8bff'], fall: 'snow' },
-    nye: { msg: '🎆 Happy New Year’s Eve! One last game night of the year, then cheers to a great new one.', bg: 'linear-gradient(90deg,#1b1740,#6a2cc8 50%,#e8336b)', ink: '#fff', badge: '🥂', lights: [GOLD, '#ff5c8a', '#3d8bff', '#22c37a'], fall: 'snow', confetti: [GOLD, '#ff5c8a', '#3d8bff', '#22c37a', '#fff', '#b28cff'] },
-    ny: { msg: y => `🎉 Happy New Year ${y}! Here’s to a year of great game nights.`, bg: 'linear-gradient(90deg,#1b1740,#6a2cc8 50%,#e8336b)', ink: '#fff', badge: '🎉', lights: [GOLD, '#ff5c8a', '#3d8bff', '#22c37a'], fall: 'snow', confetti: [GOLD, '#ff5c8a', '#3d8bff', '#22c37a', '#fff', '#b28cff'] },
+    nye: { msg: '🎆 Happy New Year’s Eve! One last game night of the year, then cheers to a great new one.', bg: 'linear-gradient(90deg,#1b1740,#6a2cc8 50%,#e8336b)', ink: '#fff', badge: '🥂', lights: [GOLD, '#ff5c8a', '#3d8bff', '#22c37a'], fall: 'fireworks', confetti: [GOLD, '#ff5c8a', '#3d8bff', '#22c37a', '#fff', '#b28cff'] },
+    ny: { msg: y => `🎉 Happy New Year ${y}! Here’s to a year of great game nights.`, bg: 'linear-gradient(90deg,#1b1740,#6a2cc8 50%,#e8336b)', ink: '#fff', badge: '🎉', lights: [GOLD, '#ff5c8a', '#3d8bff', '#22c37a'], fall: 'fireworks', confetti: [GOLD, '#ff5c8a', '#3d8bff', '#22c37a', '#fff', '#b28cff'] },
     cny: { msg: '🧧 Gong Xi Fa Cai! Gather the family for a game night.', bg: 'linear-gradient(90deg,#b3001b,#e8352b 50%,#b3001b)', ink: '#fff3c4', badge: '🏮', lights: ['#e8352b', GOLD, '#e8352b', GOLD], fall: { glyph: '●', cols: [GOLD, '#ffb300'] }, confetti: ['#e8352b', GOLD, '#fff3c4', '#ff7a45'] },
     valentines: { msg: '💌 Happy Valentine’s Day! Challenge your favourite person to a game.', bg: 'linear-gradient(90deg,#c2185b,#ff5c8a 50%,#c2185b)', ink: '#fff', badge: '💖', lights: ['#ff5c8a', '#ffffff', '#ff8fb3', '#c2185b'], fall: { glyph: '♥', cols: ['#ff5c8a', '#ff8fb3', '#ffb3cc'] } },
     fools: { msg: '🤡 Happy April Fools’ Day! Nothing here is rigged. Probably.', bg: 'linear-gradient(90deg,#6a2cc8,#22c37a 50%,#ffb300)', ink: '#fff', badge: '🤪', lights: ['#ff5c8a', '#ffd24a', '#22c37a', '#3d8bff'], fall: { glyph: '?', cols: ['#ffd24a', '#22c37a', '#ff5c8a'] } },
@@ -70,7 +70,7 @@
   function addButton(isOff) {
     const slot = document.querySelector('.top-right'); if (!slot || document.getElementById('festive-btn')) return;
     const b = document.createElement('button');
-    b.id = 'festive-btn'; b.className = 'link'; b.textContent = id === 'christmas' || id === 'nye' || id === 'ny' ? '❄️' : '🎉'; b.title = isOff ? 'Turn on the festive touch' : 'Turn off the festive touch'; b.setAttribute('aria-label', b.title);
+    b.id = 'festive-btn'; b.className = 'link'; b.textContent = id === 'christmas' ? '❄️' : id === 'nye' || id === 'ny' ? '🎆' : '🎉'; b.title = isOff ? 'Turn on the festive touch' : 'Turn off the festive touch'; b.setAttribute('aria-label', b.title);
     b.setAttribute('aria-pressed', String(!isOff));
     b.onclick = () => { try { localStorage.setItem('festive', isOff ? 'on' : 'off'); } catch {} location.reload(); };
     slot.append(b);
@@ -90,6 +90,38 @@
     requestAnimationFrame(tick);
   }
 
+  // Fireworks: a rocket climbs, bursts into sparks that fall and fade, every second or so. No trails, so it stays light.
+  function fireworks(c) {
+    const g = c.getContext('2d'); let w = 0, h = 0, last = 0, next = 0;
+    const cols = [GOLD, '#ff5c8a', '#3d8bff', '#22c37a', '#ffffff', '#b28cff', '#ff8a00'];
+    const size = () => { const r = devicePixelRatio || 1; w = innerWidth; h = innerHeight; c.width = w * r; c.height = h * r; g.setTransform(r, 0, 0, r, 0, 0); };
+    size(); addEventListener('resize', size);
+    const rockets = [], sparks = [];
+    const launch = () => { const x = w * (.12 + Math.random() * .76), top = h * (.12 + Math.random() * .3); rockets.push({ x, y: h + 10, ty: top, v: 520 + Math.random() * 160, col: cols[Math.floor(Math.random() * cols.length)] }); };
+    const explode = r => {
+      const n = 44, col2 = cols[Math.floor(Math.random() * cols.length)];
+      for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * .2, sp = 90 + Math.random() * 150; sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, ttl: 1.1 + Math.random() * .7, col: i % 3 ? r.col : col2 }); }
+    };
+    const frame = t => {
+      requestAnimationFrame(frame);
+      if (document.hidden) { last = t; return; }
+      const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+      if (t > next) { launch(); next = t + 900 + Math.random() * 900; }
+      g.clearRect(0, 0, w, h);
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i]; r.y -= r.v * dt; r.v *= .99;
+        g.globalAlpha = 1; g.fillStyle = r.col; g.fillRect(r.x - 1, r.y, 2, 8);
+        if (r.y <= r.ty) { explode(r); rockets.splice(i, 1); }
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i]; p.life += dt; if (p.life > p.ttl) { sparks.splice(i, 1); continue; }
+        p.vy += 140 * dt; p.vx *= .985; p.x += p.vx * dt; p.y += p.vy * dt;
+        g.globalAlpha = Math.max(0, 1 - p.life / p.ttl); g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, 2.2, 0, 6.283); g.fill();
+      }
+    };
+    requestAnimationFrame(frame);
+  }
+
   function start() {
     const root = document.documentElement, L = theme.lights;
     root.classList.add('festive'); root.dataset.festive = id;
@@ -106,6 +138,7 @@
     if (theme.confetti && !calm && !sessionStorage.getItem('fx-' + id)) { try { sessionStorage.setItem('fx-' + id, '1'); } catch {} burst(theme.confetti); }
     if (calm || !theme.fall) return; // no falling decorations for those who ask for less motion
     const c = document.createElement('canvas'); c.className = 'festive-snow'; c.setAttribute('aria-hidden', 'true'); document.body.append(c);
+    if (theme.fall === 'fireworks') return fireworks(c);
     const g = c.getContext('2d'); let w = 0, h = 0, flakes = [], last = 0, ink = '#fff', checked = -9999;
     const snow = theme.fall === 'snow', glyph = !snow && theme.fall;
     // white flakes on a dark page, soft blue ones on a light page
