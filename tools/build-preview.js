@@ -5,7 +5,10 @@ const root = path.join(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const safe = s => s.replace(/<\/script/gi, '<\\/script');
 
-const gameFiles = fs.readdirSync(path.join(root, 'games')).filter(f => f.endsWith('.js'));
+// `node tools/build-preview.js --only=bridge --out=public/admin-preview-bridge.html` builds a one-game preview.
+const arg = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').slice(n.length + 3);
+const only = arg('only'), outFile = arg('out') || 'dist/preview.html';
+const gameFiles = fs.readdirSync(path.join(root, 'games')).filter(f => f.endsWith('.js') && (!only || f === only + '.js' || f.startsWith('_')));
 const gameNames = gameFiles.filter(f => !f.startsWith('_') && f !== 'index.js').map(f => f.replace(/\.js$/, ''));
 const modules = gameFiles.map(f => `__def('./${f.replace(/\.js$/, '')}', function (module, exports, require) {\n${read('games/' + f)}\n});`).join('\n');
 
@@ -25,7 +28,8 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Outwit preview</title>
+<title>Outwit preview${only ? ': ' + only : ''}</title>
+<meta name="robots" content="noindex, nofollow">
 <meta name="claude:search" content="A playable preview of a hub of seven strategy and bluffing party games: lowest unique number, memory poker, a sniping hold'em variant, a wall-building territory game, a word clue game, an equation-guessing traffic light game and a dot-linking puzzle. Everyone plays on one screen by switching seats, on a dark card-table style board.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
@@ -71,8 +75,8 @@ ${safe(read('tools/preview-shell.js'))}
 </body>
 </html>
 `;
-fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-fs.writeFileSync(path.join(root, 'dist', 'preview.html'), html);
-console.log('wrote dist/preview.html', (html.length / 1024).toFixed(0) + ' KB');
+fs.mkdirSync(path.dirname(path.join(root, outFile)), { recursive: true });
+fs.writeFileSync(path.join(root, outFile), html);
+console.log('wrote ' + outFile, (html.length / 1024).toFixed(0) + ' KB');
 }
 main();

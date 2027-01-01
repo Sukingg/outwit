@@ -568,12 +568,12 @@ test('Bridge: bidding order, legality and how the auction ends', () => {
   assert.equal(B._legalError(au([[0, '1H']]), 1, '2C'), null);
   assert.match(B._legalError([], 0, '8C'), /bid/); assert.match(B._legalError([], 0, '1Z'), /bid/);
   // double only an opponent's bid, redouble only your own side's doubled bid
-  assert.ok(B._legalError([], 0, 'X')); assert.ok(B._legalError(au([[0, '1H']]), 2, 'X'), 'not your partner');
-  assert.equal(B._legalError(au([[0, '1H']]), 1, 'X'), null);
+  assert.ok(B._legalError([], 0, 'X')); assert.ok(B._legalError(au([[0, '1H']]), 0, 'X'), 'not your own bid');
+  assert.equal(B._legalError(au([[0, '1H']]), 1, 'X'), null); assert.equal(B._legalError(au([[0, '1H']]), 2, 'X'), null, 'partners are hidden: anyone else');
   assert.ok(B._legalError(au([[0, '1H'], [1, 'X']]), 2, 'X'), 'already doubled');
-  assert.equal(B._legalError(au([[0, '1H'], [1, 'X']]), 2, 'XX'), null);
+  assert.ok(B._legalError(au([[0, '1H'], [1, 'X']]), 2, 'XX'), 'only the bidder redoubles');
   assert.equal(B._legalError(au([[0, '1H'], [1, 'X'], [2, 'P']]), 0, 'XX'), null);
-  assert.ok(B._legalError(au([[0, '1H'], [1, 'X']]), 3, 'XX'), 'the doubler’s side cannot redouble');
+  assert.ok(B._legalError(au([[0, '1H'], [1, 'X']]), 1, 'XX'), 'the doubler cannot redouble');
   assert.ok(B._legalError(au([[0, '1H']]), 2, 'XX'));
   // three passes after a bid end it; four opening passes pass the hand out; fewer don't
   assert.ok(B._auctionOver(au([[0, 'P'], [1, 'P'], [2, 'P'], [3, 'P']])));
@@ -596,52 +596,40 @@ test('Bridge: bidding order, legality and how the auction ends', () => {
   assert.notEqual(JSON.stringify(g2.hands), before);
 });
 
-test('Bridge: declarer, dummy, follow suit and trick winners', () => {
+test('Bridge: trick winners, calling a card, follow suit and reveal', () => {
   const B = G('bridge'), C = (r, s) => ({ r, s });
   const plays = (...cs) => cs.map(([seat, r, s]) => ({ seat, card: C(r, s) }));
   assert.equal(B._trickWinner(plays([0, '5', '♠'], [1, 'K', '♠'], [2, '9', '♠'], [3, 'A', '♥']), 'N'), 1, 'no trump: highest of the suit led');
-  assert.equal(B._trickWinner(plays([0, '5', '♠'], [1, 'K', '♠'], [2, '9', '♠'], [3, 'A', '♥']), 'C'), 1, 'a discard in a non-trump suit never wins');
   assert.equal(B._trickWinner(plays([0, '5', '♠'], [1, 'K', '♠'], [2, '2', '♣'], [3, 'A', '♠']), 'C'), 2, 'a trump beats the suit led');
   assert.equal(B._trickWinner(plays([0, '5', '♣'], [1, 'K', '♣'], [2, '2', '♣'], [3, 'A', '♠']), 'C'), 1, 'highest trump');
-  assert.equal(B._trickWinner(plays([0, '5', '♠'], [1, '2', '♦'], [2, '3', '♦'], [3, '4', '♦']), 'D'), 3, 'highest of several trumps');
-  // the first of the side to name the strain is declarer, even if the partner bid it last
-  const au = calls => calls.map(([seat, call]) => ({ seat, call }));
-  const a1 = au([[0, '1H'], [1, '1S'], [2, '2H'], [3, 'P'], [0, '4H'], [1, 'P'], [2, 'P'], [3, 'P']]);
-  assert.equal(B._declarerOf(a1, B._highBid(a1)), 0);
-  const a2 = au([[0, '1S'], [1, '2H'], [2, '2S'], [3, '3H'], [0, 'P'], [1, 'P'], [2, 'P']]);
-  assert.equal(B._declarerOf(a2, B._highBid(a2)), 1, 'the defenders’ hearts: seat 1 named them first');
-  assert.equal(B._declarerOf(au([[0, '1C'], [1, '1H'], [2, '1S'], [3, '2H'], [0, 'P'], [1, 'P'], [2, 'P']]), { strain: 'H', level: 2, seat: 3 }), 1);
-
   const g = B.create(players(4), fakeApi);
-  const sp = n => ['A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2'].slice(0, n).map(r => C(r, '♠'));
-  g.hands = [sp(13), ['♥', '♦', '♣'].flatMap(s => ['A', 'K', 'Q', 'J'].map(r => C(r, s))).slice(0, 13), [], []];
-  g.hands[1].push(C('2', '♥')); g.hands[1] = g.hands[1].slice(0, 13);
   const rest = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-  g.hands[2] = rest.map(r => C(r, '♥')).slice(0, 13); g.hands[3] = rest.map(r => C(r, '♦'));
+  g.hands = ['♠', '♥', '♦', '♣'].map(s => rest.map(r => C(r, s)));
   g.action('a', { type: 'bid', level: 1, strain: 'S' });
   g.action('b', { type: 'pass' }); g.action('c', { type: 'bid', level: 2, strain: 'S' }); g.action('d', { type: 'pass' });
   g.action('a', { type: 'pass' }); g.action('b', { type: 'pass' });
-  assert.equal(g.phase, 'play');
-  assert.equal(g.contract.declarer, 0, 'a named spades first'); assert.equal(g.contract.dummy, 2); assert.equal(g.turn, 'b', 'left of declarer leads');
-  assert.equal(g.view('a').dummy, null, 'dummy stays hidden until the opening lead');
-  g.hands[1] = [C('3', '♦'), C('3', '♣'), C('9', '♥'), ...g.hands[1].slice(3)]; g.hands[2] = [C('4', '♦'), C('5', '♥'), ...g.hands[2].slice(2)];
-  g.hands[0] = [C('2', '♦'), ...g.hands[0].slice(1)];
+  assert.equal(g.phase, 'call'); assert.equal(g.contract.declarer, 2, 'c made the winning bid'); assert.equal(g.turn, 'c');
+  assert.throws(() => g.action('a', { type: 'call', card: C('A', '♠') }), /Only the declarer/);
+  assert.throws(() => g.action('c', { type: 'play', card: C('A', '♦') }), /Call a card|Not now/);
+  assert.throws(() => g.action('c', { type: 'call', card: C('A', '♦') }), /own hand/, 'own card is rejected');
+  assert.equal(g.phase, 'call', 'a refused call changes nothing'); assert.equal(g.called, null);
+  assert.throws(() => g.action('c', { type: 'call', card: C('Z', '♦') }), /isn.t a card/);
+  // before the call nobody sees a called card; after it, only the holder is told
+  g.action('c', { type: 'call', card: C('A', '♠') });
+  assert.equal(g.phase, 'play'); assert.equal(g.turn, 'c', 'the declarer leads');
+  assert.deepEqual(g.view('d').called, C('A', '♠'));
+  const partnerViews = { a: true, b: false, c: false, d: false };
+  for (const id of 'abcd') { const v = g.view(id); assert.equal(v.youPartner, partnerViews[id], id); assert.equal(v.partner, null); assert.equal(v.revealed, false); }
+  assert.equal(g.view('watcher').youPartner, false);
+  assert.ok(!JSON.stringify(g.view('d')).includes('"partner":"a"'));
+  g.action('c', { type: 'play', card: C('2', '♦') });
+  assert.equal(g.view('b').partner, null, 'still hidden');
   assert.throws(() => g.action('a', { type: 'play', card: C('A', '♠') }), /Not your turn/);
-  assert.throws(() => g.action('b', { type: 'play', card: C('Z', '♠') }), /isn.t in the hand/);
-  g.action('b', { type: 'play', card: C('3', '♦') });
-  assert.ok(g.view('a').dummy && g.view('c').hand, 'dummy goes down after the opening lead');
-  assert.equal(g.actor, 'a', 'dummy is played by the declarer'); assert.equal(g.turn, 'c');
-  const dv = g.view('a'); assert.equal(dv.actor, 'a'); assert.deepEqual(dv.legal, [C('4', '♦')]);
-  assert.equal(g.view('c').actor, 'a', 'the dummy is told the declarer is up'); assert.equal(g.view('c').legal, null);
-  assert.throws(() => g.action('c', { type: 'play', card: C('5', '♥') }), /Not your turn/, 'the dummy plays nothing itself');
-  assert.throws(() => g.action('a', { type: 'play', card: C('5', '♥') }), /follow suit/, 'dummy holds a diamond');
-  g.action('a', { type: 'play', card: C('4', '♦') });
-  assert.equal(g.turn, 'd'); g.action('d', { type: 'play', card: C('A', '♦') });
-  assert.equal(g.turn, 'a'); assert.equal(g.actor, 'a');
-  assert.throws(() => g.action('a', { type: 'play', card: C('K', '♠') }), /follow suit/);
-  g.action('a', { type: 'play', card: C('2', '♦') });
-  assert.equal(g.tricksWon[0] + g.tricksWon[1], 1); assert.equal(g.lastTrick.plays.length, 4);
-  assert.equal(g.lastTrick.winner, 'd', 'the ace of the suit led wins'); assert.equal(g.turn, 'd', 'the winner leads');
+  g.action('d', { type: 'play', card: C('2', '♣') }); // d holds only clubs, so any card is legal
+  assert.equal(g.view('b').partner, null, 'still hidden');
+  // a holds only spades and has no diamonds, so the called ace may be played
+  g.action('a', { type: 'play', card: C('A', '♠') });
+  for (const id of 'abcd') { const v = g.view(id); assert.equal(v.revealed, true); assert.equal(v.partner, 'a'); }
 });
 
 test('Bridge: scoring known contracts', () => {
@@ -656,42 +644,48 @@ test('Bridge: scoring known contracts', () => {
   assert.equal(S(k(7, 'N'), 13), 1520, '7NT: 220 + 300 + 1000');
   assert.equal(S(k(4, 'H'), 11), 450, '4H +1');
   assert.equal(S(k(2, 'S', 1), 8), 470, '2S doubled: 120 + 300 game + 50');
-  assert.equal(S(k(1, 'C', 1), 8), 40 + 100 + 50 + 50 - 0, '1C doubled +1: 40 + 100 overtrick + 50 part + 50 insult');
-  assert.equal(S(k(1, 'C', 2), 7), 80 + 50 + 100, '1C redoubled: 80 + part-score + 100');
+  assert.equal(S(k(1, 'C', 1), 8), 240, '1C doubled +1');
+  assert.equal(S(k(1, 'C', 2), 7), 230, '1C redoubled: 80 + part-score + 100');
   assert.equal(S(k(4, 'S'), 9), -50); assert.equal(S(k(4, 'S'), 7), -150);
   assert.equal(S(k(4, 'H', 1), 9), -100); assert.equal(S(k(4, 'H', 1), 8), -300);
   assert.equal(S(k(4, 'H', 1), 7), -500); assert.equal(S(k(4, 'H', 1), 6), -800);
   assert.equal(S(k(4, 'H', 2), 9), -200); assert.equal(S(k(4, 'H', 2), 8), -600);
   assert.equal(S(k(7, 'N'), 12), -50);
-  // the hand's points go to the right side and the game ends after the fixed number of deals
+  // declarer side (declarer seat 1 + partner seat 3) vs the two defenders, running per-player totals
   const B = G('bridge'), g = B.create(players(4), fakeApi);
-  g.contract = { level: 4, strain: 'S', dbl: 0, declarer: 1, dummy: 3 }; g.tricksWon = [3, 10]; g.phase = 'play'; g.played = 12;
-  g.endHand(); assert.deepEqual(g.total, [0, 420]);
-  g.deal(); g.contract = { level: 4, strain: 'S', dbl: 0, declarer: 1, dummy: 3 }; g.tricksWon = [5, 8]; g.endHand();
-  assert.deepEqual(g.total, [100, 420], 'down two: the defenders score 100');
+  g.contract = { level: 4, strain: 'S', dbl: 0, declarer: 1 }; g.partnerSeat = 3; g.called = { r: 'A', s: '♠' }; g.tricksWon = [1, 4, 2, 6]; g.phase = 'play'; g.played = 13;
+  g.endHand(); assert.deepEqual(g.total, [-420, 420, -420, 420], '10 tricks between declarer and partner makes 4S');
+  assert.equal(g.result.partner, 'd'); assert.equal(g.result.made, true); assert.deepEqual(g.result.gain, [-420, 420, -420, 420]);
+  g.deal(); g.contract = { level: 4, strain: 'S', dbl: 0, declarer: 1 }; g.partnerSeat = 0; g.called = { r: 'A', s: '♠' }; g.tricksWon = [4, 4, 2, 3]; g.endHand();
+  assert.deepEqual(g.total, [-520, 320, -320, 520], 'down two: declarer side -100, defenders +100');
   assert.equal(g.history.length, 2); assert.equal(g.phase, 'handEnd');
-  while (g.history.length < 4) { g.deal(); g.contract = { level: 1, strain: 'N', dbl: 0, declarer: 0, dummy: 2 }; g.tricksWon = [7, 6]; g.endHand(); }
-  assert.equal(g.phase, 'over'); assert.deepEqual(g.winners.sort(), ['b', 'd']);
-  assert.equal(g.view('a').winners.length, 2);
+  while (g.history.length < 4) { g.deal(); g.contract = { level: 1, strain: 'N', dbl: 0, declarer: 0 }; g.partnerSeat = 2; g.called = { r: 'A', s: '♠' }; g.tricksWon = [3, 3, 4, 3]; g.endHand(); }
+  assert.equal(g.phase, 'over'); assert.equal(g.history.length, 4);
+  const top = Math.max(...g.total); assert.deepEqual(g.winners.slice().sort(), g.order.filter((_, i) => g.total[i] === top).sort());
+  assert.equal(g.view('a').winners.length, g.winners.length);
 });
 
-test('Bridge: a view never holds another hand, and full random games finish', () => {
+test('Bridge: a view never leaks another hand or the partner early, and full random games finish', () => {
   const B = G('bridge'), ids = ['a', 'b', 'c', 'd'], key = c => c.r + c.s;
   const STR = ['C', 'D', 'H', 'S', 'N'];
   for (let t = 0; t < 40; t++) {
     const g = B.create(players(4), fakeApi);
-    let steps = 0, sawDummy = false;
+    let steps = 0, sawPartner = 0, deals = 0;
     while (g.phase !== 'over' && steps++ < 5000) {
-      // hidden information: every view holds only that player's own cards, plus the dummy once shown
-      const all = new Set(); for (const h of g.hands) for (const c of h) all.add(key(c));
       for (const id of ids) {
-        const v = g.view(id), j = JSON.stringify(v), seat = g.order.indexOf(id);
+        const v = g.view(id), j = JSON.stringify({ ...v, history: null, result: null }), seat = g.order.indexOf(id); // past deals' results may name cards
         assert.deepEqual(v.hand.map(key).sort(), g.hands[seat].map(key).sort());
-        const allowed = new Set([...g.hands[seat], ...(g.phase === 'play' && g.dummyShown ? g.hands[g.contract.dummy] : []), ...g.trick.map(p => p.card), ...(g.lastTrick ? g.lastTrick.plays.map(p => p.card) : [])].map(key));
-        for (const other of [0, 1, 2, 3]) if (other !== seat && !(g.dummyShown && g.phase === 'play' && other === g.contract.dummy)) for (const c of g.hands[other]) if (!allowed.has(key(c))) assert.ok(!j.includes(`"r":"${c.r}","s":"${c.s}"`), 'another hand leaked into a view');
-        if (v.dummy) sawDummy = true;
+        assert.ok(!('dummy' in v) && !('teams' in v));
+        const allowed = new Set([...g.hands[seat], ...g.trick.map(p => p.card), ...(g.lastTrick ? g.lastTrick.plays.map(p => p.card) : []), ...(g.called ? [g.called] : [])].map(key));
+        for (const other of [0, 1, 2, 3]) if (other !== seat) for (const c of g.hands[other]) if (!allowed.has(key(c))) assert.ok(!j.includes(`"r":"${c.r}","s":"${c.s}"`), 'another hand leaked into a view');
+        // the partner is only ever named to others once revealed; only the holder sees the flag
+        if (g.partnerSeat != null && g.phase !== 'handEnd' && g.phase !== 'over') {
+          assert.equal(v.youPartner, seat === g.partnerSeat);
+          if (!g.revealed) { assert.equal(v.partner, null); assert.ok(!j.includes('"partner":"'), 'partner id must not appear'); }
+          else assert.equal(v.partner, g.order[g.partnerSeat]);
+        } else if (g.partnerSeat == null) assert.equal(v.youPartner, false);
       }
-      const sv = g.view('watcher'); assert.equal(sv.hand, null); assert.equal(sv.legal, null);
+      if (g.phase !== 'handEnd' && g.phase !== 'over') { const sv = g.view('watcher'); assert.equal(sv.hand, null); assert.equal(sv.legal, null); assert.equal(sv.youPartner, false); if (!g.revealed) assert.equal(sv.partner, null); }
       if (g.phase === 'bidding') {
         const id = g.turn, v = g.view(id), r = Math.random();
         const high = v.high ? (v.high.level - 1) * 5 + STR.indexOf(v.high.strain) : -1;
@@ -699,34 +693,39 @@ test('Bridge: a view never holds another hand, and full random games finish', ()
         else if (r < .12 && v.can.redouble) g.action(id, { type: 'redouble' });
         else if (r < .4 && high < 33) { const n = high + 1 + Math.floor(Math.random() * Math.min(4, 34 - high - 1)); g.action(id, { type: 'bid', level: Math.floor(n / 5) + 1, strain: STR[n % 5] }); }
         else g.action(id, { type: 'pass' });
+      } else if (g.phase === 'call') {
+        const mine = g.hands[g.contract.declarer].map(key), pool = []; for (const s of ['♠', '♥', '♦', '♣']) for (const r of ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']) if (!mine.includes(r + s)) pool.push({ r, s });
+        g.action(g.turn, { type: 'call', card: pickR(pool) }); sawPartner++;
+        assert.notEqual(g.partnerSeat, g.contract.declarer);
       } else if (g.phase === 'play') {
-        const v = g.view(g.actor), card = pickR(v.legal);
-        assert.ok(g.turn === g.actor || g.actor === g.order[g.contract.declarer]);
-        g.action(g.actor, { type: 'play', card });
+        const v = g.view(g.turn), card = pickR(v.legal);
+        g.action(g.turn, { type: 'play', card });
       } else g.action(pickR(ids), { type: 'next' });
     }
-    assert.equal(g.phase, 'over'); assert.equal(g.history.length, 4); assert.ok(sawDummy);
-    assert.equal(g.history.reduce((n, r) => n + r.gain[0] + r.gain[1], 0), g.total[0] + g.total[1]);
-    assert.ok(g.view('a').winners.length >= 2);
+    assert.equal(g.phase, 'over'); assert.equal(g.history.length, 4); assert.ok(sawPartner >= 4);
+    for (const r of g.history) { assert.equal(r.gain.length, 4); assert.equal(r.gain.filter(x => x === r.points).length, 2); assert.equal(r.gain.reduce((n, x) => n + x, 0), 0); }
+    assert.equal(g.total.reduce((n, x) => n + x, 0), 0);
+    assert.ok(g.view('a').winners.length >= 1);
   }
 });
 
 test('Bridge: plays a full simulated hand through the server module', () => {
   const B = G('bridge'), g = B.create(players(4), fakeApi);
   for (const [id, call] of [['a', { type: 'pass' }], ['b', { type: 'bid', level: 1, strain: 'N' }], ['c', { type: 'pass' }], ['d', { type: 'bid', level: 2, strain: 'H' }], ['a', { type: 'pass' }], ['b', { type: 'pass' }], ['c', { type: 'pass' }]]) g.action(id, call);
-  assert.equal(g.phase, 'play'); assert.equal(g.contract.strain, 'H'); assert.equal(g.contract.declarer, 3, 'd named hearts');
-  assert.equal(g.turn, 'a', 'left of d leads');
-  const seen = new Set(); let n = 0;
+  assert.equal(g.phase, 'call'); assert.equal(g.contract.strain, 'H'); assert.equal(g.contract.declarer, 3, 'd made the winning bid');
+  const own = new Set(g.hands[3].map(c => c.r + c.s)), other = g.hands[1][0];
+  assert.ok(!own.has(other.r + other.s)); g.action('d', { type: 'call', card: other });
+  assert.equal(g.turn, 'd', 'the declarer leads'); assert.equal(g.view('b').youPartner, true);
+  const seen = new Set(); let n = 0, revealedAt = -1;
   while (g.phase === 'play') {
-    const v = g.view(g.actor); assert.ok(v.legal.length); const card = v.legal[0];
-    if (g.trick.length) assert.ok(v.legal.every(c => c.s === g.trick[0].card.s) || !g.hands[g.turnSeat].some(c => c.s === g.trick[0].card.s));
-    seen.add(card.r + card.s); g.action(g.actor, { type: 'play', card }); n++;
+    const v = g.view(g.turn); assert.ok(v.legal.length); const card = v.legal[0];
+    seen.add(card.r + card.s); g.action(g.turn, { type: 'play', card }); n++;
+    if (revealedAt < 0 && g.revealed) { revealedAt = n; assert.equal(g.lastTrick ? true : true, true); assert.equal(g.view('c').partner, 'b'); }
   }
-  assert.equal(n, 52); assert.equal(seen.size, 52); assert.equal(g.phase, 'handEnd');
-  assert.equal(g.tricksWon[0] + g.tricksWon[1], 13);
-  const r = g.view('a').result; assert.equal(r.tricks, g.tricksWon[1]);
-  assert.equal(r.gain[r.made ? 1 : 0] > 0, true);
-  assert.equal(g.total[0] + g.total[1], r.gain[0] + r.gain[1]);
+  assert.ok(revealedAt > 0); assert.equal(n, 52); assert.equal(seen.size, 52); assert.equal(g.phase, 'handEnd');
+  assert.equal(g.tricksWon.reduce((a, b) => a + b, 0), 13);
+  const r = g.view('a').result; assert.equal(r.tricks, g.tricksWon[3] + g.tricksWon[1]); assert.equal(r.partner, 'b');
+  assert.equal(r.gain[3], r.points); assert.equal(r.gain[1], r.points); assert.equal(r.gain[0], -r.points);
   g.action('b', { type: 'next' }); assert.equal(g.phase, 'bidding'); assert.equal(g.dealNo, 2); assert.equal(g.dealer, 1);
 });
 

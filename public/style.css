@@ -544,7 +544,9 @@ button.sc-slot { width: 30px; height: 68px; min-height: 0; padding: 0; border-ra
 .br-suit .pcard.off { opacity: .4; }
 .br-table { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 10px 0; min-height: 84px; }
 .br-play { display: grid; justify-items: center; gap: 2px; font-size: 12px; color: var(--muted); } .br-play.win b { color: var(--gold); }
-.br-dummy { border: 1px dashed var(--line); border-radius: 12px; padding: 6px 10px; margin: 8px 0; }
+.br-called { display: flex; gap: 12px; align-items: center; border: 1px solid var(--gold); border-radius: 12px; padding: 8px 12px; margin: 8px 0; background: var(--panel); } .br-called.mine { box-shadow: 0 0 0 2px var(--gold); }
+.br-secret { margin-top: 4px; font-weight: 700; color: var(--gold); }
+.br-pick .pcard.picked { outline: 2px solid var(--gold); transform: translateY(-6px); z-index: 2; }
 .br-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; } .br-meta span { padding: 5px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; color: var(--muted); } .br-meta b { color: var(--text); }
 /* suggestion box */
 .suggest { display: flex; justify-content: center; margin: 22px 0 8px; }

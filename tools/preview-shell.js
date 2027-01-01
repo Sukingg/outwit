@@ -9,7 +9,7 @@
   const R = { code: 'DEMO', players: [], selected: list[0].id, game: null };
   let viewer = 'p0', follow = true;
   const setSeats = n => { R.players = NAMES.slice(0, n).map((name, i) => ({ id: 'p' + i, name })); if (!R.players.some(p => p.id === viewer)) viewer = 'p0'; };
-  setSeats(3);
+  setSeats(list.length === 1 ? list[0].minPlayers : 3);
 
   function snapshot() {
     return {
