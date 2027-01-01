@@ -49,7 +49,8 @@ function roomItem(r) {
 // Playable one-screen previews of new games. You play all the seats yourself by switching between them.
 function previewsPanel() {
   const link = el('a', 'Open Bridge preview', 'btn'); link.href = '/admin-preview-bridge.html'; link.target = '_blank'; link.rel = 'noopener';
-  return panel('Game previews', note('Bridge: play all four seats yourself on one screen. Pick a seat above the table to see that player’s view, including who the secret partner is. Nothing here is saved or counted.'), box('div', 'actions', link));
+  const p = panel('Game previews', note('Bridge: play all four seats yourself on one screen. Pick a seat above the table to see that player’s view, including who the secret partner is. Nothing here is saved or counted.'), (() => { const a = box('div', 'actions', link); a.style.marginTop = '12px'; return a; })());
+  p.style.marginBottom = '14px'; return p;
 }
 function gameRows(games) {
   const most = Math.max(1, ...games.map(g => g.started));
@@ -163,6 +164,7 @@ function show(data) {
   const tile = (n, label) => box('div', 'tile', el('b', String(n)), el('span', label));
   add(out,
     box('div', 'tiles', tile(data.rooms.length, 'Active rooms'), tile(total, 'Games finished'), tile(people.length, 'Unique logins'), tile(data.suggestions.length, 'Suggestions')),
+    previewsPanel(),
     box('div', 'grid',
       box('div', 'col',
         panel('Active rooms', ...(data.rooms.length ? data.rooms.map(roomItem) : [note('No rooms right now.')]), note('Rooms close on their own after 6 hours with nobody in them.')),
@@ -176,7 +178,6 @@ function show(data) {
       box('div', 'col',
         data.daily ? dailyPanel(data.daily) : null,
         data.dailyPlayers ? dailyPlayersPanel(data.dailyPlayers) : null,
-        previewsPanel(),
         panel('Games played', ...gameRows(data.games), note('One game counts once, however many hands or rounds it has. “Started” includes games ended early or still going.')),
         panel('Unique logins', ...(people.length ? people.map(p => detailed(p, stats[p.name.toLowerCase()], data.games.map(g => g.name), box('div', 'item', face(p.name),
           box('div', 'grow', box('div', null, el('b', p.name), p.here ? el('span', 'you', 'tag') : null),
