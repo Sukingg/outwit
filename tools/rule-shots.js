@@ -135,6 +135,13 @@ const SCENES = {
     g.action(g.turn, { type: 'show', from: 0, count: 1 });
     return [first, shot('Show something stronger, or scout a card from the table.', g, g.turn)];
   },
+  poker() {
+    const g = make('poker', 4), go = (id, d) => g.action(id, d);
+    go(g.turn, { type: 'raise', to: 60 }); go(g.turn, { type: 'call' }); go(g.turn, { type: 'fold' }); go(g.turn, { type: 'call' });
+    const first = shot('Your two cards, the chips in the pot, and the betting so far.', g, g.turn);
+    const me = g.turn;
+    return [first, shot('Build a raise by tapping chips, or use Min, ½ pot, Pot and All in.', g, me, { to: 160 })];
+  },
   bridge() {
     const g = make('bridge', 4), go = (id, d) => g.action(id, d), turn = () => g.view('a').turn;
     go(turn(), { type: 'pass' }); go(turn(), { type: 'bid', level: 1, strain: 'H' }); go(turn(), { type: 'pass' });

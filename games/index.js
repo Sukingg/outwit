@@ -15,6 +15,7 @@ const list = [
   require('./splendor'),
   require('./scout'),
   require('./bridge'),
+  require('./poker'),
   require('./dixit'),
   require('./bananagrams'),
   require('./tower-of-equations'),

@@ -80,5 +80,9 @@
   "bridge": [
     "Bid for the contract. The highest bid wins and becomes the declarer.",
     "The declarer called a card. Whoever holds it is the secret partner, and stays hidden until it is played."
+  ],
+  "poker": [
+    "Your two cards, the chips in the pot, and the betting so far.",
+    "Build a raise by tapping chips, or use Min, ½ pot, Pot and All in."
   ]
 }

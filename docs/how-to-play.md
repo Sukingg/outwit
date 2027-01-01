@@ -6,6 +6,7 @@ _Generated from the in-app rules by `npm run docs`. Edit the rules in `games/`, 
 - [Memory Poker](#memory-poker) (2–4 players)
 - [Sniper Hold'em](#sniper-holdem) (2–8 players)
 - [Hit or Stay](#hit-or-stay) (2–8 players)
+- [Poker](#poker) (2–8 players)
 - [Wall Go](#wall-go) (2–4 players)
 - [Clue Me Not](#clue-me-not) (2–8 players)
 - [Equation Traffic Light](#equation-traffic-light) (1–2 players)
@@ -94,6 +95,26 @@ Everyone starts with **30 chips**. The deck has 35 cards: one 7, two 6s, three 5
 At 0 chips you're out. **Last player standing wins.** Each turn has 30 seconds; run out and you check (or fold if you owe) or stay.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/hit-stay-1.jpg" width="300" alt="Hit or Stay: Choose one of your three cards to show."><br><sub>Choose one of your three cards to show.</sub></td><td width="320" valign="top"><img src="../public/guide/hit-stay-2.jpg" width="300" alt="Hit or Stay: Hit for another card, or stay."><br><sub>Hit for another card, or stay.</sub></td></tr></table>
+
+## Poker
+
+*2–8 players.* No-limit Texas Hold'em with real chips. Bluff, raise and go all in. Most chips after 12 hands wins.
+
+Everyone starts with **1000 chips**. You get **2 private cards**, and **5 shared cards** are turned over in stages. Your hand is the best 5 cards out of your 2 and the 5 shared ones.
+
+Hand ranks, best first: **Straight flush, Four of a kind, Full house, Flush, Straight, Three of a kind, Two pair, One pair, High card**.
+
+- The dealer button moves round. The two players after it post the **small and big blind** (forced bets). The blinds go up every 3 hands.
+- **Pre-flop:** each player gets 2 cards, then betting starts with the player after the big blind.
+- **Flop** (3 shared cards), **turn** (1 more) and **river** (the last one), each followed by a round of betting, starting left of the dealer.
+- On your turn you can **fold** (give up the hand), **check** (bet nothing, if nobody has bet), **call** (match the bet), or **raise** (bet more). You can raise as much as you like, up to **all in**. A raise must be at least as big as the last raise.
+- **Showdown:** if more than one player is left after the river, the best hand takes the pot. If everyone else folds, you win without showing your cards.
+
+If you can't cover a bet you can go all in, and you can only win the part of the pot you matched. The rest forms a **side pot** for the others. Split pots share evenly.
+
+The game is 12 hands, or until one player has all the chips. Most chips at the end wins. Out of chips means you're out.
+
+<table><tr><td width="320" valign="top"><img src="../public/guide/poker-1.jpg" width="300" alt="Poker: Your two cards, the chips in the pot, and the betting so far."><br><sub>Your two cards, the chips in the pot, and the betting so far.</sub></td><td width="320" valign="top"><img src="../public/guide/poker-2.jpg" width="300" alt="Poker: Build a raise by tapping chips, or use Min, ½ pot, Pot and All in."><br><sub>Build a raise by tapping chips, or use Min, ½ pot, Pot and All in.</sub></td></tr></table>
 
 ## Wall Go
 

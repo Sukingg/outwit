@@ -116,6 +116,14 @@ const GUIDES = {
     ['Or scout', '<p>Take a card from either end of the table set, flip it if you like, and slot it anywhere in your hand. Its owner gets 1 point.</p><p>Once a round you may <b>Scout &amp; Show</b> in one turn.</p>', 2],
     ['Round end', '<p>It ends when someone empties their hand, or everyone else scouts and play returns to the set’s owner. Lose 1 point per card still in hand (that owner doesn’t).</p><p>Play one round per player.</p>'],
   ],
+  poker: [
+    ['The goal', '<p>No-limit Texas Hold’em with real chips. Everyone starts with <b>1000</b>. Finish with the most chips after 12 hands, or be the last one with any.</p>'],
+    ['The deal', '<p>You get <b>2 private cards</b>. Five <b>shared cards</b> come out in stages: 3 (the flop), then 1 (the turn), then 1 (the river). Your hand is the best 5 of your 2 and the 5 shared. Two players post forced bets, the <b>blinds</b>, which go up every 3 hands.</p>', 1],
+    ['Your move', '<p>Betting goes round the table after each stage. <b>Fold</b> to give up, <b>Check</b> if nobody has bet, <b>Call</b> to match the bet, or <b>Raise</b>. To raise, tap chips from the rack to build your bet, or use Min, ½ pot, Pot and All in. A raise must be at least as big as the last one.</p>', 2],
+    ['All in and side pots', '<p>If you can’t cover a bet you can go <b>all in</b> with what you have. You can only win the part of the pot you matched; the rest goes to a side pot for the others.</p>'],
+    ['Showdown', '<p>After the last round of betting, the best 5-card hand takes the pot, and ties split it. If everyone else folds, you win without showing your cards.</p>'],
+    ['Hand ranks, best first', '<ol><li>Straight flush</li><li>Four of a kind</li><li>Full house</li><li>Flush</li><li>Straight</li><li>Three of a kind</li><li>Two pair</li><li>One pair</li><li>High card</li></ol><p class="tip"><b>Tip:</b> the player to your left acts after you, so a raise from the last seat is the scariest.</p>'],
+  ],
   bridge: [
     ['The goal', '<p>Everyone plays for themselves over 4 deals, but the declarer gets a <b>secret partner</b> and nobody knows who it is. Bid for a contract, find your side, and win enough tricks. Highest personal total wins.</p>'],
     ['Bidding', '<p>Starting with the dealer, pass or bid. A bid is a number (1 to 7, meaning that many tricks <b>above six</b>) and a suit or no trump. It must beat the last bid: a higher number, or the same number in a higher suit (♣ ♦ ♥ ♠ then NT).</p><p>You can <b>Double</b> anyone else’s bid, and the bidder can <b>Redouble</b>. Three passes after a bid end the auction. Four passes at the start throws the hand in and it is dealt again.</p>'],

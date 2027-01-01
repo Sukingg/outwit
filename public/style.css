@@ -531,6 +531,9 @@ button.sc-card, .sc-card { display: flex; flex-direction: column; align-items: c
 .sc-card b { font-size: 24px; } .sc-card small { font-size: 12px; opacity: .55; transform: rotate(180deg); }
 button.sc-card.on { border-color: var(--gold); transform: translateY(-4px); } .sc-card.added { border-color: #22c37a; }
 button.sc-slot { width: 30px; height: 68px; min-height: 0; padding: 0; border-radius: 8px; background: var(--accent-soft); color: var(--gold); border: 2px dashed var(--gold); }
+/* Poker */
+.art-poker { background: linear-gradient(135deg, #b3261e, #5e0f0b); }
+.art-poker::after { content: ''; width: 22px; height: 22px; border-radius: 50%; border: 3px dashed #fff; box-shadow: inset 0 0 0 4px transparent, 0 0 0 2px rgb(255 255 255 / .35); }
 /* Bridge */
 .art-bridge { background: linear-gradient(135deg, #1f7a4d, #0e3b2a); }
 .art-bridge::after { content: '♠'; font-size: 24px; color: #fff; }
@@ -838,3 +841,20 @@ button.sp-deck small, .sp-card.back small { position: relative; display: block; 
 .daily-next { text-align: center; margin-top: 12px; }
 
 .daily-past { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 40vh; overflow: auto; }
+
+/* Poker chips */
+.pk-chip { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 3px dashed #fff; box-shadow: 0 0 0 1px #0006, 0 2px 0 #0005; background: var(--c); color: #fff; font-size: 9px; font-weight: 800; flex: none; }
+.pk-chip i { font-style: normal; background: #0004; border-radius: 999px; padding: 1px 3px; line-height: 1; }
+.pk-chip.d1 { --c: #8a8790; } .pk-chip.d5 { --c: #c0392b; } .pk-chip.d10 { --c: #2b6fd6; } .pk-chip.d50 { --c: #1e9b5a; }
+.pk-chip.d100 { --c: #1d1a22; } .pk-chip.d500 { --c: #7d3fc2; }
+.pk-pile { display: flex; align-items: flex-end; gap: 3px; min-height: 34px; } .pk-pile.empty { align-items: center; }
+.pk-col { display: flex; flex-direction: column-reverse; align-items: center; } .pk-col .pk-chip + .pk-chip { margin-bottom: -22px; } .pk-col small { font-size: 10px; color: var(--muted); }
+.pk-pile.sm .pk-chip { width: 22px; height: 22px; border-width: 2px; font-size: 0; } .pk-pile.sm .pk-chip i { display: none; } .pk-pile.sm .pk-col .pk-chip + .pk-chip { margin-bottom: -16px; }
+.pk-pile.big .pk-chip { width: 36px; height: 36px; font-size: 10px; }
+.pk-felt { display: block; text-align: center; } .pk-felt .cards { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.pk-felt .pcard.ghost { background: transparent; border: 2px dashed var(--line); box-shadow: none; }
+.pk-pot { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 10px; }
+.pk-stack, .pk-bet { display: flex; align-items: flex-end; gap: 6px; margin-top: 6px; justify-content: center; }
+.pk-raise { display: grid; gap: 8px; margin: 8px 0; } .pk-amount { display: flex; align-items: center; gap: 12px; } .pk-amount b { font-size: 22px; display: block; }
+.pk-rack { display: flex; gap: 10px; flex-wrap: wrap; } .pk-btn { background: var(--panel); border: 2px solid var(--line); border-radius: 50%; padding: 6px; min-width: 52px; min-height: 52px; display: grid; place-items: center; }
+.pk-btn .pk-chip { width: 38px; height: 38px; font-size: 11px; }

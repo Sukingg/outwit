@@ -14,7 +14,7 @@ function test(name, fn) {
 // Every successful move in every test below must come from someone the "Your turn" bar was pointing at,
 // and a game that still needs a move must be waiting on someone.
 const { turns, turnFor } = require('../lib/turns');
-const BETWEEN = { 'lowest-unique': ['result'], 'memory-poker': ['memorize', 'result'], 'sniper-holdem': ['result'], 'hit-stay': ['result'], 'word-clue': ['turnEnd', 'aiClue'], 'color-link': ['roundEnd'], 'code-names': ['teams'], 'sushi-go': ['roundEnd'], bridge: ['handEnd'], bananagrams: ['play'], 'tower-of-equations': ['think', 'undercut', 'result'], scout: ['roundEnd'], dixit: ['reveal'], 'flag-memory': ['memorize', 'reveal'], 'pattern-memory': ['memorize', 'reveal'] };
+const BETWEEN = { 'lowest-unique': ['result'], 'memory-poker': ['memorize', 'result'], 'sniper-holdem': ['result'], 'hit-stay': ['result'], poker: ['result'], 'word-clue': ['turnEnd', 'aiClue'], 'color-link': ['roundEnd'], 'code-names': ['teams'], 'sushi-go': ['roundEnd'], bridge: ['handEnd'], bananagrams: ['play'], 'tower-of-equations': ['think', 'undercut', 'result'], scout: ['roundEnd'], dixit: ['reveal'], 'flag-memory': ['memorize', 'reveal'], 'pattern-memory': ['memorize', 'reveal'] };
 const ANYONE = ['next', 'skipMemo', 'seat', 'begin', 'peel', 'dump', 'bid']; // Bananagrams and Tower of Equations is played by everyone at once, all the time
 const seen = new Set();
 for (const def of require('../games').list) {
@@ -554,6 +554,57 @@ test('Scout: sets and runs, scouting, random games', () => {
   g.action('b', { type: 'show', from: 0, count: 2 });
   assert.equal(g.taken.b, 2); assert.equal(g.owner, 'b');
   assert.equal(g.view('c').hand.length, 12); assert.equal(g.view('watcher').hand, null);
+});
+
+test('Poker: random bots finish, chips are never lost, and a view never shows another hand', () => {
+  const P = G('poker'), key = c => c.r + c.s, TOTAL = 1000;
+  for (let t = 0; t < 300; t++) {
+    const n = 2 + (t % 7), ids = players(n).map(p => p.id), g = P.create(players(n), fakeApi);
+    let steps = 0;
+    while (g.phase !== 'over' && steps++ < 4000) {
+      if (g.phase === 'bet') assert.equal(ids.reduce((x, id) => x + g.chips[id], 0) + g.pot, n * TOTAL, 'chips were lost');
+      for (const id of ids) {
+        const v = g.view(id), j = JSON.stringify({ ...v, result: null });
+        for (const other of ids) if (other !== id && g.hole[other] && g.phase === 'bet') for (const c of g.hole[other]) assert.ok(!j.includes(`"r":"${c.r}","s":"${c.s}"`), 'another hand leaked');
+        if (g.phase === 'bet') assert.equal(!!v.can, g.turn === id);
+      }
+      assert.equal(g.view('watcher').myHole, null);
+      if (g.phase === 'result') { g.action(pickR(ids), { type: 'next' }); continue; }
+      const id = g.turn, c = g.view(id).can, r = Math.random();
+      if (r < .15) g.action(id, { type: 'fold' });
+      else if (c.toCall === 0 && r < .6) g.action(id, { type: 'check' });
+      else if (c.canRaise && r < .75) g.action(id, { type: 'raise', to: r < .7 ? c.max : Math.min(c.max, c.min + Math.floor(Math.random() * 100)) });
+      else if (c.toCall > 0) g.action(id, { type: 'call' }); else g.action(id, { type: 'check' });
+    }
+    assert.equal(g.phase, 'over'); assert.equal(ids.reduce((x, id) => x + g.chips[id], 0), n * TOTAL);
+  }
+});
+
+test('Poker: blinds, illegal moves, side pots and who wins', () => {
+  const P = G('poker'), C = (r, s) => ({ r, s }), err = (g, id, d, re) => assert.throws(() => g.action(id, d), re);
+  const g = P.create(players(3), fakeApi); // a dealer, b small blind 10, c big blind 20, a acts first
+  assert.equal(g.dealer, 0); assert.deepEqual([g.bet.b, g.bet.c], [10, 20]); assert.equal(g.turn, 'a');
+  err(g, 'b', { type: 'call' }, /Not your turn/); err(g, 'a', { type: 'check' }, /match/); err(g, 'a', { type: 'raise', to: 30 }, /smallest raise/);
+  err(g, 'a', { type: 'raise', to: 5000 }, /only have/); err(g, 'a', { type: 'raise', to: 20 }, /more than/);
+  g.action('a', { type: 'call' }); g.action('b', { type: 'call' });
+  assert.equal(g.turn, 'c'); g.action('c', { type: 'check' }); // big blind gets the option
+  assert.equal(g.street, 1); assert.equal(g.board.length, 3); assert.equal(g.turn, 'b'); // first live player left of the dealer
+  // side pot: a is all in for 100, b and c go on to 300; c has the best hand, a the second best
+  const h = P.create(players(3), fakeApi);
+  h.chips = { a: 100, b: 1000, c: 1000 };
+  h.hole = { a: [C('K', '♠'), C('K', '♥')], b: [C('2', '♠'), C('3', '♦')], c: [C('A', '♠'), C('A', '♥')] };
+  h.board = [C('7', '♣'), C('8', '♦'), C('9', '♠'), C('J', '♦'), C('4', '♣')]; h.street = 3;
+  h.folded = { a: false, b: false, c: false }; h.dealt = { a: true, b: true, c: true }; h.allIn = { a: true, b: false, c: false };
+  h.total = { a: 100, b: 300, c: 300 }; h.bet = { a: 0, b: 0, c: 0 }; h.chips = { a: 0, b: 700, c: 700 };
+  h.showdown();
+  assert.deepEqual(h.result.won, { c: 700 }); assert.equal(h.chips.c, 1400); // c wins the side pot and the main pot
+  h.chips = { a: 0, b: 700, c: 700 }; h.hole.c = [C('2', '♣'), C('5', '♦')]; h.total = { a: 100, b: 300, c: 300 }; h.phase = 'bet'; h.showdown();
+  assert.equal(h.result.won.a, 300); assert.equal(h.result.won.c, 400); // the main pot to a's pair, the side pot to c's better high card
+  // everyone else folds: the last player takes the blinds
+  const f = P.create(players(3), fakeApi); f.action('a', { type: 'fold' }); f.action('b', { type: 'fold' });
+  assert.equal(f.phase, 'result'); assert.equal(f.result.won.c, 30); assert.equal(f.view('c').result.shown, null);
+  // heads-up: the dealer posts the small blind and acts first before the flop
+  const hu = P.create(players(2), fakeApi); assert.equal(hu.blinds.small, 'a'); assert.equal(hu.turn, 'a');
 });
 
 test('Bridge: bidding order, legality and how the auction ends', () => {
