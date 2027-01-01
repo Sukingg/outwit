@@ -1420,5 +1420,23 @@ async function e2e() {
   }
   server.close();
 }
+// Offline prototype: the compact handshake text rebuilds a valid data-channel SDP, and the browser-side hash matches Node's.
+test('Offline handshake: SDP packs to a short code and back', () => {
+  const { pack, unpack } = require('../tools/offline/sdp');
+  const sdp = ['v=0', 'o=- 1 2 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0', 'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0',
+    'a=candidate:1 1 udp 2113937151 192.168.1.5 50312 typ host generation 0', 'a=candidate:2 1 udp 2113937151 fe80::1 50312 typ host generation 0', 'a=candidate:3 1 udp 1677729535 1.2.3.4 50312 typ srflx raddr 0.0.0.0 rport 0',
+    'a=ice-ufrag:abcD', 'a=ice-pwd:0123456789abcdefghijkl', 'a=fingerprint:sha-256 ' + Array.from({ length: 32 }, (_, i) => (i * 7 % 256).toString(16).padStart(2, '0').toUpperCase()).join(':'), 'a=setup:actpass', 'a=mid:0', 'a=sctp-port:5000'].join('\r\n') + '\r\n';
+  const code = pack('o', sdp);
+  assert.ok(code.length < 140 && code.startsWith('OW1o~abcD~0123456789abcdefghijkl~'), code);
+  assert.ok(code.endsWith('~192.168.1.5/50312'), 'only usable host candidates are kept: ' + code);
+  const back = unpack('  ' + code.replace('~', '~\n') + ' ');
+  assert.equal(back.kind, 'o');
+  for (const line of ['a=ice-ufrag:abcD', 'a=ice-pwd:0123456789abcdefghijkl', 'a=setup:actpass', 'a=candidate:1 1 udp 2122260223 192.168.1.5 50312 typ host generation 0', 'a=fingerprint:sha-256 00:07:0E:15']) assert.ok(back.sdp.includes(line), line);
+  assert.equal(unpack(pack('a', sdp)).sdp.includes('a=setup:active'), true);
+  assert.throws(() => unpack('hello'), /not an Outwit/);
+  const sh = require('../tools/offline/crypto-shim'), nc = require('crypto');
+  assert.equal(sh.createHash('sha256').update('hs:abc' + 'x'.repeat(100)).digest('hex'), nc.createHash('sha256').update('hs:abc' + 'x'.repeat(100)).digest('hex'));
+});
+
 Promise.all([aiTest, judgeTest, ...later]).then(e2e).then(() => { passed++; console.log('✓ End-to-end room flow over HTTP'); console.log(`\n${passed} test groups passed${process.exitCode ? ', some FAILED' : ''}`); process.exit(process.exitCode || 0); })
   .catch(e => { console.error('✗ e2e', e); process.exit(1); });

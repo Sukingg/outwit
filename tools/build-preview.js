@@ -6,18 +6,25 @@ const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const safe = s => s.replace(/<\/script/gi, '<\\/script');
 
 // `node tools/build-preview.js --only=bridge --out=public/admin-preview-bridge.html` builds a one-game preview.
+// The pieces below are also used by tools/build-offline.js (the offline phone-to-phone prototype).
 const arg = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').slice(n.length + 3);
 const only = arg('only'), outFile = arg('out') || 'dist/preview.html';
+// Names of the game files (without .js) to include; `only` is one name or nothing for all.
+const gameNamesOf = only => fs.readdirSync(path.join(root, 'games')).filter(f => f.endsWith('.js') && !f.startsWith('_') && f !== 'index.js' && (!only || f === only + '.js')).map(f => f.replace(/\.js$/, ''));
+// The browser client (avatars, guides, app.js up to its boot section) and the per-game renderers, as source text.
+function clientSource(names) {
+  let app = read('public/avatars.js') + read('public/guides.js') + read('public/role-art.js') + read('public/app.js');
+  const cut = app.indexOf('\n// --- boot');
+  if (cut < 0) throw new Error('boot marker not found in app.js');
+  return { app: app.slice(0, cut), renderers: names.map(n => read('public/games/' + n + '.js')).join('\n') };
+}
+module.exports = { root, read, safe, gameNamesOf, clientSource };
+if (require.main !== module) return;
+
 const gameFiles = fs.readdirSync(path.join(root, 'games')).filter(f => f.endsWith('.js') && (!only || f === only + '.js' || f.startsWith('_')));
-const gameNames = gameFiles.filter(f => !f.startsWith('_') && f !== 'index.js').map(f => f.replace(/\.js$/, ''));
+const gameNames = gameNamesOf(only);
 const modules = gameFiles.map(f => `__def('./${f.replace(/\.js$/, '')}', function (module, exports, require) {\n${read('games/' + f)}\n});`).join('\n');
-
-let app = read('public/avatars.js') + read('public/guides.js') + read('public/role-art.js') + read('public/app.js');
-const cut = app.indexOf('\n// --- boot');
-if (cut < 0) throw new Error('boot marker not found in app.js');
-app = app.slice(0, cut);
-
-const renderers = gameNames.map(n => read('public/games/' + n + '.js')).join('\n');
+const { app, renderers } = clientSource(gameNames);
 
 const QRCode = require('qrcode');
 
