@@ -116,6 +116,13 @@ const GUIDES = {
     ['Or scout', '<p>Take a card from either end of the table set, flip it if you like, and slot it anywhere in your hand. Its owner gets 1 point.</p><p>Once a round you may <b>Scout &amp; Show</b> in one turn.</p>', 2],
     ['Round end', '<p>It ends when someone empties their hand, or everyone else scouts and play returns to the set’s owner. Lose 1 point per card still in hand (that owner doesn’t).</p><p>Play one round per player.</p>'],
   ],
+  bridge: [
+    ['The goal', '<p>Two partnerships (partners sit <b>opposite</b>) play 4 deals. Bid for a contract, then try to win enough tricks to make it. Highest total wins.</p>'],
+    ['Bidding', '<p>Starting with the dealer, pass or bid. A bid is a number (1 to 7, meaning that many tricks <b>above six</b>) and a suit or no trump. It must beat the last bid: a higher number, or the same number in a higher suit (♣ ♦ ♥ ♠ then NT).</p><p>You can <b>Double</b> an opposing bid, and they can <b>Redouble</b>. Three passes after a bid end the auction. Four passes at the start throws the hand in and it is dealt again.</p>'],
+    ['Declarer and dummy', '<p>The <b>declarer</b> is the player on the winning side who first named the trump suit. The player to their left leads. Then the declarer’s partner, the <b>dummy</b>, lays their hand face up, and the declarer plays both hands.</p>'],
+    ['Playing tricks', '<p>Tap a card to play it. You must <b>follow suit</b> if you can; only those cards light up. The highest trump wins the trick, or the highest card of the suit led if nobody trumps. The winner leads next.</p>'],
+    ['Scoring', '<p>Make your contract for points per trick, plus <b>300 for game</b> (100+ contract points) or 50 for a part-score, 500 for a small slam (6), 1000 for a grand slam (7), and overtricks. If you fall short, the other side scores for each trick you are down; doubling makes both bigger. Nobody is vulnerable.</p><p class="tip"><b>Tip:</b> tell your partner what you hold with your bids.</p>'],
+  ],
   'tower-of-equations': [
     ['The goal', '<p>Build a <b>tower of blocks</b> that adds up to the target, in as few moves as you dare to promise. First to <b>3 points</b> wins.</p>'],
     ['Read the blocks', '<p>Gold blocks are numbers; the coloured ones are operators like <b>+3</b> or <b>×5</b>. A tower has a <b>number on top</b> and operators below. It reads <b>top to bottom</b>, with × and ÷ before + and −: 5, +3, ×2 is 5 + 3 × 2 = <b>11</b>. Divisions must come out whole.</p>', 1],

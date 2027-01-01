@@ -21,6 +21,7 @@ _Generated from the in-app rules by `npm run docs`. Edit the rules in `games/`, 
 - [Splendor](#splendor) (2–4 players)
 - [Scout](#scout) (3–5 players)
 - [Dixit](#dixit) (3–8 players)
+- [Bridge](#bridge) (4 players)
 
 ## Lowest Unique
 
@@ -364,3 +365,15 @@ The first to **30 points** wins.
 The host picks a card pack: **Dreams** (drawings made for Outwit), **Paintings** (public domain art from the Art Institute of Chicago and the Cleveland Museum of Art) or both, or a themed pack of public domain pictures: **Science plates**, **Engravings**, **Alchemy & stars**, **Labels**, **Strange places** and **Mosaics & frescoes**. **Everything** mixes them all. Tap **See what’s in each pack** in the lobby to look at sample cards first, and tick several packs to play with them together.
 
 <table><tr><td width="320" valign="top"><img src="../public/guide/dixit-1.jpg" width="300" alt="Dixit: The storyteller picks a card and gives a clue."><br><sub>The storyteller picks a card and gives a clue.</sub></td><td width="320" valign="top"><img src="../public/guide/dixit-2.jpg" width="300" alt="Dixit: After the vote you see whose card was whose."><br><sub>After the vote you see whose card was whose.</sub></td></tr></table>
+
+## Bridge
+
+*4 players.* Classic trick-taking in two partnerships. Bid for a contract, then win enough tricks to make it.
+
+Four players in two **partnerships**: partners sit opposite, so seats 1 and 3 play seats 2 and 4. A standard 52-card deck, 13 cards each. The game is 4 deals, and the dealer moves on each time.
+
+**Bidding.** Starting with the dealer, each player in turn passes or bids. A bid is a number of tricks above six (1 to 7) and a trump suit or no trump, and must beat the last bid: a higher number, or the same number in a higher strain (clubs, diamonds, hearts, spades, no trump). You may **double** an opposing bid, and they may **redouble**. The auction ends after three passes following a bid. If all four pass, the hand is thrown in and dealt again.
+
+**Play.** The **declarer** is the player on the winning side who first named the trump suit. The player to the declarer's left leads. The declarer's partner is the **dummy**: their hand is laid face up after the first lead and the declarer plays both hands. You must **follow suit** if you can. The highest trump wins a trick, or the highest card of the suit led if no trump was played.
+
+**Scoring** (nobody is vulnerable). Contract tricks: 20 each in clubs or diamonds, 30 in hearts or spades, 40 then 30 each in no trump; doubled x2, redoubled x4. Making a contract also scores 300 for game (100 or more contract points) or 50 for a part-score, 500 for a small slam (6), 1000 for a grand slam (7), and 50 or 100 for making it doubled or redoubled. Overtricks score the trick value (100 each doubled, 200 redoubled). Each undertrick gives the defenders 50, or doubled 100, then 200, 200, then 300 each (redoubled is twice that). Highest total after 4 deals wins.
